@@ -7,8 +7,8 @@ Format: skill `pipeline-control`. One record per task; stages `✓` passed, `ski
 
 TASK-001 | foundation: agents, skills, guards | branch task/001-agents-skills-guards
 Module: L | Owner: Lead | Claimed: 2026-12-21
-Stage: 2 (review) | Round: 1/3 | Paused: no
-0 ✓  1a skip  1b ✓  2 –  3 –  4 –  5 –  6 –  7 –  8 –
+Stage: 2 (review running: bug-reviewer, security-auditor) | Round: 1/3 | Paused: no
+0 ✓  1a skip  1b ✓  2 …  3 –  4 –  5 –  6 –  7 –  8 –
 Open: none | Disputes: none | CRs: none
 Notes: bootstrap task — guards built by the Lead with their fixtures (1a skipped: no agents existed yet). Next: stage 2 reviews with the new agents, then user approval.
 

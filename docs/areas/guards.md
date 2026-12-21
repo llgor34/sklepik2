@@ -9,7 +9,7 @@ Key decisions: Node instead of bash+jq (runs the same on Windows Git Bash, Linux
 - Node.js 24+ on PATH (Windows: Git Bash must find `node`).
 - Git hooks: `git config core.hooksPath .githooks` — Claude sessions set it automatically at start.
 - Run every CI check locally (commit first — it checks commits, not uncommitted files): `bash scripts/guards/check-all.sh` (Windows: in Git Bash). Same script as CI; pre-push runs it too.
-- GitHub (Lead, once): ruleset on `main` — require PR, require status check **pipeline complete**, require CODEOWNERS review, block force push and deletion, **no bypass actors**; enable secret scanning push protection.
+- GitHub (Lead, once): ruleset "main protection" — require PR (0 approvals), require status check **pipeline complete**, block force push and deletion, bypass: repository owner only ([ADR-003](../decisions/ADR-003-main-ruleset.md)); enable secret scanning push protection.
 
 ## Layers
 | Layer | Where | What it checks |

@@ -25,5 +25,6 @@ Agent roles and rules: [AGENTS.md](../AGENTS.md).
 | Run the database, credentials, DB settings | [areas/dev-environment.md](areas/dev-environment.md) |
 | Approved dependencies | [decisions/DEPENDENCIES.md](decisions/DEPENDENCIES.md) |
 | Why MariaDB runs in Docker | [decisions/ADR-001-mariadb-in-docker.md](decisions/ADR-001-mariadb-in-docker.md) |
+| Rules on GitHub `main` (PR, checks, bypass) | [decisions/ADR-003-main-ruleset.md](decisions/ADR-003-main-ruleset.md) |
 | Why DB collation is `polish_as_ci` | [decisions/ADR-002-collation-polish-as-ci.md](decisions/ADR-002-collation-polish-as-ci.md) |
 | What changed recently | [CHANGELOG.md](CHANGELOG.md) |
