@@ -31,147 +31,178 @@ const WRAPPERS = {
   setsid: [[], 0],
 };
 
-function tokenize(command) {
-  const segments = [];
-  let tokens = [];
-  let redirects = [];
-  let inputs = [];
-  let heredocs = [];
-  let opaque = [];
-  let current = '';
-  let hasToken = false;
-  let quote = null;
-  let pending = null; // 'redirect' | 'input' | 'herestring'
-  let pipedFrom = false;
-  let pendingHeredocs = [];
+// Splits a command line into raw segments; one method per concern (spec §16 sizes).
+class Lexer {
+  constructor(command) {
+    this.command = command;
+    this.segments = [];
+    this.current = '';
+    this.hasToken = false;
+    this.quote = null;
+    this.pending = null; // 'redirect' | 'input' | 'herestring'
+    this.pendingHeredocs = [];
+    this.newSegment(false);
+  }
 
-  const pushToken = () => {
-    if (!hasToken) return;
-    if (pending === 'redirect') redirects.push(current);
-    else if (pending === 'input') inputs.push(current);
-    else if (pending === 'herestring') heredocs.push({ text: current });
-    else tokens.push(current);
-    pending = null;
-    current = '';
-    hasToken = false;
-  };
-  const pushSegment = (nextPiped) => {
-    pushToken();
+  newSegment(pipedFrom) {
+    Object.assign(this, { tokens: [], redirects: [], inputs: [], heredocs: [], opaque: [], pipedFrom });
+  }
+
+  append(text) {
+    this.current += text;
+    this.hasToken = true;
+  }
+
+  pushToken() {
+    if (!this.hasToken) return;
+    const target = { redirect: this.redirects, input: this.inputs }[this.pending];
+    if (target) target.push(this.current);
+    else if (this.pending === 'herestring') this.heredocs.push({ text: this.current });
+    else this.tokens.push(this.current);
+    this.pending = null;
+    this.current = '';
+    this.hasToken = false;
+  }
+
+  pushSegment(nextPiped) {
+    this.pushToken();
+    const { tokens, redirects, inputs, heredocs, opaque, pipedFrom } = this;
     if (tokens.length || redirects.length || inputs.length || heredocs.length) {
-      segments.push({ tokens, redirects, inputs, heredocs, opaque, pipedFrom });
+      this.segments.push({ tokens, redirects, inputs, heredocs, opaque, pipedFrom });
     }
-    tokens = [];
-    redirects = [];
-    inputs = [];
-    heredocs = [];
-    opaque = [];
-    pipedFrom = nextPiped;
-  };
-  const readHeredocBodies = (start) => {
+    this.newSegment(nextPiped);
+  }
+
+  // A file-descriptor number before < or > ("2>") is not a token.
+  dropFdNumber() {
+    if (/^\d$/.test(this.current) && this.hasToken) {
+      this.current = '';
+      this.hasToken = false;
+    } else this.pushToken();
+  }
+
+  readHeredocBodies(start) {
     let index = start;
-    for (const { delimiter, strip, holder } of pendingHeredocs) {
+    for (const { delimiter, strip, holder } of this.pendingHeredocs) {
       const lines = [];
-      while (index < command.length) {
-        const end = command.indexOf('\n', index);
-        const line = command.slice(index, end < 0 ? command.length : end);
-        index = end < 0 ? command.length : end + 1;
+      while (index < this.command.length) {
+        const end = this.command.indexOf('\n', index);
+        const line = this.command.slice(index, end < 0 ? this.command.length : end);
+        index = end < 0 ? this.command.length : end + 1;
         if ((strip ? line.replace(/^\t+/, '') : line) === delimiter) break;
         lines.push(line);
       }
       holder.text = lines.join('\n');
     }
-    pendingHeredocs = [];
+    this.pendingHeredocs = [];
     return index - 1;
-  };
-
-  for (let i = 0; i < command.length; i++) {
-    const ch = command[i];
-    const next = command[i + 1];
-    if (quote === "'") {
-      if (ch === "'") quote = null;
-      else current += ch;
-      continue;
-    }
-    if (ch === '`') opaque.push('backtick command substitution');
-    if (ch === '$' && next === '(') opaque.push('$( ) command substitution');
-    if (quote === '"') {
-      if (ch === '"') quote = null;
-      else if (ch === '\\' && i + 1 < command.length) current += command[++i];
-      else current += ch;
-      continue;
-    }
-    if (ch === "'" || ch === '"') {
-      quote = ch;
-      hasToken = true;
-    } else if (ch === '\\' && i + 1 < command.length) {
-      if (next !== '\n') {
-        current += next;
-        hasToken = true;
-      }
-      i++;
-    } else if ((ch === '<' || ch === '>') && next === '(') {
-      opaque.push('process substitution');
-      current += ch;
-      hasToken = true;
-    } else if (ch === '<' && next === '<' && command[i + 2] === '<') {
-      pushToken();
-      i += 2;
-      pending = 'herestring';
-    } else if (ch === '<' && next === '<') {
-      pushToken();
-      i += 2;
-      const strip = command[i] === '-';
-      if (strip) i++;
-      while (command[i] === ' ' || command[i] === '\t') i++;
-      const match = command.slice(i).match(/^(['"])(.*?)\1|^[^\s;&|<>]+/);
-      const delimiter = match ? (match[2] ?? match[0]) : '';
-      i += (match?.[0].length ?? 0) - 1;
-      const holder = { text: '' };
-      heredocs.push(holder);
-      pendingHeredocs.push({ delimiter, strip, holder });
-    } else if (ch === '<') {
-      if (/^\d$/.test(current) && hasToken) {
-        current = '';
-        hasToken = false;
-      } else pushToken();
-      pending = 'input';
-    } else if (ch === '\n' && pendingHeredocs.length) {
-      pushSegment(false);
-      i = readHeredocBodies(i + 1);
-    } else if (ch === '\n' || ch === ';') {
-      pushSegment(false);
-    } else if (ch === '&' && next === '&') {
-      pushSegment(false);
-      i++;
-    } else if (ch === '|' && next === '|') {
-      pushSegment(false);
-      i++;
-    } else if (ch === '|') {
-      pushSegment(true);
-      if (next === '&') i++;
-    } else if (ch === '&' && command[i - 1] !== '>' && next !== '>') {
-      pushSegment(false);
-    } else if (ch === '>') {
-      if (/^\d$/.test(current) && hasToken) {
-        current = '';
-        hasToken = false;
-      } else pushToken();
-      if (next === '>' || next === '|') i++;
-      if (command[i + 1] === '&') {
-        i++;
-        while (/[\d-]/.test(command[i + 1] ?? '')) i++;
-        continue;
-      }
-      pending = 'redirect';
-    } else if (/\s/.test(ch)) {
-      pushToken();
-    } else {
-      current += ch;
-      hasToken = true;
-    }
   }
-  pushSegment(false);
-  return segments;
+
+  // Inside quotes: returns the index when the character was consumed, else null.
+  quoted(i, ch, next) {
+    if (this.quote === "'") {
+      if (ch === "'") this.quote = null;
+      else this.current += ch;
+      return i;
+    }
+    if (ch === '`') this.opaque.push('backtick command substitution');
+    if (ch === '$' && next === '(') this.opaque.push('$( ) command substitution');
+    if (this.quote !== '"') return null;
+    if (ch === '"') this.quote = null;
+    else if (ch === '\\' && i + 1 < this.command.length) this.current += this.command[++i];
+    else this.current += ch;
+    return i;
+  }
+
+  heredocStart(i) {
+    this.pushToken();
+    i += 2;
+    const strip = this.command[i] === '-';
+    if (strip) i++;
+    while (this.command[i] === ' ' || this.command[i] === '\t') i++;
+    const match = this.command.slice(i).match(/^(['"])(.*?)\1|^[^\s;&|<>]+/);
+    const delimiter = match ? (match[2] ?? match[0]) : '';
+    const holder = { text: '' };
+    this.heredocs.push(holder);
+    this.pendingHeredocs.push({ delimiter, strip, holder });
+    return i + (match?.[0].length ?? 0) - 1;
+  }
+
+  outputRedirect(i, next) {
+    this.dropFdNumber();
+    if (next === '>' || next === '|') i++;
+    if (this.command[i + 1] !== '&') {
+      this.pending = 'redirect';
+      return i;
+    }
+    i++;
+    while (/[\d-]/.test(this.command[i + 1] ?? '')) i++;
+    return i;
+  }
+
+  // < > << <<< <( >( ; returns the new index, or null when ch is not a redirect.
+  redirect(i, ch, next) {
+    if ((ch === '<' || ch === '>') && next === '(') {
+      this.opaque.push('process substitution');
+      this.append(ch);
+      return i;
+    }
+    if (ch === '>') return this.outputRedirect(i, next);
+    if (ch !== '<') return null;
+    if (next === '<' && this.command[i + 2] === '<') {
+      this.pushToken();
+      this.pending = 'herestring';
+      return i + 2;
+    }
+    if (next === '<') return this.heredocStart(i);
+    this.dropFdNumber();
+    this.pending = 'input';
+    return i;
+  }
+
+  // ; && || | |& & and newlines; returns the new index, or null.
+  separator(i, ch, next) {
+    if (ch === '\n' && this.pendingHeredocs.length) {
+      this.pushSegment(false);
+      return this.readHeredocBodies(i + 1);
+    }
+    if (ch === '\n' || ch === ';') return this.pushSegment(false), i;
+    if ((ch === '&' && next === '&') || (ch === '|' && next === '|')) return this.pushSegment(false), i + 1;
+    if (ch === '|') return this.pushSegment(true), next === '&' ? i + 1 : i;
+    if (ch === '&' && this.command[i - 1] !== '>' && next !== '>') return this.pushSegment(false), i;
+    return null;
+  }
+
+  step(i) {
+    const ch = this.command[i];
+    const next = this.command[i + 1];
+    const inQuote = this.quoted(i, ch, next);
+    if (inQuote !== null) return inQuote;
+    if (ch === "'" || ch === '"') {
+      this.quote = ch;
+      this.hasToken = true;
+      return i;
+    }
+    if (ch === '\\' && i + 1 < this.command.length) {
+      if (next !== '\n') this.append(next);
+      return i + 1;
+    }
+    const moved = this.redirect(i, ch, next) ?? this.separator(i, ch, next);
+    if (moved !== null) return moved;
+    if (/\s/.test(ch)) this.pushToken();
+    else this.append(ch);
+    return i;
+  }
+
+  run() {
+    for (let i = 0; i < this.command.length; i++) i = this.step(i);
+    this.pushSegment(false);
+    return this.segments;
+  }
+}
+
+function tokenize(command) {
+  return new Lexer(command).run();
 }
 
 // Removes leading keywords, "(", "{" and trailing ")", "}" so rules see the real command.
