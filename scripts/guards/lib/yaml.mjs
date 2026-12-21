@@ -28,44 +28,38 @@ function stripComment(line) {
   return line;
 }
 
+const indentOf = (line) => line.text.length - line.text.trimStart().length;
+
+// One "key: value" line; a key with no value takes the deeper block below it.
+function parseEntry(state, content, line, indent, result) {
+  const match = content.match(/^([^:]+):(.*)$/);
+  if (!match) throw new Error(`yaml: expected "key: value" at line ${line.number}`);
+  const key = scalar(match[1]);
+  const next = state.lines[state.position];
+  if (match[2].trim() !== '') result[key] = scalar(match[2]);
+  else result[key] = next && indentOf(next) > indent ? parseBlock(state, indentOf(next)) : null;
+}
+
+function parseBlock(state, indent) {
+  const isList = state.lines[state.position].text.trim().startsWith('- ');
+  const result = isList ? [] : {};
+  while (state.position < state.lines.length) {
+    const line = state.lines[state.position];
+    if (indentOf(line) < indent) break;
+    if (indentOf(line) > indent) throw new Error(`ownership yaml: unexpected indent at line ${line.number}`);
+    const content = line.text.trim();
+    state.position++;
+    if (!isList) parseEntry(state, content, line, indent, result);
+    else if (content.startsWith('- ')) result.push(scalar(content.slice(2)));
+    else throw new Error(`yaml: expected list item at line ${line.number}`);
+  }
+  return result;
+}
+
 export function parseYaml(source) {
   const lines = source
     .split(/\r?\n/)
     .map((line, index) => ({ text: stripComment(line).replace(/\s+$/, ''), number: index + 1 }))
     .filter((line) => line.text.trim() !== '');
-  let position = 0;
-
-  function parseBlock(indent) {
-    const first = lines[position];
-    const isList = first.text.trim().startsWith('- ');
-    const result = isList ? [] : {};
-    while (position < lines.length) {
-      const line = lines[position];
-      const lineIndent = line.text.length - line.text.trimStart().length;
-      if (lineIndent < indent) break;
-      if (lineIndent > indent) throw new Error(`ownership yaml: unexpected indent at line ${line.number}`);
-      const content = line.text.trim();
-      position++;
-      if (isList) {
-        if (!content.startsWith('- ')) throw new Error(`yaml: expected list item at line ${line.number}`);
-        result.push(scalar(content.slice(2)));
-        continue;
-      }
-      const match = content.match(/^([^:]+):(.*)$/);
-      if (!match) throw new Error(`yaml: expected "key: value" at line ${line.number}`);
-      const key = scalar(match[1]);
-      if (match[2].trim() !== '') {
-        result[key] = scalar(match[2]);
-      } else if (position < lines.length) {
-        const next = lines[position];
-        const nextIndent = next.text.length - next.text.trimStart().length;
-        result[key] = nextIndent > indent ? parseBlock(nextIndent) : null;
-      } else {
-        result[key] = null;
-      }
-    }
-    return result;
-  }
-
-  return lines.length === 0 ? {} : parseBlock(0);
+  return lines.length === 0 ? {} : parseBlock({ lines, position: 0 }, 0);
 }
