@@ -22,6 +22,8 @@ Key decisions: Node instead of bash+jq (runs the same on Windows Git Bash, Linux
 | CI (info) | `guards-branch.yml` → **guard tests (branch code)** | the same checks with the branch's own guard code — shows guard changes work before merge; not required |
 
 ## Rules (`scripts/guards/rules/`)
+Rule = file name; messages show `[guard:<name>]`: protect = `guards-protected`, opaque = `unverifiable`, git = `pipeline-git`, tests = `test-integrity`, migrations = `frozen-migrations`, scripts = `script-scan`; the others match.
+
 | Rule | Blocks (deny) / pauses (ask) |
 |---|---|
 | protect | agents editing guards, hooks, CI, agents, skills, AGENTS.md, `.git/`, `.npmrc`, `.mvn/` (lead session: ask); `--no-verify`; `core.hooksPath`, `include.*`, `alias.*`, `-c core.*`; `GIT_DIR`/`GIT_CONFIG*`/`GUARD_*`/`HOME` overrides; writes to `backups/` |
@@ -37,7 +39,7 @@ Key decisions: Node instead of bash+jq (runs the same on Windows Git Bash, Linux
 | scripts | scans a script before it runs (files, `npm run` commands) with `scan.mjs`: block / ask / allow |
 
 ## Ownership
-Roles and paths: `scripts/guards/ownership.yml`. The task's module comes from `Module: X` in its `docs/TASKS.md` record. Commits carry `Role: <role>`; the commit-msg hook adds `Role: lead` when missing.
+Roles and paths: `scripts/guards/ownership.yml`. The task's module comes from `Module: X` in its `docs/TASKS.md` record. Commits carry `Role: <role>`; the commit-msg hook adds `Role: lead` when missing on a human commit, and rejects a commit from a Claude session without an explicit trailer.
 
 ## Changing guards
 Skill `guard-maintenance`: fixtures first (`scripts/guards/tests/fixtures/<rule>.json`), then the rule, then `node --test scripts/guards/tests/`. Skills: edit Appendix A of the spec, then `node scripts/skills/generate.mjs`.
