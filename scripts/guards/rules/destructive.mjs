@@ -1,5 +1,8 @@
 // Destructive commands (spec §14): rm -rf only in build output folders; no volume
 // removal; no DROP/TRUNCATE from the shell; no flyway clean.
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { ROOT, toNativePath } from '../lib/repo.mjs';
 import { flagSet, positional } from '../lib/shell.mjs';
 
 export const name = 'destructive';
@@ -7,11 +10,15 @@ export const name = 'destructive';
 const BUILD_DIRS = new Set(['target', 'dist', 'node_modules']);
 const deny = (reason) => ({ decision: 'deny', reason });
 
+// True when the path is inside target/, dist/ or node_modules/. Globs are allowed only
+// after the build folder (dist/* yes, */dist no); variables and ~ never.
 function insideBuildDir(raw) {
-  if (/[$*?`]|^~/.test(raw)) return false;
+  if (/[$`]|^~/.test(raw)) return false;
   const parts = raw.replace(/\\/g, '/').split('/').filter((part) => part && part !== '.');
   if (parts.includes('..')) return false;
-  return parts.some((part) => BUILD_DIRS.has(part));
+  const buildIndex = parts.findIndex((part) => BUILD_DIRS.has(part));
+  const globIndex = parts.findIndex((part) => /[*?[]/.test(part));
+  return buildIndex >= 0 && (globIndex < 0 || globIndex > buildIndex);
 }
 
 function recursiveDelete(segment) {
@@ -50,6 +57,16 @@ export function check(action) {
 const DB_CLIENT = /^(mysql|mariadb|mysqladmin|mariadb-admin|psql|sqlcmd)$/i;
 const DESTRUCTIVE_SQL = /\b(drop\s+(table|database|schema|column|user|view)|truncate(\s+table)?\s+[`"\w])|^drop\b|\sdrop\s+\w/i;
 
+function readSqlFile(raw, cwd) {
+  try {
+    const file = resolve(toNativePath(cwd ?? ROOT), toNativePath(raw));
+    if (!existsSync(file) || statSync(file).size > 5 * 1024 * 1024) return 'DROP unknown-input';
+    return readFileSync(file, 'utf8');
+  } catch {
+    return 'DROP unknown-input';
+  }
+}
+
 // SQL text that reaches a database client: its arguments (-e '…', docker exec … mariadb …),
 // heredoc bodies, and whatever is piped into it.
 function sqlSentToDatabase(segments) {
@@ -58,6 +75,7 @@ function sqlSentToDatabase(segments) {
     const clientAt = segment.args.findIndex((arg) => DB_CLIENT.test(arg.replace(/^.*[\\/]/, '')));
     if (clientAt < 0 || (clientAt > 0 && segment.name !== 'docker' && segment.name !== 'podman')) return;
     texts.push(segment.args.slice(clientAt + 1).join(' '), ...segment.heredocs.map((heredoc) => heredoc.text));
+    for (const input of segment.inputs) texts.push(readSqlFile(input, segment.cwd));
     if (segment.pipedFrom && segments[index - 1]) texts.push(segments[index - 1].args.join(' '));
   });
   return texts;

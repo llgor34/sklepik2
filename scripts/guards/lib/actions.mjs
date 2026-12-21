@@ -1,11 +1,11 @@
 // Turns a tool's hook input into one action shape that every rule understands.
 import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { isAbsolute, resolve } from 'node:path';
 import { positional, parseCommand } from './shell.mjs';
-import { ROOT, toRepoPath } from './repo.mjs';
+import { ROOT, isUnknownPath, realAbsolute, toNativePath, toRepoPath } from './repo.mjs';
 
 const WRITE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
-const READ_TOOLS = new Set(['Read', 'Grep', 'Glob', 'NotebookRead']);
+const READ_TOOLS = new Set(['Read', 'Grep', 'Glob', 'NotebookRead', 'LS']);
 const FETCH_TOOLS = new Set(['WebFetch', 'WebSearch']);
 
 function readCurrent(absolutePath) {
@@ -35,6 +35,24 @@ export function roleOf(input) {
   return { role: input.agent_type || 'lead', isSubagent: false };
 }
 
+function absoluteOf(rawPath, cwd) {
+  const path = toNativePath(rawPath);
+  return realAbsolute(isAbsolute(path) ? path : resolve(toNativePath(cwd), path));
+}
+
+// Gives every shell segment the working directory it runs in (follows cd / pushd).
+function trackDirectories(segments, startCwd) {
+  let cwd = startCwd;
+  for (const segment of segments) {
+    segment.cwd = cwd;
+    if (segment.name !== 'cd' && segment.name !== 'pushd') continue;
+    const target = positional(segment.args)[0];
+    if (!target || isUnknownPath(target) || target === '-') cwd = null;
+    else if (cwd !== null) cwd = resolve(toNativePath(cwd), toNativePath(target));
+  }
+  return segments;
+}
+
 export function normalise(input) {
   const tool = input.tool_name ?? '';
   const toolInput = input.tool_input ?? {};
@@ -44,13 +62,15 @@ export function normalise(input) {
   if (tool === 'Bash' || tool === 'PowerShell') {
     action.kind = 'bash';
     action.command = toolInput.command ?? '';
-    action.segments = parseCommand(action.command);
+    action.segments = trackDirectories(parseCommand(action.command), cwd);
+    action.opaque = [...new Set(action.segments.flatMap((segment) => segment.opaque))];
   } else if (WRITE_TOOLS.has(tool)) {
     const rawPath = toolInput.file_path ?? toolInput.notebook_path ?? toolInput.path;
-    const absolute = resolve(cwd, String(rawPath ?? '').replace(/\\/g, '/'));
+    const absolute = absoluteOf(rawPath, cwd);
     const current = readCurrent(absolute);
     action.kind = 'write';
     action.rawPath = rawPath;
+    action.realPath = absolute;
     action.path = toRepoPath(rawPath, cwd);
     action.exists = existsSync(absolute);
     action.oldContent = current;
@@ -59,37 +79,54 @@ export function normalise(input) {
   } else if (READ_TOOLS.has(tool)) {
     action.kind = 'read';
     action.rawPath = toolInput.file_path ?? toolInput.notebook_path ?? toolInput.path ?? '';
-    action.path = toRepoPath(action.rawPath, cwd);
-    action.pattern = toolInput.pattern ?? toolInput.glob ?? '';
+    action.realPath = action.rawPath ? absoluteOf(action.rawPath, cwd) : '';
+    action.path = toRepoPath(action.rawPath || '.', cwd);
+    action.pattern = tool === 'Glob' ? toolInput.pattern ?? '' : '';
+    action.glob = toolInput.glob ?? '';
   } else if (FETCH_TOOLS.has(tool)) {
     action.kind = 'fetch';
   }
   return action;
 }
 
-const PATH_WRITERS = new Set(['rm', 'rmdir', 'unlink', 'shred', 'truncate', 'touch', 'mkdir', 'chmod', 'chown', 'tee']);
+const PATH_WRITERS = new Set(['rm', 'rmdir', 'unlink', 'shred', 'truncate', 'touch', 'mkdir', 'chmod', 'chown', 'tee', 'del', 'remove-item', 'set-content', 'out-file', 'new-item']);
 
-// Paths (repo-relative, or null when outside the repo) that a shell command writes.
+function targetDirectory(args) {
+  const index = args.findIndex((arg) => arg === '-t' || arg === '--target-directory');
+  if (index >= 0) return args[index + 1];
+  return args.find((arg) => arg.startsWith('--target-directory='))?.split('=')[1];
+}
+
+// Paths a shell command writes: { raw, path (repo-relative or null = outside), unknown }.
 export function bashWriteTargets(action) {
   const targets = [];
   for (const segment of action.segments ?? []) {
-    const add = (paths) => targets.push(...paths.map((raw) => ({ raw, path: toRepoPath(raw, action.cwd) })));
-    add(segment.redirects.filter((target) => !/^\/dev\/(null|stdout|stderr)$/.test(target)));
+    const add = (paths) => {
+      for (const raw of paths) {
+        const unknown = isUnknownPath(raw) || segment.cwd === null;
+        targets.push({ raw, unknown, path: unknown ? null : toRepoPath(raw, segment.cwd) });
+      }
+    };
+    add(segment.redirects.filter((target) => !/^\/dev\/(null|stdout|stderr)$/.test(target) && !/^&/.test(target)));
     const { name, args } = segment;
     const files = positional(args);
     if (PATH_WRITERS.has(name)) add(name === 'chmod' || name === 'chown' ? files.slice(1) : files);
-    else if (name === 'cp' || name === 'install' || name === 'ln') add(files.slice(-1));
-    else if (name === 'mv') add(files);
-    else if ((name === 'sed' || name === 'perl') && args.some((arg) => /^-[a-z]*i/.test(arg))) add(files.slice(1));
+    else if (name === 'cp' || name === 'install' || name === 'ln' || name === 'copy-item' || name === 'move-item') {
+      const dir = targetDirectory(args);
+      add(dir ? [dir] : files.slice(-1));
+    } else if (name === 'mv') {
+      const dir = targetDirectory(args);
+      add(dir ? [dir, ...files.filter((file) => file !== dir)] : files);
+    } else if ((name === 'sed' || name === 'perl') && args.some((arg) => /^-[a-z]*i/.test(arg) || arg.startsWith('--in-place'))) add(files.slice(1));
     else if (name === 'dd') add(args.filter((arg) => arg.startsWith('of=')).map((arg) => arg.slice(3)));
     else if (name === 'git' && /^(checkout|restore)$/.test(args[1] ?? '') && args.includes('--')) add(args.slice(args.indexOf('--') + 1));
   }
   return targets;
 }
 
-// Every token in a shell command that looks like a path (for secret-file checks).
+// Every token in a shell command that could name a file (for secret-file checks).
 export function bashPathTokens(action) {
   const tokens = [];
-  for (const segment of action.segments ?? []) tokens.push(...segment.args.slice(1), ...segment.redirects);
-  return tokens.filter((token) => !token.startsWith('-') || token.includes('/')).map((token) => token.replace(/^[^=]*=(?=.*[./])/, ''));
+  for (const segment of action.segments ?? []) tokens.push(...segment.args.slice(1), ...segment.redirects, ...segment.inputs);
+  return tokens.map((token) => token.replace(/^[^=]*=(?=.*[./])/, '')).filter((token) => !token.startsWith('-') || token.includes('/'));
 }

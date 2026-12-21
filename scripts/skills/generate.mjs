@@ -5,7 +5,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+// GUARD_REPO_ROOT: check another checkout (CI runs trusted code against the PR).
+const ROOT = resolve(process.env.GUARD_REPO_ROOT || resolve(dirname(fileURLToPath(import.meta.url)), '../..'));
 const SPEC = resolve(ROOT, 'BreakPoint-Proposal.md');
 const OUT = resolve(ROOT, '.claude/skills');
 

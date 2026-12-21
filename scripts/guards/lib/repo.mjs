@@ -1,33 +1,73 @@
 // Repository context shared by all guards: paths, git, task records, ownership.
+// GUARD_HOME = where the guard code and ownership.yml come from (a trusted copy from main);
+// ROOT = the repository being checked (GUARD_REPO_ROOT, default: the guard's own repo).
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { matchesAny } from './glob.mjs';
 import { parseYaml } from './yaml.mjs';
 
-export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+export const GUARD_HOME = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+export const ROOT = resolve(process.env.GUARD_REPO_ROOT || GUARD_HOME);
 export const TASK_BRANCH = /^task\/\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const STAGES = ['0', '1a', '1b', '2', '3', '4', '5', '6', '7', '8'];
 
-// Converts any path (absolute, relative to cwd, Windows or Git Bash style) to a
-// repository-relative path with "/" separators. Returns null when outside the repo.
-export function toRepoPath(rawPath, cwd = ROOT) {
-  if (!rawPath) return null;
-  let path = String(rawPath).replace(/\\/g, '/');
+// Git Bash style "/c/Users/..." → "C:/Users/..." on Windows; "\" → "/".
+export function toNativePath(rawPath) {
+  let path = String(rawPath ?? '').replace(/\\/g, '/');
   const drive = path.match(/^\/([a-zA-Z])\/(.*)$/);
   if (process.platform === 'win32' && drive) path = `${drive[1]}:/${drive[2]}`;
-  if (path.startsWith('~')) return null;
-  const absolute = isAbsolute(path) ? path : resolve(cwd, path);
+  return path;
+}
+
+// True when a path cannot be known before the shell expands it ($VAR, ~, `…`).
+export function isUnknownPath(rawPath) {
+  return /[$`]|^~/.test(String(rawPath ?? ''));
+}
+
+function relativeToRoot(absolute) {
   const rel = relative(ROOT, absolute).replace(/\\/g, '/');
   if (rel === '') return '.';
   if (rel.startsWith('..') || isAbsolute(rel)) return null;
   return rel;
 }
 
+// Resolves symlinks of the nearest existing parent so a link cannot disguise its target.
+export function realAbsolute(absolute) {
+  let existing = absolute;
+  const rest = [];
+  while (!existsSync(existing) && dirname(existing) !== existing) {
+    rest.unshift(basename(existing));
+    existing = dirname(existing);
+  }
+  try {
+    return join(realpathSync(existing), ...rest);
+  } catch {
+    return absolute;
+  }
+}
+
+// Converts any path (absolute, relative to cwd, Windows or Git Bash style) to a
+// repository-relative path with "/" separators, following symlinks. Null = outside the repo.
+export function toRepoPath(rawPath, cwd = ROOT) {
+  if (!rawPath || isUnknownPath(rawPath)) return null;
+  let path = toNativePath(rawPath);
+  // Windows ignores trailing dots/spaces in names (".env." is ".env").
+  if (process.platform === 'win32') path = path.split('/').map((part) => (/^\.+$/.test(part) ? part : part.replace(/[. ]+$/, ''))).join('/');
+  const absolute = isAbsolute(path) ? path : resolve(toNativePath(cwd), path);
+  return relativeToRoot(realAbsolute(absolute));
+}
+
 export function git(args, options = {}) {
   try {
-    return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], ...options }).trim();
+    return execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'ignore'],
+      ...options,
+    }).trim();
   } catch (error) {
     if (options.allowFail) return null;
     throw error;
@@ -92,7 +132,7 @@ export function pipelineProblems(tasks, branch) {
 
 let ownershipCache = null;
 export function loadOwnership() {
-  if (!ownershipCache) ownershipCache = parseYaml(readFileSync(resolve(ROOT, 'scripts/guards/ownership.yml'), 'utf8'));
+  if (!ownershipCache) ownershipCache = parseYaml(readFileSync(resolve(GUARD_HOME, 'scripts/guards/ownership.yml'), 'utf8'));
   return ownershipCache;
 }
 

@@ -1,6 +1,10 @@
 // Reads dependency coordinates from package.json / pom.xml and checks that a new
 // package really exists (and how old it is) before the user approves it.
-import { spawnSync } from 'node:child_process';
+// Lookups use HTTPS only (no child processes, no shell) and are validated first.
+
+const NPM_NAME = /^(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
+const MAVEN_PART = /^[A-Za-z0-9_.-]+$/;
+export const LOOKUP_DEADLINE_MS = 12000;
 
 export function npmDependencies(text) {
   try {
@@ -37,33 +41,46 @@ export function dependencyChanges(path, before, after) {
     .map(([name, version]) => ({ name, from: old[name] ?? '', to: version }));
 }
 
-export function npmInfo(spec) {
-  const result = spawnSync('npm', ['view', spec, 'name', 'version', 'time.created', 'scripts.preinstall', 'scripts.install', 'scripts.postinstall', '--json'], {
-    encoding: 'utf8',
-    timeout: 8000,
-    shell: process.platform === 'win32',
-  });
-  if (result.error || result.status === null) return { verified: false, note: 'existence not verified (npm unreachable)' };
-  if (/E404|404 Not Found|is not in this registry/.test(`${result.stdout}${result.stderr}`)) return { verified: true, exists: false, note: 'does NOT exist on npm' };
+// "name", "name@1.2.3", "@scope/name@^2" → { name, version }.
+export function splitNpmSpec(spec) {
+  const at = spec.lastIndexOf('@');
+  return at > 0 ? { name: spec.slice(0, at), version: spec.slice(at + 1) } : { name: spec, version: '' };
+}
+
+async function fetchJson(url, signal) {
+  const response = await fetch(url, { signal, headers: { accept: 'application/json' } });
+  if (response.status === 404) return { missing: true };
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return { data: await response.json() };
+}
+
+export async function npmInfo(spec, signal = AbortSignal.timeout(LOOKUP_DEADLINE_MS)) {
+  const { name, version } = splitNpmSpec(spec);
+  if (!NPM_NAME.test(name)) return { verified: true, exists: false, note: `"${name}" is not a valid npm package name` };
   try {
-    let data = JSON.parse(result.stdout || '{}');
-    if (Array.isArray(data)) data = data[data.length - 1] ?? {};
-    const created = data['time.created'] ? new Date(data['time.created']) : null;
+    const registry = 'https://registry.npmjs.org';
+    const result = await fetchJson(`${registry}/${name.replace('/', '%2F')}`, signal);
+    if (result.missing) return { verified: true, exists: false, note: 'does NOT exist on npm' };
+    const data = result.data;
+    const chosen = data.versions?.[version] ? version : data['dist-tags']?.latest;
+    const manifest = data.versions?.[chosen] ?? {};
+    const created = data.time?.created ? new Date(data.time.created) : null;
     const days = created ? Math.floor((Date.now() - created.getTime()) / 86400000) : null;
-    const scripts = ['scripts.preinstall', 'scripts.install', 'scripts.postinstall'].filter((key) => data[key]).map((key) => `${key.slice(8)}: ${data[key]}`);
+    const scripts = ['preinstall', 'install', 'postinstall'].filter((key) => manifest.scripts?.[key]).map((key) => `${key}: ${manifest.scripts[key]}`);
     const age = days === null ? 'age unknown' : `first published ${days} days ago${days < 90 ? ' (NEW PACKAGE — check carefully)' : ''}`;
-    return { verified: true, exists: true, note: `${data.name}@${data.version}, ${age}${scripts.length ? `; install scripts: ${scripts.join(' | ')}` : ''}` };
+    return { verified: true, exists: true, note: `${name}@${chosen}, ${age}${scripts.length ? `; install scripts: ${scripts.join(' | ')}` : ''}` };
   } catch {
-    return { verified: false, note: 'existence not verified (unreadable npm answer)' };
+    return { verified: false, note: 'existence not verified (npm registry unreachable)' };
   }
 }
 
-export async function mavenInfo(coordinate) {
+export async function mavenInfo(coordinate, signal = AbortSignal.timeout(LOOKUP_DEADLINE_MS)) {
   const [group, artifact] = coordinate.split(':');
   if (!group || !artifact || coordinate.startsWith('property:')) return { verified: false, note: 'property change' };
+  if (!MAVEN_PART.test(group) || !MAVEN_PART.test(artifact)) return { verified: true, exists: false, note: 'is not a valid Maven coordinate' };
   const url = `https://repo1.maven.org/maven2/${group.replace(/\./g, '/')}/${artifact}/maven-metadata.xml`;
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    const response = await fetch(url, { signal });
     if (response.status === 404) return { verified: true, exists: false, note: 'does NOT exist on Maven Central' };
     const xml = await response.text();
     const latest = xml.match(/<release>([^<]+)<\/release>/)?.[1] ?? xml.match(/<latest>([^<]+)<\/latest>/)?.[1];

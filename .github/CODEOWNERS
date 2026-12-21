@@ -12,4 +12,7 @@
 /backend/pom.xml        @llgor34
 /frontend/package.json  @llgor34
 /backend/src/main/resources/db/migration/ @llgor34
-/docs/decisions/DEPENDENCIES.md @llgor34
+/docs/decisions/        @llgor34
+**/.mvn/                @llgor34
+/frontend/package-lock.json @llgor34
+/scripts/guards/ownership.yml @llgor34

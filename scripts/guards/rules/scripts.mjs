@@ -2,7 +2,7 @@
 // the command behind npm run — for prompt injection and dangerous behaviour.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { ROOT, isProtected, toRepoPath } from '../lib/repo.mjs';
+import { ROOT, isProtected, toNativePath, toRepoPath } from '../lib/repo.mjs';
 import { positional } from '../lib/shell.mjs';
 import { describeFlags, scanContent } from '../scan.mjs';
 
@@ -13,7 +13,7 @@ const SCRIPT_FILE = /\.(sh|bash|zsh|mjs|cjs|js|ts|py|ps1|psm1|pl|rb|cmd|bat)$/i;
 const MAX_BYTES = 512 * 1024;
 
 function readScript(raw, cwd) {
-  const absolute = resolve(cwd, raw.replace(/\\/g, '/'));
+  const absolute = resolve(toNativePath(cwd), toNativePath(raw));
   if (!existsSync(absolute) || !statSync(absolute).isFile() || statSync(absolute).size > MAX_BYTES) return null;
   const repoPath = toRepoPath(absolute);
   if (repoPath && isProtected(repoPath) && !repoPath.startsWith('scripts/guards/tests/')) return null;
@@ -37,12 +37,12 @@ function scriptsRun(action) {
     const { name: cmd, args } = segment;
     if (RUNNERS.has(cmd)) {
       const file = positional(args)[0];
-      if (file && !args.includes('-c') && !args.includes('-e')) found.push(readScript(file, action.cwd));
+      if (file && !args.includes('-c') && !args.includes('-e')) found.push(readScript(file, segment.cwd ?? action.cwd));
     } else if (SCRIPT_FILE.test(args[0] ?? '') && /[\\/]/.test(args[0])) {
-      found.push(readScript(args[0], action.cwd));
+      found.push(readScript(args[0], segment.cwd ?? action.cwd));
     } else if (/^(npm|pnpm|yarn|bun)$/.test(cmd)) {
       const scriptName = /^(run|run-script)$/.test(args[1] ?? '') ? args[2] : /^(test|start|t)$/.test(args[1] ?? '') ? (args[1] === 't' ? 'test' : args[1]) : null;
-      const script = scriptName ? packageScript(action.cwd, scriptName) : null;
+      const script = scriptName ? packageScript(segment.cwd ?? action.cwd, scriptName) : null;
       if (script) {
         found.push(script);
         const referenced = script.text.match(/\b(?:node|bash|sh|python3?)\s+([^\s;&|]+)/);
