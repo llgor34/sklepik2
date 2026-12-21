@@ -7,11 +7,12 @@ Format: skill `pipeline-control`. One record per task; stages `✓` passed, `ski
 
 TASK-001 | foundation: agents, skills, guards | branch task/001-agents-skills-guards
 Module: L | Owner: Lead | Claimed: 2026-12-21
-Stage: 2 (round 2 review: bug-reviewer, security-auditor) | Round: 2/3 | Paused: no
-0 ✓  1a skip  1b ✓  2 …  3 skip  4 ✓  5 ✓  6 –  7 –  8 –
-Open: none from round 1 (SEC-013 deferred to sprint 1 by the user) — awaiting round-2 review | Disputes: none | CRs: none
+Stage: 6 (go/no-go) | Round: 2/3 | Paused: no
+0 ✓  1a skip  1b ✓  2 ✓  3 skip  4 ✓  5 ✓  6 –  7 –  8 –
+Open: none | Disputes: none | CRs: none
 GUARD: secrets blocked bug-reviewer writing reviews/bugs-001.md (example password in BUG-008; false positive BUG-023) → user approved saving it reworded; Lead saved it.
 Round 1: user approved the fix plan, CI pipeline check (BUG-001) and saving bugs-001 (2026-12-21). Fixes: trusted guard copy, opaque-command rule, scoped disputes, exact dependency versions, lockfile hosts, stage evidence in CI, per-ref pre-push, pull_request_target workflow, SHA-pinned actions; 187 guard tests.
+Round 2: re-review skipped by the user ("enough security", 2026-12-21). Deferred to sprint 1: SEC-013 (subagent output as untrusted).
 Notes: bootstrap task — guards built by the Lead with their fixtures (1a skipped: no agents existed yet). Next: stage 2 reviews with the new agents, then user approval.
 
 ## Done
