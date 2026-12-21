@@ -1,5 +1,6 @@
 # CI layer of the guards (spec §14) — the real lock. Branch protection on main
 # requires the "pipeline complete" check, with no bypass for admins.
+# All checks live in scripts/guards/check-all.sh, so local runs match CI exactly.
 name: guards
 
 on:
@@ -10,19 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  guard-tests:
-    name: guard tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-      - run: node --test scripts/guards/tests/
-      - run: node scripts/skills/generate.mjs --check
-
-  repo-checks:
-    name: repository checks
+  pipeline-complete:
+    name: pipeline complete
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -31,22 +21,5 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-      - name: ownership, test integrity, secrets, migrations, dependencies, downloads, changelog
-        run: bash scripts/guards/guard.sh ci --base "origin/${{ github.base_ref }}" --head "${{ github.event.pull_request.head.sha }}" --branch "${{ github.head_ref }}"
-      - name: script scan of changed scripts
-        run: |
-          status=0
-          for f in $(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...${{ github.event.pull_request.head.sha }}" -- '*.sh' '*.mjs' '*.js' '*.ps1' '*.cmd' '*.py' ':!scripts/guards/**'); do
-            bash scripts/guards/scan.sh "$f" --kind script || { echo "::error file=$f::script scanner flagged $f"; status=1; }
-          done
-          exit $status
-
-  pipeline-complete:
-    name: pipeline complete
-    if: always()
-    needs: [guard-tests, repo-checks]
-    runs-on: ubuntu-latest
-    steps:
-      - name: all required jobs passed
-        run: |
-          [ "${{ needs.guard-tests.result }}" = "success" ] && [ "${{ needs.repo-checks.result }}" = "success" ] || { echo "::error::pipeline not complete"; exit 1; }
+      - name: all guard checks
+        run: bash scripts/guards/check-all.sh --base "origin/${{ github.base_ref }}" --head "${{ github.event.pull_request.head.sha }}" --branch "${{ github.head_ref }}"

@@ -1,3 +1,6 @@
 #!/usr/bin/env bash
 # Git layer of the guards (spec §14). Installed by: git config core.hooksPath .githooks
-exec bash "$(git rev-parse --show-toplevel)/scripts/guards/guard.sh" pre-push "$@"
+# 1) push rule (task branch, no force, pipeline record complete), 2) every CI check locally.
+root="$(git rev-parse --show-toplevel)"
+bash "$root/scripts/guards/guard.sh" pre-push "$@" || exit 1
+bash "$root/scripts/guards/check-all.sh" || { echo "Push stopped: fix the failed checks above (same checks as GitHub CI)."; exit 1; }

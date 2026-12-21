@@ -8,14 +8,15 @@ Key decisions: Node instead of bash+jq (runs the same on Windows Git Bash, Linux
 ## Setup (once per clone)
 - Node.js 24+ on PATH (Windows: Git Bash must find `node`).
 - Git hooks: `git config core.hooksPath .githooks` — Claude sessions set it automatically at start.
+- Run every CI check locally (commit first — it checks commits, not uncommitted files): `bash scripts/guards/check-all.sh` (Windows: in Git Bash). Same script as CI; pre-push runs it too.
 - GitHub (Lead, once): ruleset on `main` — require PR, require status check **pipeline complete**, require CODEOWNERS review, block force push and deletion, **no bypass actors**; enable secret scanning push protection.
 
 ## Layers
 | Layer | Where | What it checks |
 |---|---|---|
 | Agent hook | `.claude/settings.json` → `guard.sh claude-pre` on every tool call | all rules below; `claude-post` marks fetched content untrusted; every decision logged to `logs/guards.jsonl` |
-| Git hooks | `.githooks/pre-commit`, `commit-msg`, `pre-push` | secrets, skipped/empty tests, frozen migrations, downloads; one writer per commit (`Role:` trailer); push gate |
-| CI | `guards.yml` → job **pipeline complete** | guard tests, skills up to date, per-commit ownership, test integrity (counts), migrations, dependency approvals, secrets, changelog, script scan |
+| Git hooks | `.githooks/pre-commit`, `commit-msg`, `pre-push` | secrets, skipped/empty tests, frozen migrations, downloads; one writer per commit (`Role:` trailer); push gate + all CI checks |
+| CI | `guards.yml` → job **pipeline complete** = `check-all.sh` | guard tests, skills up to date, per-commit ownership, test integrity (counts), migrations, dependency approvals, secrets, changelog, script scan |
 
 ## Rules (`scripts/guards/rules/`)
 | Rule | Blocks (deny) / pauses (ask) |

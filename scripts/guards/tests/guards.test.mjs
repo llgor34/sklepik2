@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { contentChecks, ownershipChecks, roleTrailer, testCountCheck } from '../lib/checks.mjs';
+import { contentChecks, ownershipChecks, roleTrailer, snapshot, testCountCheck } from '../lib/checks.mjs';
 import { dependencyChanges } from '../lib/dependencies.mjs';
 import { evaluate } from '../lib/engine.mjs';
 import { countTests, testsWithoutAssertions } from '../lib/patterns.mjs';
@@ -110,4 +110,11 @@ test('checks: frozen migrations, skipped tests, test-count drop', () => {
   assert.equal(testCountCheck(fewer, base).length, 1);
   const disputed = snap({ ...fewer.list().reduce((all, path) => ({ ...all, [path]: fewer.read(path) }), {}), 'docs/decisions/TD-001-x.md': 'Status: accepted' });
   assert.deepEqual(testCountCheck(disputed, base), []);
+});
+
+test('checks: snapshots read real files from the index and from commits', () => {
+  // Regression: snapshot(':') once built "::path" and silently read nothing in pre-commit.
+  assert.match(snapshot(':').read('BreakPoint-Proposal.md') ?? '', /BreakPoint/);
+  assert.match(snapshot('HEAD').read('BreakPoint-Proposal.md') ?? '', /BreakPoint/);
+  assert.equal(snapshot(':').read('no/such/file.txt'), null);
 });

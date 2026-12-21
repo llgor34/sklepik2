@@ -1,7 +1,7 @@
 # Changelog
 
 ## TASK-001 · foundation: agents, skills, guards
-- Behaviour: 11 Claude agents (`.claude/agents/`), 9 skills generated from spec Appendix A, guards on three layers (Claude hooks, git hooks, CI) for the sprint-0 list in §14; Node-based guard engine with 115 fixture tests.
+- Behaviour: 11 Claude agents (`.claude/agents/`), 9 skills generated from spec Appendix A, guards on three layers (Claude hooks, git hooks, CI) for the sprint-0 list in §14; Node-based guard engine with 116 tests; `scripts/guards/check-all.sh` runs all CI checks locally (CI and pre-push call it).
 - Interfaces: `Role: <role>` commit trailer; `Module: X` in task records; branch names `task/NNN-…`; CI check "pipeline complete".
 - Docs: AGENTS.md, CLAUDE.md, MAP.md, TASKS.md, areas/guards.md, decisions/DEPENDENCIES.md.
 

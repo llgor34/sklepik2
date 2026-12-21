@@ -12,7 +12,7 @@ const SCAN_EXEMPT = ['scripts/guards/tests/**'];
 export function snapshot(ref) {
   return {
     ref,
-    read: (path) => git(['show', `${ref}:${path}`], { allowFail: true }),
+    read: (path) => git(['show', ref === ':' ? `:${path}` : `${ref}:${path}`], { allowFail: true }),
     list: () => (ref === ':' ? git(['ls-files']) : git(['ls-tree', '-r', '--name-only', ref])).split('\n').filter(Boolean),
   };
 }
