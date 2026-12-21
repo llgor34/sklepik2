@@ -1,0 +1,15 @@
+[mariadbd]
+# Polish text and sorting (spec §08). Accent-sensitive (Ł ≠ L), case-insensitive ('ola' = 'Ola').
+# See docs/areas/dev-environment.md before changing.
+character-set-server = utf8mb4
+collation-server     = utf8mb4_uca1400_polish_as_ci
+# Same collation for connections, so literals in queries compare like columns
+character-set-collations = utf8mb4=utf8mb4_uca1400_polish_as_ci
+
+# Timestamps are stored in UTC; conversion happens in the app (spec §08)
+default-time-zone = '+00:00'
+
+skip-name-resolve
+
+[client]
+default-character-set = utf8mb4

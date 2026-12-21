@@ -1,0 +1,28 @@
+name: breakpoint
+
+services:
+  mariadb:
+    build: .
+    image: breakpoint-mariadb:12.3
+    container_name: breakpoint-mariadb
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Warsaw
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?missing in db/.env}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-breakpoint}
+      MARIADB_USER: ${MARIADB_USER:-breakpoint}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?missing in db/.env}
+    ports:
+      - "127.0.0.1:${MARIADB_PORT:-3306}:3306"
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  mariadb-data:
+    name: breakpoint-mariadb-data
