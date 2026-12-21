@@ -1,0 +1,5 @@
+[
+  { "name": "new migration is allowed", "tool": "Write", "path": "backend/src/main/resources/db/migration/orders/V20__order_index.sql", "content": "CREATE INDEX ix ON orders(no);", "expect": "allow" },
+  { "name": "new DROP COLUMN asks", "tool": "Write", "path": "backend/src/main/resources/db/migration/orders/V21__drop.sql", "content": "ALTER TABLE orders DROP COLUMN note;", "expect": "ask" },
+  { "name": "DROP CONSTRAINT does not ask", "tool": "Write", "path": "backend/src/main/resources/db/migration/orders/V22__fk.sql", "content": "ALTER TABLE orders DROP CONSTRAINT fk_a;", "expect": "allow" }
+]

@@ -1,0 +1,11 @@
+[
+  { "name": "lead editing a guard script asks", "tool": "Write", "path": "scripts/guards/guard.mjs", "content": "x", "expect": "ask" },
+  { "name": "subagent editing hook config is denied", "role": "implementer", "tool": "Edit", "path": ".claude/settings.json", "old": "a", "new": "b", "expect": "deny" },
+  { "name": "subagent writing CI via shell is denied", "role": "deploy-gate", "tool": "Bash", "command": "echo x > .github/workflows/guards.yml", "expect": "deny" },
+  { "name": "sed -i on skill file is denied for agents", "role": "documentation-keeper", "tool": "Bash", "command": "sed -i 's/a/b/' .claude/skills/ui-screen/SKILL.md", "expect": "deny" },
+  { "name": "--no-verify is denied", "tool": "Bash", "command": "git commit --no-verify -m x", "branch": "task/001-x", "expect": "deny" },
+  { "name": "changing hooksPath is denied", "tool": "Bash", "command": "git config core.hooksPath /dev/null", "expect": "deny" },
+  { "name": "setting hooksPath to .githooks is allowed", "tool": "Bash", "command": "git config core.hooksPath .githooks", "expect": "allow" },
+  { "name": "backups are read-only", "tool": "Bash", "command": "rm backups/2026-12-01.sql.gz", "expect": "deny" },
+  { "name": "reading a guard is allowed", "role": "bug-reviewer", "tool": "Read", "path": "scripts/guards/guard.mjs", "expect": "allow" }
+]
