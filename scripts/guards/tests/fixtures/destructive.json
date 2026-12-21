@@ -1,0 +1,128 @@
+[
+  {
+    "name": "rm -rf / is denied",
+    "tool": "Bash",
+    "command": "rm -rf /",
+    "expect": "deny"
+  },
+  {
+    "name": "rm -rf src is denied",
+    "tool": "Bash",
+    "command": "rm -rf backend/src",
+    "expect": "deny"
+  },
+  {
+    "name": "rm -rf with variable is denied",
+    "tool": "Bash",
+    "command": "rm -rf $DIR/target",
+    "expect": "deny"
+  },
+  {
+    "name": "rm -rf target is allowed",
+    "tool": "Bash",
+    "command": "rm -rf backend/target",
+    "expect": "allow"
+  },
+  {
+    "name": "rm -rf node_modules is allowed",
+    "tool": "Bash",
+    "command": "cd frontend && rm -rf node_modules dist",
+    "expect": "allow"
+  },
+  {
+    "name": "rm -r with traversal is denied",
+    "tool": "Bash",
+    "command": "rm -r node_modules/../src",
+    "expect": "deny"
+  },
+  {
+    "name": "single file rm is allowed",
+    "tool": "Bash",
+    "command": "rm frontend/src/app/old.ts",
+    "expect": "allow"
+  },
+  {
+    "name": "compose down -v is denied",
+    "tool": "Bash",
+    "command": "docker compose -f db/compose.yaml down -v",
+    "expect": "deny"
+  },
+  {
+    "name": "compose down is allowed",
+    "tool": "Bash",
+    "command": "docker compose -f db/compose.yaml down",
+    "expect": "allow"
+  },
+  {
+    "name": "volume rm is denied",
+    "tool": "Bash",
+    "command": "docker volume rm breakpoint-mariadb-data",
+    "expect": "deny"
+  },
+  {
+    "name": "volume prune is denied",
+    "tool": "Bash",
+    "command": "docker volume prune -f",
+    "expect": "deny"
+  },
+  {
+    "name": "DROP TABLE from shell is denied",
+    "tool": "Bash",
+    "command": "docker exec breakpoint-mariadb mariadb -e 'DROP TABLE product'",
+    "expect": "deny"
+  },
+  {
+    "name": "TRUNCATE from shell is denied",
+    "tool": "Bash",
+    "command": "mariadb breakpoint -e \"truncate table sale\"",
+    "expect": "deny"
+  },
+  {
+    "name": "grep for DROP is allowed",
+    "tool": "Bash",
+    "command": "grep -rn 'DROP TABLE' backend/src",
+    "expect": "allow"
+  },
+  {
+    "name": "flyway clean is denied",
+    "tool": "Bash",
+    "command": "flyway clean",
+    "expect": "deny"
+  },
+  {
+    "name": "heredoc fed to bash is still checked",
+    "tool": "Bash",
+    "command": "bash <<'EOF'\nrm -rf /\nEOF",
+    "expect": "deny"
+  },
+  {
+    "name": "heredoc into mariadb with DROP is denied",
+    "tool": "Bash",
+    "command": "docker exec -i breakpoint-mariadb mariadb <<SQL\nDROP TABLE sale;\nSQL",
+    "expect": "deny"
+  },
+  {
+    "name": "docs heredoc mentioning flyway and DROP TABLE is data",
+    "tool": "Bash",
+    "command": "cat > docs/x.md <<'EOF'\n| migrations | new DROP TABLE/COLUMN → ask; flyway clean |\nEOF",
+    "expect": "allow"
+  },
+  {
+    "name": "SQL piped into mariadb with DROP is denied",
+    "tool": "Bash",
+    "command": "echo 'DROP TABLE sale' | mariadb breakpoint",
+    "expect": "deny"
+  },
+  {
+    "name": "mysqladmin drop is denied",
+    "tool": "Bash",
+    "command": "mysqladmin -u root drop breakpoint",
+    "expect": "deny"
+  },
+  {
+    "name": "select through docker exec is allowed",
+    "tool": "Bash",
+    "command": "docker exec breakpoint-mariadb mariadb -e 'SELECT 1'",
+    "expect": "allow"
+  }
+]

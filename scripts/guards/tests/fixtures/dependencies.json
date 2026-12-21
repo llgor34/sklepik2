@@ -1,0 +1,45 @@
+[
+  {
+    "name": "npm ci is allowed",
+    "tool": "Bash",
+    "command": "cd frontend && npm ci",
+    "expect": "allow"
+  },
+  {
+    "name": "npm install without packages is allowed",
+    "tool": "Bash",
+    "command": "npm i",
+    "expect": "allow"
+  },
+  {
+    "name": "maven build is allowed",
+    "tool": "Bash",
+    "command": "./mvnw -q verify",
+    "expect": "allow"
+  },
+  {
+    "name": "docker compose up is allowed",
+    "tool": "Bash",
+    "command": "docker compose up -d --build",
+    "expect": "allow"
+  },
+  {
+    "name": "npm update asks",
+    "tool": "Bash",
+    "command": "npm update",
+    "expect": "ask"
+  },
+  {
+    "name": "maven versions plugin asks",
+    "tool": "Bash",
+    "command": "./mvnw versions:use-latest-releases",
+    "expect": "ask"
+  },
+  {
+    "name": "editing a lockfile is denied",
+    "tool": "Write",
+    "path": "frontend/package-lock.json",
+    "content": "{}",
+    "expect": "deny"
+  }
+]

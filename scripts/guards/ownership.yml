@@ -1,0 +1,105 @@
+# Which role may write which paths (spec §11: one writer per folder).
+# Paths are globs from the repository root. {module} = paths of the current task's
+# module (Module: X in its docs/TASKS.md record); {name} = a group below.
+# Roles match .claude/agents/<role>.md. The main session without an agent is "lead".
+# Changing this file: skill guard-maintenance (Lead only, with user approval).
+
+# Guards protect themselves: subagents are denied, the lead session must ask the user.
+protected:
+  - scripts/guards/**
+  - scripts/skills/**
+  - .claude/settings.json
+  - .claude/settings.local.json
+  - .claude/agents/**
+  - .claude/skills/**
+  - .claude/hooks/**
+  - .githooks/**
+  - .github/**
+  - .gitignore
+  - .gitattributes
+  - AGENTS.md
+  - CLAUDE.md
+  - BreakPoint-Proposal.md
+
+# Never written by anyone through an agent (backups are read-only).
+readonly:
+  - backups/**
+
+groups:
+  tests:
+    - backend/src/test/**
+    - frontend/src/**/*.spec.ts
+    - frontend/src/**/*.test.ts
+    - frontend/e2e/**
+  dependencies:
+    - backend/pom.xml
+    - frontend/package.json
+    - frontend/package-lock.json
+    - "**/.mvn/wrapper/maven-wrapper.properties"
+  migrations:
+    - backend/src/main/resources/db/migration/**
+
+# Module letters from spec §05. Package and folder names are fixed in Foundation;
+# update here (guard-maintenance) if Foundation chooses different names.
+modules:
+  L:
+    - backend/src/main/java/**/core/**
+    - backend/src/main/java/**/shared/**
+    - backend/src/main/java/**/example/**
+    - backend/src/main/java/*/*/*/*.java
+    - backend/src/main/resources/*.yml
+    - backend/src/main/resources/templates/core/**
+    - backend/src/main/resources/db/migration/core/**
+    - frontend/src/app/core/**
+    - frontend/src/app/shared/**
+    - frontend/src/app/features/example/**
+    - frontend/src/app/*.*
+    - frontend/src/environments/**
+    - frontend/src/*.*
+  A:
+    - backend/src/main/java/**/catalog/**
+    - backend/src/main/resources/db/migration/catalog/**
+    - frontend/src/app/features/catalog/**
+  B:
+    - backend/src/main/java/**/sales/**
+    - backend/src/main/resources/db/migration/sales/**
+    - frontend/src/app/features/sales/**
+  C:
+    - backend/src/main/java/**/analytics/**
+    - backend/src/main/resources/templates/analytics/**
+    - backend/src/main/resources/db/migration/analytics/**
+    - frontend/src/app/features/analytics/**
+  D:
+    - backend/src/main/java/**/orders/**
+    - backend/src/main/resources/db/migration/orders/**
+    - frontend/src/app/features/orders/**
+
+roles:
+  lead:
+    write: ["**"]
+  orchestrator:
+    write: [docs/TASKS.md, docs/decisions/**]
+  implementer:
+    write: ["{module}"]
+    except: ["{tests}", "{dependencies}"]
+  tester:
+    write: ["{tests}"]
+    create: ["{module}"]
+    except: ["{dependencies}", "{migrations}"]
+  bug-reviewer:
+    write: [reviews/bugs-*.md]
+  quality-reviewer:
+    write: [reviews/quality-*.md]
+  security-auditor:
+    write: [reviews/security-*.md]
+  advocate:
+    write: [council/advocate-*.md]
+  critic:
+    write: [council/critic-*.md]
+  advisor:
+    write: [council/verdict-*.md]
+  deploy-gate:
+    write: ["{dependencies}", reviews/release-*.md]
+  documentation-keeper:
+    write: [docs/**, docs/uml/**, SPEC.md, CONVENTIONS.md, UI_GUIDELINES.md]
+    except: [docs/TASKS.md, docs/decisions/**]

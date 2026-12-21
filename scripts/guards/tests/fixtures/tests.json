@@ -1,0 +1,6 @@
+[
+  { "name": "@Disabled is denied", "role": "tester", "tool": "Write", "path": "backend/src/test/java/a/OrderTest.java", "content": "@Disabled @Test void a() { assertThat(1).isOne(); }", "expect": "deny" },
+  { "name": "it.skip is denied even for lead", "tool": "Write", "path": "frontend/src/app/a.spec.ts", "content": "it.skip('a', () => { expect(1).toBe(1); });", "expect": "deny" },
+  { "name": "fit is denied", "role": "tester", "tool": "Edit", "path": "frontend/src/app/a.spec.ts", "old": "x", "new": "fit('a', () => {})", "expect": "deny" },
+  { "name": "normal test is allowed", "role": "tester", "tool": "Write", "path": "frontend/src/app/a.spec.ts", "content": "it('a', () => { expect(1).toBe(1); });", "expect": "allow" }
+]

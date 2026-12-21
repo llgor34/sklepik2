@@ -1,3 +1,13 @@
 # Secrets (spec §08: .env MUST NOT be committed)
 .env
 !.env.example
+
+# Guards (spec §14): downloads never committed; guard action log stays local
+downloads/
+logs/
+
+# Build output
+target/
+dist/
+node_modules/
+.angular/
