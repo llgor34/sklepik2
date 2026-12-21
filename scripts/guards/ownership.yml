@@ -8,17 +8,20 @@
 protected:
   - scripts/guards/**
   - scripts/skills/**
-  - .claude/settings.json
-  - .claude/settings.local.json
-  - .claude/agents/**
-  - .claude/skills/**
-  - .claude/hooks/**
+  - .claude/**
   - .githooks/**
   - .github/**
+  - .git/**
   - .gitignore
   - .gitattributes
+  - .mcp.json
+  - .npmrc
+  - .vscode/**
+  - "**/.mvn/**"
+  - logs/**
   - AGENTS.md
   - CLAUDE.md
+  - CLAUDE.local.md
   - BreakPoint-Proposal.md
 
 # Never written by anyone through an agent (backups are read-only).
@@ -35,7 +38,6 @@ groups:
     - backend/pom.xml
     - frontend/package.json
     - frontend/package-lock.json
-    - "**/.mvn/wrapper/maven-wrapper.properties"
   migrations:
     - backend/src/main/resources/db/migration/**
 

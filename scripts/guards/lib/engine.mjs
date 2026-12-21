@@ -5,6 +5,7 @@ import * as destructive from '../rules/destructive.mjs';
 import * as downloads from '../rules/downloads.mjs';
 import * as git from '../rules/git.mjs';
 import * as migrations from '../rules/migrations.mjs';
+import * as opaque from '../rules/opaque.mjs';
 import * as ownership from '../rules/ownership.mjs';
 import * as protect from '../rules/protect.mjs';
 import * as scripts from '../rules/scripts.mjs';
@@ -13,7 +14,8 @@ import * as tests from '../rules/tests.mjs';
 import { normalise } from './actions.mjs';
 import { currentBranch, readTasks, taskModule } from './repo.mjs';
 
-export const RULES = [protect, git, ownership, tests, secrets, destructive, migrations, dependencies, downloads, scripts];
+// Network rules (dependencies) run last and are skipped once anything is denied.
+export const RULES = [protect, opaque, git, ownership, tests, secrets, destructive, migrations, downloads, scripts, dependencies];
 
 export function createContext(overrides = {}) {
   let tasks = null;
@@ -30,6 +32,7 @@ export async function evaluate(input, ctxOverrides = {}) {
   const ctx = createContext(ctxOverrides);
   const findings = [];
   for (const rule of RULES) {
+    if (rule.usesNetwork && findings.some((finding) => finding.decision === 'deny')) continue;
     for (const result of await rule.check(action, ctx)) findings.push({ ...result, rule: rule.name });
   }
   const deny = findings.filter((finding) => finding.decision === 'deny');

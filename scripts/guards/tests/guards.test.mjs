@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { contentChecks, ownershipChecks, roleTrailer, snapshot, testCountCheck } from '../lib/checks.mjs';
+import { addRoleTrailer, contentChecks, dependencyCheck, ownershipChecks, roleTrailer, snapshot, stageEvidence, testCountCheck } from '../lib/checks.mjs';
 import { dependencyChanges } from '../lib/dependencies.mjs';
 import { evaluate } from '../lib/engine.mjs';
 import { countTests, testsWithoutAssertions } from '../lib/patterns.mjs';
@@ -24,6 +24,8 @@ function hookInput(fixture) {
   if (fixture.tool === 'Write') input.tool_input = { file_path: fixture.path, content: fixture.content };
   if (fixture.tool === 'Edit') input.tool_input = { file_path: fixture.path, old_string: fixture.old, new_string: fixture.new };
   if (fixture.tool === 'Read') input.tool_input = { file_path: fixture.path };
+  if (fixture.tool === 'Grep') input.tool_input = { pattern: '.', path: fixture.path, glob: fixture.glob };
+  if (fixture.tool === 'Glob') input.tool_input = { pattern: fixture.pattern };
   return input;
 }
 
@@ -108,8 +110,12 @@ test('checks: frozen migrations, skipped tests, test-count drop', () => {
   const base = snap({ 'frontend/src/a.spec.ts': "it('a', () => { expect(1).toBe(1); });\nit('b', () => { expect(2).toBe(2); });" });
   const fewer = snap({ 'frontend/src/a.spec.ts': "it('a', () => { expect(1).toBe(1); });" });
   assert.equal(testCountCheck(fewer, base).length, 1);
-  const disputed = snap({ ...fewer.list().reduce((all, path) => ({ ...all, [path]: fewer.read(path) }), {}), 'docs/decisions/TD-001-x.md': 'Status: accepted' });
-  assert.deepEqual(testCountCheck(disputed, base), []);
+  const td = 'docs/decisions/TD-001-x.md';
+  const disputed = snap({ 'frontend/src/a.spec.ts': fewer.read('frontend/src/a.spec.ts'), [td]: 'TASK-014 · Status: accepted' });
+  // BUG-002 / SEC-010: the dispute must be part of this change and name this task.
+  assert.deepEqual(testCountCheck(disputed, base, { changedPaths: new Set([td]), task: '014' }), []);
+  assert.equal(testCountCheck(disputed, base, { changedPaths: new Set(), task: '014' }).length, 1);
+  assert.equal(testCountCheck(disputed, base, { changedPaths: new Set([td]), task: '015' }).length, 1);
 });
 
 test('checks: snapshots read real files from the index and from commits', () => {
@@ -117,4 +123,38 @@ test('checks: snapshots read real files from the index and from commits', () => 
   assert.match(snapshot(':').read('BreakPoint-Proposal.md') ?? '', /BreakPoint/);
   assert.match(snapshot('HEAD').read('BreakPoint-Proposal.md') ?? '', /BreakPoint/);
   assert.equal(snapshot(':').read('no/such/file.txt'), null);
+});
+
+test('checks: Role trailer goes before git\'s scissors and comment lines (BUG-007)', () => {
+  const message = 'Fix x\n\n# Please enter the commit message\n# ------------------------ >8 ------------------------\ndiff --git a b\n';
+  const fixed = addRoleTrailer(message);
+  assert.ok(fixed.indexOf('Role: lead') < fixed.indexOf('# Please'));
+  assert.ok(fixed.includes('>8'));
+  assert.equal(addRoleTrailer('x\n\nRole: tester\n'), 'x\n\nRole: tester\n');
+});
+
+test('checks: stage ✓ needs its evidence file (SEC-005)', () => {
+  const task = { number: '007', stages: { 2: '✓', 3: '✓', 6: '✓', 7: '✓' } };
+  assert.equal(stageEvidence(task, snap({ 'docs/CHANGELOG.md': '' })).length, 4);
+  const done = snap({ 'reviews/bugs-007.md': 'x', 'council/verdict-007.md': 'x', 'reviews/release-007.md': 'Decision: go', 'docs/CHANGELOG.md': 'TASK-007' });
+  assert.deepEqual(stageEvidence(task, done), []);
+  assert.equal(stageEvidence({ ...task, stages: { 6: '✓' } }, snap({ 'reviews/release-007.md': 'Decision: no-go' })).length, 1);
+});
+
+test('checks: dependency approvals match exact version, lockfiles only from npmjs (BUG-018, SEC-011)', () => {
+  const pkg = (version) => JSON.stringify({ dependencies: { leftpad: version } });
+  const table = (version) => `| Dependency | Version | Purpose | Status | By | Date |\n|---|---|---|---|---|---|\n| leftpad | ${version} | x | approved | lead | 2026-12-21 |\n`;
+  const files = [{ status: 'M', path: 'frontend/package.json' }];
+  const base = snap({ 'frontend/package.json': pkg('1.0.0') });
+  assert.deepEqual(dependencyCheck(files, snap({ 'frontend/package.json': pkg('1.1.0'), 'docs/decisions/DEPENDENCIES.md': table('1.1.0') }), base), []);
+  assert.equal(dependencyCheck(files, snap({ 'frontend/package.json': pkg('1.1.0'), 'docs/decisions/DEPENDENCIES.md': table('1.1.0-evil') }), base).length, 1);
+  const lock = (resolved, integrity) => JSON.stringify({ packages: { '': {}, 'node_modules/leftpad': { resolved, integrity } } });
+  const lockFiles = [{ status: 'M', path: 'frontend/package-lock.json' }, { status: 'M', path: 'frontend/package.json' }];
+  const head = (text) => snap({ 'frontend/package-lock.json': text, 'frontend/package.json': pkg('1.0.0') });
+  assert.deepEqual(dependencyCheck(lockFiles, head(lock('https://registry.npmjs.org/leftpad/-/leftpad-1.0.0.tgz', 'sha512-x')), base), []);
+  assert.equal(dependencyCheck(lockFiles, head(lock('https://evil.example/leftpad.tgz', 'sha512-x')), base).length, 1);
+  assert.equal(dependencyCheck(lockFiles, head(lock('https://registry.npmjs.org/leftpad/-/leftpad-1.0.0.tgz')), base).length, 1);
+  const wrapper = [{ status: 'M', path: 'backend/.mvn/wrapper/maven-wrapper.properties' }];
+  const bad = snap({ 'backend/.mvn/wrapper/maven-wrapper.properties': 'distributionUrl=https\\://evil.example/maven.zip' });
+  assert.equal(dependencyCheck(wrapper, bad, base).length, 2);
 });

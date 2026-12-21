@@ -71,7 +71,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.error('usage: scan.sh <file> [--kind script|fetched]');
     process.exit(2);
   }
-  const result = scanContent(readFileSync(file, 'utf8'), { kind });
+  const result = scanContent(readFileSync(file === '-' ? 0 : file, 'utf8'), { kind });
   console.log(JSON.stringify(result, null, 2));
   process.exit(result.decision === 'allow' ? 0 : result.decision === 'ask' ? 1 : 2);
 }

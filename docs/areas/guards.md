@@ -1,14 +1,16 @@
-# guards   owner: L (Lead)   pattern: Chain of rules (each rule → allow / ask / deny)   updated: TASK-001
+# guards   owner: L (Lead)   pattern: Chain of rules (each rule → allow / ask / deny)   updated: TASK-001 (round 2)
 Purpose: enforce the agent rules (spec §11–§14) in three layers: Claude hooks, git hooks, CI.
-Entry points: `scripts/guards/guard.sh <mode>` → `guard.mjs` (modes: claude-pre/post/session, pre-commit, commit-msg, pre-push, ci)
-Depends on: Node.js ≥ 24 (no npm packages), git.   Used by: `.claude/settings.json`, `.githooks/`, `.github/workflows/guards.yml`
+Entry points: `scripts/guards/guard.sh <mode>` → `guard.mjs` (modes: claude-pre/post/session, pre-commit, commit-msg, pre-push, ci) and `guard.sh check-all`
+Depends on: Node.js ≥ 24 (no npm packages), git.   Used by: `.claude/settings.json`, `.githooks/`, `.github/workflows/guards.yml`, `guards-branch.yml`
 Flow: hook input → `lib/actions.mjs` (normalise) → `lib/engine.mjs` runs `rules/*.mjs` → any deny ⇒ deny, else any ask ⇒ ask, else allow
 Key decisions: Node instead of bash+jq (runs the same on Windows Git Bash, Linux, CI); Claude Code only for now (TASK-001).
+**Trusted copy:** hooks and CI run the guard code from **main** (`guard.sh` extracts it to `~/.cache/breakpoint-guards/<sha>`), never the branch's own copy, so a branch cannot weaken the checks on itself. Guard changes take effect after merge. Until main has guards, the working tree is used.
+**Fail closed for unclear commands:** anything the parser cannot follow (`$(…)`, backticks, `eval`, nested shells, inline interpreter code, `git apply`, symlinks, agent CLIs…) is denied for subagents and asks the Lead (rule `opaque`).
 
 ## Setup (once per clone)
 - Node.js 24+ on PATH (Windows: Git Bash must find `node`).
 - Git hooks: `git config core.hooksPath .githooks` — Claude sessions set it automatically at start.
-- Run every CI check locally (commit first — it checks commits, not uncommitted files): `bash scripts/guards/check-all.sh` (Windows: in Git Bash). Same script as CI; pre-push runs it too.
+- Run every CI check locally (commit first — it checks commits, not uncommitted files): `bash scripts/guards/guard.sh check-all` (Windows: in Git Bash) — main's checks on your branch, exactly like CI. `bash scripts/guards/check-all.sh` runs the branch's own guard code instead (for guard changes). Pre-push runs check-all for every pushed branch.
 - GitHub (Lead, once): ruleset "main protection" — require PR (0 approvals), require status check **pipeline complete**, block force push and deletion, bypass: repository owner only ([ADR-003](../decisions/ADR-003-main-ruleset.md)); enable secret scanning push protection.
 
 ## Layers
@@ -16,12 +18,14 @@ Key decisions: Node instead of bash+jq (runs the same on Windows Git Bash, Linux
 |---|---|---|
 | Agent hook | `.claude/settings.json` → `guard.sh claude-pre` on every tool call | all rules below; `claude-post` marks fetched content untrusted; every decision logged to `logs/guards.jsonl` |
 | Git hooks | `.githooks/pre-commit`, `commit-msg`, `pre-push` | secrets, skipped/empty tests, frozen migrations, downloads; one writer per commit (`Role:` trailer); push gate + all CI checks |
-| CI | `guards.yml` → job **pipeline complete** = `check-all.sh` | guard tests, skills up to date, per-commit ownership, test integrity (counts), migrations, dependency approvals, secrets, changelog, script scan |
+| CI (the lock) | `guards.yml` (`pull_request_target`) → job **pipeline complete**: main's `check-all.sh --repo pr` with the PR checked out as data | every stage before 8 ✓ in the task record with evidence (reviews/, council/, release go, changelog); per-commit ownership; test counts (disputes only from this PR, naming the task); migrations; exact dependency approvals, lockfile hosts; secrets; changelog; script scan |
+| CI (info) | `guards-branch.yml` → **guard tests (branch code)** | the same checks with the branch's own guard code — shows guard changes work before merge; not required |
 
 ## Rules (`scripts/guards/rules/`)
 | Rule | Blocks (deny) / pauses (ask) |
 |---|---|
-| protect | agents editing guards, hooks, CI, agents, skills, AGENTS.md (lead session: ask); `--no-verify`; changing `core.hooksPath`; writes to `backups/` |
+| protect | agents editing guards, hooks, CI, agents, skills, AGENTS.md, `.git/`, `.npmrc`, `.mvn/` (lead session: ask); `--no-verify`; `core.hooksPath`, `include.*`, `alias.*`, `-c core.*`; `GIT_DIR`/`GIT_CONFIG*`/`GUARD_*`/`HOME` overrides; writes to `backups/` |
+| opaque | commands the guard cannot fully understand: subagents deny, Lead ask |
 | git | push before pipeline complete (ask when complete); force/+/delete pushes; push to main; commits on main; `reset --hard`; `clean -f`; non-`task/NNN-…` branches; subagents running history-changing git |
 | ownership | writes outside the role's paths in `ownership.yml` (Write/Edit and shell redirects, `cp`, `mv`, `sed -i`, `tee`…) |
 | tests | `@Disabled`, `.skip`, `.only`, `xit`, `fit`… in test files |
@@ -40,7 +44,8 @@ Skill `guard-maintenance`: fixtures first (`scripts/guards/tests/fixtures/<rule>
 
 ## Known limits (TASK-001)
 - `ask` is a real pause only when Claude Code runs with permission prompts; in `bypassPermissions` mode (the sandbox) an `ask` is not shown.
-- Shell write detection is heuristic: files written by an interpreter (`python -c`, `node -e`) are not seen by the hook; the commit-msg hook and CI ownership check catch them.
+- Shell write detection is heuristic: inline interpreter code (`python -c`, `node -e`, heredocs into an interpreter) is denied for subagents but only *asks* the Lead, and a script file run by an interpreter can write anywhere; the commit-msg hook and CI ownership check catch what reaches a commit.
 - Script scanner: pattern scan only; the isolated model review (skill `script-review`) is not wired yet (sprint 1).
 - "Pass-1 tests fail first" is recorded by the Orchestrator at stage 1a; CI automation comes with the backend build.
 - Sprint-1 guards not built yet: code rules, handoff required, run-time limits, network allow-list.
+- The first PR (TASK-001) gets no **pipeline complete** check: `pull_request_target` uses main's workflow, and main has none yet. It is merged with the owner bypass (ADR-003); every later PR is checked.
