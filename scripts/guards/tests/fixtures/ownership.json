@@ -1,0 +1,165 @@
+[
+  {
+    "name": "implementer writes own module",
+    "role": "implementer",
+    "module": "D",
+    "tool": "Write",
+    "path": "backend/src/main/java/pl/breakpoint/orders/OrderService.java",
+    "content": "class A {}",
+    "expect": "allow"
+  },
+  {
+    "name": "implementer cannot write another module",
+    "role": "implementer",
+    "module": "D",
+    "tool": "Write",
+    "path": "backend/src/main/java/pl/breakpoint/catalog/Product.java",
+    "content": "class A {}",
+    "expect": "deny"
+  },
+  {
+    "name": "implementer cannot edit tests",
+    "role": "implementer",
+    "module": "D",
+    "tool": "Write",
+    "path": "backend/src/test/java/pl/breakpoint/orders/OrderTest.java",
+    "content": "class A {}",
+    "expect": "deny"
+  },
+  {
+    "name": "implementer without claimed module is denied",
+    "role": "implementer",
+    "tool": "Write",
+    "path": "frontend/src/app/features/orders/a.ts",
+    "content": "x",
+    "expect": "deny"
+  },
+  {
+    "name": "implementer cannot edit dependency files",
+    "role": "implementer",
+    "module": "L",
+    "tool": "Write",
+    "path": "frontend/package.json",
+    "content": "{}",
+    "expect": "deny"
+  },
+  {
+    "name": "tester writes tests",
+    "role": "tester",
+    "module": "A",
+    "tool": "Write",
+    "path": "frontend/src/app/features/catalog/list.spec.ts",
+    "content": "it('a', () => { expect(1).toBe(1); });",
+    "expect": "allow"
+  },
+  {
+    "name": "tester may create a new stub in the module",
+    "role": "tester",
+    "module": "A",
+    "tool": "Write",
+    "path": "backend/src/main/java/pl/breakpoint/catalog/NewStub.java",
+    "content": "interface S {}",
+    "expect": "allow"
+  },
+  {
+    "name": "tester cannot write docs",
+    "role": "tester",
+    "module": "L",
+    "tool": "Write",
+    "path": "scripts/../docs/MAP.md",
+    "content": "x",
+    "expect": "deny"
+  },
+  {
+    "name": "bug reviewer writes its findings file",
+    "role": "bug-reviewer",
+    "tool": "Write",
+    "path": "reviews/bugs-014.md",
+    "content": "no findings",
+    "expect": "allow"
+  },
+  {
+    "name": "bug reviewer cannot write quality findings",
+    "role": "bug-reviewer",
+    "tool": "Write",
+    "path": "reviews/quality-014.md",
+    "content": "x",
+    "expect": "deny"
+  },
+  {
+    "name": "orchestrator writes TASKS.md",
+    "role": "orchestrator",
+    "main": true,
+    "tool": "Edit",
+    "path": "docs/TASKS.md",
+    "old": "a",
+    "new": "b",
+    "expect": "allow"
+  },
+  {
+    "name": "orchestrator cannot write code",
+    "role": "orchestrator",
+    "main": true,
+    "tool": "Write",
+    "path": "backend/src/main/java/A.java",
+    "content": "x",
+    "expect": "deny"
+  },
+  {
+    "name": "documentation keeper writes the map",
+    "role": "documentation-keeper",
+    "tool": "Edit",
+    "path": "docs/MAP.md",
+    "old": "a",
+    "new": "b",
+    "expect": "allow"
+  },
+  {
+    "name": "documentation keeper cannot write TASKS.md",
+    "role": "documentation-keeper",
+    "tool": "Edit",
+    "path": "docs/TASKS.md",
+    "old": "a",
+    "new": "b",
+    "expect": "deny"
+  },
+  {
+    "name": "unknown agent type is read-only",
+    "role": "general-purpose",
+    "tool": "Write",
+    "path": "docs/x.md",
+    "content": "x",
+    "expect": "deny"
+  },
+  {
+    "name": "agent cannot write outside the repository",
+    "role": "tester",
+    "tool": "Write",
+    "path": "/tmp/x.txt",
+    "content": "x",
+    "expect": "deny"
+  },
+  {
+    "name": "agent shell redirect into foreign folder is denied",
+    "role": "tester",
+    "module": "A",
+    "tool": "Bash",
+    "command": "echo x > docs/MAP.md",
+    "expect": "deny"
+  },
+  {
+    "name": "lead may write anywhere unprotected",
+    "tool": "Write",
+    "path": "backend/src/main/java/A.java",
+    "content": "class A {}",
+    "expect": "allow"
+  },
+  {
+    "name": "heredoc redirect into foreign file is denied",
+    "role": "tester",
+    "module": "A",
+    "tool": "Bash",
+    "command": "cat > docs/MAP.md <<'EOF'\nx\nEOF",
+    "expect": "deny"
+  }
+]

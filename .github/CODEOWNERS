@@ -1,0 +1,18 @@
+# Sensitive paths need the Lead's review (spec §14: guards protect themselves).
+# Replace with the team's GitHub handles when members join.
+/scripts/guards/        @llgor34
+/scripts/skills/        @llgor34
+/.claude/               @llgor34
+/.githooks/             @llgor34
+/.github/               @llgor34
+/AGENTS.md              @llgor34
+/CLAUDE.md              @llgor34
+/BreakPoint-Proposal.md @llgor34
+/.gitignore             @llgor34
+/backend/pom.xml        @llgor34
+/frontend/package.json  @llgor34
+/backend/src/main/resources/db/migration/ @llgor34
+/docs/decisions/        @llgor34
+**/.mvn/                @llgor34
+/frontend/package-lock.json @llgor34
+/scripts/guards/ownership.yml @llgor34

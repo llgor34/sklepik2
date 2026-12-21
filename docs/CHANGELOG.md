@@ -1,5 +1,10 @@
 # Changelog
 
+## TASK-001 · foundation: agents, skills, guards
+- Behaviour: 11 Claude agents (`.claude/agents/`), 9 skills generated from spec Appendix A, guards on three layers (Claude hooks, git hooks, CI) for the sprint-0 list in §14; Node guard engine with 187 tests. Review fixes: hooks and CI run the guard code from main's trusted copy, never the branch's; rule `opaque` — commands the guard cannot verify are denied for subagents and ask the Lead.
+- Interfaces: `Role: <role>` commit trailer; `Module: X` in task records; branch names `task/NNN-…`; CI `guards.yml` (`pull_request_target`) job **pipeline complete** — checks pipeline stages and their evidence files, required on `main` by the ADR-003 ruleset; `guards-branch.yml` runs the branch's own guard code (informational); all CI checks locally: `bash scripts/guards/guard.sh check-all` (pre-push runs it too).
+- Docs: AGENTS.md, CLAUDE.md, MAP.md, TASKS.md, areas/guards.md, decisions/DEPENDENCIES.md, ADR-003.
+
 ## TASK-000b · DB collation, UTC, credentials sync
 - Behaviour: collation `utf8mb4_uca1400_polish_as_ci` for server, database and connections; `.env` changes re-applied on every start by `db/sync-credentials.sh`.
 - Interfaces: none.

@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Adds "Role: lead" when missing and checks one writer per folder (spec §11).
+exec bash "$(git rev-parse --show-toplevel)/scripts/guards/guard.sh" commit-msg "$@"
