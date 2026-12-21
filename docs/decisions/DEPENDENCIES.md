@@ -5,5 +5,5 @@ The stack in spec §07 is pre-approved as a list of libraries; each concrete ver
 
 | Dependency | Version | Purpose | Status | Approved by | Date |
 |---|---|---|---|---|---|
-| actions/checkout | v7 | CI: check out the repository (guards workflow) | proposed | — | 2026-12-21 |
-| actions/setup-node | v7 | CI: Node 26 for the guard scripts | proposed | — | 2026-12-21 |
+| actions/checkout | v7 | CI: check out the repository (guards workflow) | approved | llgor34 (user) | 2026-12-21 |
+| actions/setup-node | v7 | CI: Node 26 for the guard scripts | approved | llgor34 (user) | 2026-12-21 |
