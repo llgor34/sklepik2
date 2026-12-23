@@ -49,6 +49,10 @@ groups:
 # update here (guard-maintenance) if Foundation chooses different names.
 modules:
   L:
+    - backend/*
+    - backend/config/**
+    - frontend/*
+    - frontend/public/**
     - backend/src/main/java/**/core/**
     - backend/src/main/java/**/shared/**
     - backend/src/main/java/**/example/**
