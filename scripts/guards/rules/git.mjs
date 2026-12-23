@@ -10,6 +10,8 @@ export const name = 'pipeline-git';
 
 const SUBAGENT_READ_ONLY = new Set(['status', 'diff', 'log', 'show', 'blame', 'grep', 'ls-files', 'ls-tree', 'rev-parse', 'describe', 'shortlog', 'cat-file', 'merge-base', 'rev-list', 'name-rev', 'for-each-ref', 'help', 'version', 'whatchanged', 'annotate', 'diff-tree', 'show-ref']);
 const MAIN = /^(refs\/heads\/)?(main|master)$/;
+// Refs the trusted guard copy is read from (guard.sh): moving them would swap the guards (SEC-003).
+const TRUSTED_REF = /^(refs\/heads\/|refs\/remotes\/origin\/|remotes\/origin\/|origin\/)?(main|master)$/;
 const GLOBAL_WITH_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path', '--super-prefix', '--config-env', '--list-cmds']);
 const BRANCH_READ_FLAGS = ['-d', '-D', '--delete', '-m', '-M', '--move', '-c', '-C', '--copy', '-l', '--list', '-a', '--all', '-r', '--remotes', '--show-current', '-v', '-vv', '--verbose', '--merged', '--no-merged', '--contains', '--no-contains', '--points-at', '-u', '--set-upstream-to', '--unset-upstream', '--format', '--sort', '--edit-description', '--column', '--no-column'];
 const FORCE_OPTIONS = ['--force', '--force-with-lease', '--force-if-includes', '--mirror', '--all', '--delete', '--prune'];
@@ -94,7 +96,9 @@ function checkGit(action, segment, ctx) {
   if (sub === 'reset' && rest.some((arg) => isLongOption(arg, '--hard', 4))) return deny('git reset --hard is never allowed (it destroys work).');
   if (sub === 'clean' && (flags.has('-f') || rest.some((arg) => isLongOption(arg, '--force')))) return deny('git clean -f… is never allowed (it deletes untracked work).');
   if (/^(filter-branch|filter-repo|replace)$/.test(sub) || (sub === 'reflog' && /^(expire|delete)$/.test(rest[1] ?? ''))) return deny(`git ${sub} rewrites history; not allowed.`);
-  if (sub === 'update-ref' || sub === 'symbolic-ref') return positional(rest).some((ref) => MAIN.test(ref) || ref === 'HEAD') || flags.has('-d') ? deny(`git ${sub} on main/HEAD is not allowed.`) : null;
+  if (sub === 'update-ref' || sub === 'symbolic-ref') return positional(rest).some((ref) => TRUSTED_REF.test(ref) || ref === 'HEAD') || flags.has('-d') ? deny(`git ${sub} on main/origin/main/HEAD is not allowed.`) : null;
+  if (sub === 'fetch' && positional(rest).some((spec) => spec.includes(':') && TRUSTED_REF.test(spec.slice(spec.lastIndexOf(':') + 1)))) return deny('git fetch into main or origin/main is not allowed (the guards are read from there); use plain "git fetch".');
+  if (sub === 'tag' && positional(rest).some((name) => TRUSTED_REF.test(name))) return deny('A tag named like main would shadow it; not allowed.');
   return checkBranchName(sub, rest);
 }
 

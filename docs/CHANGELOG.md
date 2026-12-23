@@ -1,8 +1,8 @@
 # Changelog
 
 ## TASK-002 · guards: auto-allow inside an approved plan
-- Behaviour: while the task's plan (`docs/decisions/plans/TASK-NNN.yml`) is approved by the user and unchanged, actions every rule allows and that stay in the plan's scope run without permission prompts; denies and protected/unverifiable/push asks are unchanged; agents cannot approve, revoke or write approvals.
-- Interfaces: `guard.sh approve NNN [--yes]`, `revoke NNN`, `approvals`; plan file format (TEMPLATE.yml); approvals in `<git common dir>/breakpoint-approvals.json`; session start line shows plan status.
+- Behaviour: while the task's plan (`docs/decisions/plans/TASK-NNN.yml`) is approved by the user and unchanged, Claude file writes inside its scope, listed agents and exactly-listed plain commands run without permission prompts; shell writes and everything else still prompt; denies unchanged; agents cannot approve, revoke or touch approvals. Review fixes: no own read-only list, interactive-only approval, `sed -Ei` and glob write targets detected, `fetch`/`update-ref`/`tag` onto main or origin/main denied and `guard.sh` trusts full ref names, auto-allow off after flagged content.
+- Interfaces: `guard.sh approve NNN` (interactive "yes"), `revoke NNN`, `approvals`; plan file format (TEMPLATE.yml); approvals in `<git common dir>/breakpoint-approvals.json`; session start line shows plan status.
 - Docs: areas/guards.md, MAP.md, decisions/plans/TEMPLATE.yml, orchestrator agent (stage 0 writes the plan).
 
 ## TASK-001 · foundation: agents, skills, guards

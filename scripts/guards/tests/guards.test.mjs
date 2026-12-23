@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { addRoleTrailer, contentChecks, dependencyCheck, ownershipChecks, roleTrailer, snapshot, stageEvidence, testCountCheck } from '../lib/checks.mjs';
 import { dependencyChanges } from '../lib/dependencies.mjs';
 import { evaluate } from '../lib/engine.mjs';
-import { hashPlan, verifyPlan } from '../lib/plan.mjs';
+import { hashPlan, plainParts, verifyPlan } from '../lib/plan.mjs';
 import { countTests, testsWithoutAssertions } from '../lib/patterns.mjs';
 import { ROOT, parseTasks, pipelineProblems, taskNumber } from '../lib/repo.mjs';
 import { parseCommand } from '../lib/shell.mjs';
@@ -67,6 +67,17 @@ test('plan: approval binds task, branch and exact text', () => {
   assert.match(verifyPlan({ text, number: '007', branch: 'task/007-b', record }).problem, /branch/);
   assert.match(verifyPlan({ text: '', number: '007', branch: 'task/007-a', record }).problem, /no plan/);
   assert.match(verifyPlan({ text: 'a:\n    b: 1\n  c: 2\n', number: '007', branch: 'task/007-a', record }).problem, /not valid/);
+  const hidden = `${text}summary: a\u202eb\n`;
+  assert.match(verifyPlan({ text: hidden, number: '007', branch: 'task/007-a', record: { sha256: hashPlan(hidden) } }).problem, /control/);
+  const wrong = 'task: "007"\nbranch: feature/x\n';
+  assert.match(verifyPlan({ text: wrong, number: '007', branch: 'feature/x', record: { sha256: hashPlan(wrong) } }).problem, /task\/007/);
+});
+
+test('plan: only plain commands split into parts', () => {
+  assert.deepEqual(plainParts("cd backend && git commit -m 'stage 1b done'"), [['cd', 'backend'], ['git', 'commit', '-m', 'stage 1b done']]);
+  for (const command of ['a; b', 'a | b', 'a > f', 'a >& f', 'echo $X', 'a `b`', 'ls *.java', 'a & b', "echo 'it\"s'", 'a\\b', 'a && ', '(a)']) {
+    assert.equal(plainParts(command), null, command);
+  }
 });
 
 test('yaml: nested maps, lists and inline lists', () => {

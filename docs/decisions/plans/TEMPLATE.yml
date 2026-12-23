@@ -1,6 +1,6 @@
 # Approved plan for one task (Orchestrator writes it at stage 0; guards: docs/areas/guards.md).
-# Copy to TASK-NNN.yml. The user approves its exact text in their own terminal:
-#   bash scripts/guards/guard.sh approve NNN
+# Copy to TASK-NNN.yml. The user approves its exact text by typing "yes" in an interactive terminal
+# (PowerShell, cmd, or "winpty bash ..." in Git Bash):  bash scripts/guards/guard.sh approve NNN
 # While approved, actions inside this scope run without permission prompts.
 # Any edit to the file voids the approval; ask the user to approve again.
 task: "NNN"
@@ -8,12 +8,12 @@ branch: task/NNN-short-name
 summary: one line, what the task delivers
 write:            # globs the task may write (protected guard/config files are never covered)
   - backend/**
-commands:         # programs, or program + subcommand, that may run (read-only commands are always covered)
-  - mvnw
+commands:         # exact leading words of a command, written as it will be typed (no ;, |, >, $, globs)
+  - ./mvnw        #   covers e.g. "cd backend && ./mvnw -q verify"; build commands run project code without a prompt
   - git add
-  - git commit
+  - git commit -m
 agents:           # subagents the session may start
   - implementer
   - tester
-dependencies:     # exact name@version (npm) or groupId:artifactId@version (Maven); also record them in DEPENDENCIES.md
+dependencies:     # exact name@version (npm) or groupId:artifactId@version (Maven, version written in the pom); also in DEPENDENCIES.md
   - example-package@1.0.0

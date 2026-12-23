@@ -6,12 +6,12 @@ write:
   - backend/**
   - docs/decisions/plans/**
 commands:
-  - mvnw
+  - ./mvnw
   - npm ci
   - npm run
   - npm install
   - git add
-  - git commit
+  - git commit -m
 agents:
   - tester
 dependencies:

@@ -104,9 +104,12 @@ function targetDirectory(args) {
 export function bashWriteTargets(action) {
   const targets = [];
   for (const segment of action.segments ?? []) {
+    // A glob in a file it creates or overwrites hides the real target (SEC-006); deletes keep
+    // their globs for rule destructive (rm -rf dist/*).
+    const deletes = /^(rm|rmdir|unlink|del|remove-item)$/.test(segment.name);
     const add = (paths) => {
       for (const raw of paths) {
-        const unknown = isUnknownPath(raw) || segment.cwd === null;
+        const unknown = isUnknownPath(raw) || segment.cwd === null || (!deletes && /[*?[]/.test(raw));
         targets.push({ raw, unknown, path: unknown ? null : toRepoPath(raw, segment.cwd) });
       }
     };
@@ -120,7 +123,7 @@ export function bashWriteTargets(action) {
     } else if (name === 'mv') {
       const dir = targetDirectory(args);
       add(dir ? [dir, ...files.filter((file) => file !== dir)] : files);
-    } else if ((name === 'sed' || name === 'perl') && args.some((arg) => /^-[a-z]*i/.test(arg) || arg.startsWith('--in-place'))) add(files.slice(1));
+    } else if ((name === 'sed' || name === 'perl') && args.some((arg) => /^-[a-zA-Z]*i/.test(arg) || /^--?i(n-place)?(=|$)/.test(arg))) add(files.slice(1));
     else if (name === 'dd') add(args.filter((arg) => arg.startsWith('of=')).map((arg) => arg.slice(3)));
     else if (name === 'git' && /^(checkout|restore)$/.test(args[1] ?? '') && args.includes('--')) add(args.slice(args.indexOf('--') + 1));
   }
