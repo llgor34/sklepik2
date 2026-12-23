@@ -23,8 +23,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-          cache: maven
-          cache-dependency-path: backend/pom.xml
       - name: verify (Spotless, Checkstyle, tests with Testcontainers)
         working-directory: backend
         run: |
