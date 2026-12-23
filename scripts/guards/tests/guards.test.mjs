@@ -8,8 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { addRoleTrailer, contentChecks, dependencyCheck, ownershipChecks, roleTrailer, snapshot, stageEvidence, testCountCheck } from '../lib/checks.mjs';
 import { dependencyChanges } from '../lib/dependencies.mjs';
 import { evaluate } from '../lib/engine.mjs';
+import { hashPlan, verifyPlan } from '../lib/plan.mjs';
 import { countTests, testsWithoutAssertions } from '../lib/patterns.mjs';
-import { ROOT, parseTasks, pipelineProblems } from '../lib/repo.mjs';
+import { ROOT, parseTasks, pipelineProblems, taskNumber } from '../lib/repo.mjs';
 import { parseCommand } from '../lib/shell.mjs';
 import { parseYaml } from '../lib/yaml.mjs';
 import { scanContent } from '../scan.mjs';
@@ -26,23 +27,47 @@ function hookInput(fixture) {
   if (fixture.tool === 'Read') input.tool_input = { file_path: fixture.path };
   if (fixture.tool === 'Grep') input.tool_input = { pattern: '.', path: fixture.path, glob: fixture.glob };
   if (fixture.tool === 'Glob') input.tool_input = { pattern: fixture.pattern };
+  if (fixture.tool === 'Agent') input.tool_input = { subagent_type: fixture.agent, prompt: 'fixture' };
   return input;
+}
+
+// fixture.plan names a file in fixtures/plans/; approved: true | false | "stale" (changed since approval).
+function fixturePlan(fixture, branch) {
+  if (!fixture.plan) return null;
+  const text = readFileSync(resolve(here, 'fixtures', 'plans', fixture.plan), 'utf8');
+  const record = fixture.approved === true ? { sha256: hashPlan(text) } : fixture.approved === 'stale' ? { sha256: hashPlan(`${text}#`) } : null;
+  return verifyPlan({ text, number: taskNumber(branch), branch, record }).plan ?? null;
 }
 
 for (const file of readdirSync(resolve(here, 'fixtures')).filter((name) => name.endsWith('.json'))) {
   const fixtures = JSON.parse(readFileSync(resolve(here, 'fixtures', file), 'utf8'));
   for (const fixture of fixtures) {
     test(`${file.replace('.json', '')}: ${fixture.name}`, async () => {
+      const branch = fixture.branch ?? 'task/999-fixture';
       const ctx = {
-        branch: fixture.branch ?? 'task/999-fixture',
+        branch,
         tasks: parseTasks(fixture.tasks ?? ''),
         module: fixture.module ?? null,
+        plan: fixturePlan(fixture, branch),
       };
       const result = await evaluate(hookInput(fixture), ctx);
-      assert.equal(result.decision, fixture.expect, result.reasons.join('\n') || '(no reasons)');
+      const decision = result.approved ? 'approved' : result.decision;
+      assert.equal(decision, fixture.expect, result.reasons.join('\n') || '(no reasons)');
     });
   }
 }
+
+test('plan: approval binds task, branch and exact text', () => {
+  const text = 'task: "007"\nbranch: task/007-a\nwrite:\n  - backend/**\n';
+  const record = { sha256: hashPlan(text) };
+  assert.deepEqual(verifyPlan({ text, number: '007', branch: 'task/007-a', record }).plan.write, ['backend/**']);
+  assert.match(verifyPlan({ text, number: '007', branch: 'task/007-a', record: null }).problem, /not approved/);
+  assert.match(verifyPlan({ text: `${text} `, number: '007', branch: 'task/007-a', record }).problem, /changed/);
+  assert.match(verifyPlan({ text, number: '008', branch: 'task/008-a', record }).problem, /TASK-007/);
+  assert.match(verifyPlan({ text, number: '007', branch: 'task/007-b', record }).problem, /branch/);
+  assert.match(verifyPlan({ text: '', number: '007', branch: 'task/007-a', record }).problem, /no plan/);
+  assert.match(verifyPlan({ text: 'a:\n    b: 1\n  c: 2\n', number: '007', branch: 'task/007-a', record }).problem, /not valid/);
+});
 
 test('yaml: nested maps, lists and inline lists', () => {
   const parsed = parseYaml('a:\n  b:\n    - x # c\n    - "y z"\n  c: [p, q]\nd: v\n');

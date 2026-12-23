@@ -85,6 +85,9 @@ export function normalise(input) {
     action.glob = toolInput.glob ?? '';
   } else if (FETCH_TOOLS.has(tool)) {
     action.kind = 'fetch';
+  } else if (tool === 'Agent' || tool === 'Task') {
+    action.kind = 'agent';
+    action.agentType = toolInput.subagent_type || 'general-purpose';
   }
   return action;
 }

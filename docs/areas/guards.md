@@ -1,4 +1,4 @@
-# guards   owner: L (Lead)   pattern: Chain of rules (each rule → allow / ask / deny)   updated: TASK-001 (round 2)
+# guards   owner: L (Lead)   pattern: Chain of rules (each rule → allow / ask / deny)   updated: TASK-002
 Purpose: enforce the agent rules (spec §11–§14) in three layers: Claude hooks, git hooks, CI.
 Entry points: `scripts/guards/guard.sh <mode>` → `guard.mjs` (modes: claude-pre/post/session, pre-commit, commit-msg, pre-push, ci) and `guard.sh check-all`
 Depends on: Node.js ≥ 24 (no npm packages), git.   Used by: `.claude/settings.json`, `.githooks/`, `.github/workflows/guards.yml`, `guards-branch.yml`
@@ -6,6 +6,15 @@ Flow: hook input → `lib/actions.mjs` (normalise) → `lib/engine.mjs` runs `ru
 Key decisions: Node instead of bash+jq (runs the same on Windows Git Bash, Linux, CI); Claude Code only for now (TASK-001).
 **Trusted copy:** hooks and CI run the guard code from **main** (`guard.sh` extracts it to `~/.cache/breakpoint-guards/<sha>`), never the branch's own copy, so a branch cannot weaken the checks on itself. Guard changes take effect after merge. Until main has guards, the working tree is used.
 **Fail closed for unclear commands:** anything the parser cannot follow (`$(…)`, backticks, `eval`, nested shells, inline interpreter code, `git apply`, symlinks, agent CLIs…) is denied for subagents and asks the Lead (rule `opaque`).
+
+## Approved plans (fewer prompts, TASK-002)
+- Without a plan every allowed action falls back to Claude Code's normal permission prompt.
+- Orchestrator writes `docs/decisions/plans/TASK-NNN.yml` ([TEMPLATE](../decisions/plans/TEMPLATE.yml)): `write` globs, `commands` (program or program + subcommand), `agents`, exact `dependencies`.
+- User approves in **their own terminal** (refused inside Claude; agents denied): `bash scripts/guards/guard.sh approve NNN` (shows the scope, asks "yes"; `--yes` without a TTY) · `revoke NNN` · `approvals` (list, valid/changed).
+- Stored in `<git common dir>/breakpoint-approvals.json` (shared by worktrees) with the plan's SHA-256; any plan edit voids it. Applies only on the plan's branch.
+- While valid (`lib/plan.mjs`): an action that every rule allows **and** that is in scope gets an explicit allow (no prompt): writes inside `write`, reads inside the repo, read-only commands (`ls`, `cat`, `grep`, `git status/diff/log`…, `find` without `-exec/-delete`, `sed` without `-i`), listed commands whose shell writes stay inside `write`, listed agents. A dependency pause is covered only when every package is listed with the same version.
+- Unchanged: every deny; asks for protected files, unverifiable commands, the stage-8 push, repo settings. CI is not affected.
+- Limit: a script run by a listed interpreter can still write anywhere (as before); commit-msg hook and CI ownership catch what reaches a commit.
 
 ## Setup (once per clone)
 - Node.js 24+ on PATH (Windows: Git Bash must find `node`).
@@ -37,6 +46,7 @@ Rule = file name; messages show `[guard:<name>]`: protect = `guards-protected`, 
 | dependencies | adding/upgrading packages → ask with npm/Maven Central existence + age + install scripts; non-existent package → deny; hand-edited lockfiles |
 | downloads | output outside `downloads/`; piping into an interpreter; running, `chmod +x` or committing downloads |
 | scripts | scans a script before it runs (files, `npm run` commands) with `scan.mjs`: block / ask / allow |
+| plan (engine) | not a rule: turns in-scope allows into explicit allows while the task's plan is approved; agents running `approve`/`revoke` or writing the approvals file → deny (protect) |
 
 ## Ownership
 Roles and paths: `scripts/guards/ownership.yml`. The task's module comes from `Module: X` in its `docs/TASKS.md` record. Commits carry `Role: <role>`; the commit-msg hook adds `Role: lead` when missing on a human commit, and rejects a commit from a Claude session without an explicit trailer.
