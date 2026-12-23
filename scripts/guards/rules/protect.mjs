@@ -4,6 +4,7 @@
 import { matchesAny } from '../lib/glob.mjs';
 import { bashWriteTargets } from '../lib/actions.mjs';
 import { isProtected, loadOwnership } from '../lib/repo.mjs';
+import { changesApprovals, isApprovalsFile, mentionsApprovalsFile } from '../lib/plan.mjs';
 import { flagSet, isLongOption } from '../lib/shell.mjs';
 
 export const name = 'guards-protected';
@@ -38,14 +39,24 @@ function checkGitConfig(action, args) {
   return results;
 }
 
+const APPROVALS_ONLY_USER = 'Plan approvals are made only by the user, in their own terminal (guard.sh approve NNN); agents MUST NOT create, change or revoke them.';
+
 export function check(action) {
   const results = [];
+  if (action.kind === 'write' && (isApprovalsFile(action.rawPath) || isApprovalsFile(action.realPath))) results.push(deny(APPROVALS_ONLY_USER));
   if (action.kind === 'write' && action.path) results.push(protectedDecision(action, action.path));
   if (action.kind !== 'bash') return results.filter(Boolean);
 
-  for (const target of bashWriteTargets(action)) if (target.path) results.push(protectedDecision(action, target.path));
+  if (mentionsApprovalsFile(action.command)) results.push(deny(APPROVALS_ONLY_USER));
+  for (const target of bashWriteTargets(action)) {
+    if (isApprovalsFile(target.raw)) results.push(deny(APPROVALS_ONLY_USER));
+    // A .git folder outside this checkout is the main repository of a linked worktree (SEC-021).
+    if (target.path === null && /(^|[\\/])\.git([\\/]|$)/i.test(target.raw)) results.push(protectedDecision(action, '.git/'));
+    if (target.path) results.push(protectedDecision(action, target.path));
+  }
   for (const segment of action.segments) {
     const { name: cmd, args, env } = segment;
+    if (changesApprovals(segment)) results.push(deny(APPROVALS_ONLY_USER));
     const flags = flagSet(args);
     if (args.some((arg) => isLongOption(arg, '--no-verify', 6)) || (cmd === 'git' && args.includes('commit') && flags.has('-n'))) {
       results.push(deny('--no-verify skips the git guards; it is never allowed.'));

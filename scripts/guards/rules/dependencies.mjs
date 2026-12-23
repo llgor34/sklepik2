@@ -18,12 +18,14 @@ const GLOBAL_WITH_VALUE = new Set(['--prefix', '-C', '--dir', '--cwd', '-w', '--
 const LOCKFILES = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?)$/;
 const DLX = new Set(['npx', 'bunx', 'pnpx']);
 
-function approval(what, notes) {
+// packages: exact name@version specs, so an approved plan that lists them can cover the pause.
+function approval(what, notes, packages = []) {
   if (notes.some((note) => /does NOT exist|not a valid/.test(note))) {
     return { decision: 'deny', reason: `${what}: ${notes.join('; ')}. Possibly a mistyped or invented package name.` };
   }
   return {
     decision: 'ask',
+    packages,
     reason: `New/changed dependency needs user approval (spec §16): ${what}. ${notes.join('; ')}. Tell the user name, version, purpose and why existing deps are not enough; record approval in docs/decisions/DEPENDENCIES.md.`,
   };
 }
@@ -61,7 +63,7 @@ async function checkNode(segment, signal) {
   if (UPGRADE.has(sub)) return approval(`${cmd} ${sub} ${rest.join(' ')}`.trim(), ['changes installed dependency versions']);
   if (!ADD.has(sub) || !packages.length) return null;
   const notes = await Promise.all(packages.map(async (pkg) => `${pkg}: ${(await npmInfo(pkg, signal)).note}`));
-  return approval(`${cmd} ${sub} ${packages.join(' ')}`, notes);
+  return approval(`${cmd} ${sub} ${packages.join(' ')}`, notes, packages);
 }
 
 function checkSystem(segment) {
@@ -79,13 +81,15 @@ async function checkWrite(action, signal) {
   if (LOCKFILES.test(action.path)) return [{ decision: 'deny', reason: `${action.path} is generated; run the package manager instead of editing it.` }];
   if (/maven-wrapper\.properties$/.test(action.path)) return [approval(`edit of ${action.path}`, ['changes which Maven distribution every build downloads'])];
   if (!matchesAny(action.path, loadOwnership().groups?.dependencies ?? [])) return [];
+  const repositories = (text) => (text ?? '').match(/<(repositories|pluginRepositories|distributionManagement)>[\s\S]*?<\/\1>|"publishConfig"\s*:\s*\{[^}]*\}/g)?.join('\n') ?? '';
+  const registryChange = repositories(action.oldContent) !== repositories(action.content) ? [approval(`edit of ${action.path}`, ['changes where dependencies are downloaded from (repositories / registry)'])] : [];
   const changes = dependencyChanges(action.path, action.oldContent, action.content);
-  if (!changes.length) return [];
+  if (!changes.length) return registryChange;
   const notes = await Promise.all(changes.map(async (change) => {
     const info = action.path.endsWith('pom.xml') ? await mavenInfo(change.name, signal) : await npmInfo(`${change.name}@${change.to}`, signal);
     return `${change.name} ${change.from || '(new)'} → ${change.to}: ${info.note}`;
   }));
-  return [approval(`edit of ${action.path}`, notes)];
+  return [...registryChange, approval(`edit of ${action.path}`, notes, changes.map((change) => `${change.name}@${change.to}`))];
 }
 
 export async function check(action) {
