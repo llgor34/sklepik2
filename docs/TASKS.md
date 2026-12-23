@@ -7,8 +7,8 @@ Format: skill `pipeline-control`. One record per task; stages `✓` passed, `ski
 
 TASK-002 | guards: auto-allow inside an approved plan | branch task/002-plan-approval
 Module: L | Owner: Lead | Claimed: 2026-12-23
-Stage: 4 (user approval) | Round: 1/3 | Paused: no
-0 ✓  1a ✓  1b ✓  2 ✓  3 skip  4 …  4 –  5 –  6 –  7 –  8 –
+Stage: 5 done (round 2) — next: user decides round-3 re-review or stage 6 | Round: 2/3 | Paused: no
+0 ✓  1a ✓  1b ✓  2 ✓  3 skip  4 ✓  5 ✓  6 –  7 –  8 –
 Open: none | Disputes: none | CRs: none
 Round 1: reviews found the shell-command auto-allow unsafe (silent writes to .claude/settings.json, agent self-approval, trusted ref repoint); fix plan proposed to the user (narrow scope). User approved the narrower fix 2026-12-23: auto-allow only file tools in scope, listed agents, exactly-listed commands (only `cd X &&` before; build commands listable, trade-off stated on the approval screen); no shell writes, no read-only list; approve only interactively (no --yes); agents denied anything mentioning approve/revoke; trusted main refs protected. Round 1 fixes b21a8e7 (241 tests); BUG-006 deferred to sprint 1 (older gap, documented). Round 2: security-auditor re-check found SEC-014 (high, nested .npmrc / pom repositories) + SEC-015..021; Lead fixed them within the approved design (255 tests); rests documented as known limits in areas/guards.md. Stage 3 skip: Lead merged findings (all point at one root cause).
 Notes: user approved the design 2026-12-23 (plan file in docs/decisions/plans/, user approves it in their own terminal with `guard.sh approve NNN`; in-scope actions are allowed without prompts; denies and protected/opaque/push asks unchanged). Guard change → Lead writes fixtures (1a) and code (1b); tester/implementer cannot write scripts/guards. Takes effect after merge (trusted copy). Next: TASK-003 backend skeleton, TASK-004 frontend skeleton in parallel, Lead keeps the API contract.
