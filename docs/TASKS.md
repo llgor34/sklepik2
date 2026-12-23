@@ -7,8 +7,8 @@ Format: skill `pipeline-control`. One record per task; stages `✓` passed, `ski
 
 TASK-003 | foundation prep: ownership for root configs, Maven wrapper, CI build | branch task/003-foundation-prep
 Module: L | Owner: Lead | Claimed: 2026-12-23
-Stage: 8 — push | Round: 0/3 | Paused: no
-0 ✓  1a skip  1b ✓  2 skip  3 skip  4 ✓  5 skip  6 skip  7 ✓  8 …
+Stage: 8 done — PR open | Round: 0/3 | Paused: no
+0 ✓  1a skip  1b ✓  2 skip  3 skip  4 ✓  5 skip  6 skip  7 ✓  8 ✓
 Open: none | Disputes: none | CRs: none
 Notes: short path, user decided 2026-12-23 "no additional checks, running late" (reviews, council and release check skipped). Plan approved by the user (prep first, then TASK-004 backend + TASK-005 frontend in parallel, API contract v1 kept by the Lead). Module L gains backend/*, backend/config/**, frontend/*, frontend/public/** (dependency and protected files still excluded); 4 ownership fixtures, 259 guard tests pass. CI build.yml jobs no-op until backend/pom.xml / frontend/package.json exist.
 
