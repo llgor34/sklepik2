@@ -2,12 +2,15 @@
 //   claude-pre | claude-post | claude-session   Claude Code hooks (JSON on stdin)
 //   pre-commit | commit-msg <file> | pre-push <remote>   git hooks (.githooks/)
 //   ci [--base <ref>] [--head <ref>] [--branch <name>]   GitHub Actions / check-all
+//   approve NNN [--yes] | revoke NNN | approvals   plan approvals, user's own terminal only (lib/approvals-cli.mjs)
 // Fail closed: any error blocks the action (exit 2).
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { approve, listApprovals, revoke } from './lib/approvals-cli.mjs';
 import { addRoleTrailer, changedFiles, contentChecks, dependencyCheck, ownershipChecks, roleTrailer, snapshot, stageEvidence, testCountCheck } from './lib/checks.mjs';
 import { evaluate } from './lib/engine.mjs';
 import { redact } from './lib/patterns.mjs';
+import { planStatus } from './lib/plan.mjs';
 import { ROOT, TASK_BRANCH, currentBranch, git, parseTasks, pipelineProblems, taskModule, taskNumber, toRepoPath } from './lib/repo.mjs';
 import { parseCommand } from './lib/shell.mjs';
 import { describeFlags, scanContent } from './scan.mjs';
@@ -50,7 +53,11 @@ function summary(action) {
 async function claudePre() {
   const input = JSON.parse(readStdin() || '{}');
   const result = await evaluate(input);
-  log({ session: input.session_id, role: result.action.role, subagent: result.action.isSubagent, tool: input.tool_name, target: summary(result.action), decision: result.decision, reasons: result.reasons });
+  log({ session: input.session_id, role: result.action.role, subagent: result.action.isSubagent, tool: input.tool_name, target: summary(result.action), decision: result.approved ? 'allow:plan' : result.decision, reasons: result.reasons });
+  if (result.approved) {
+    out(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'allow', permissionDecisionReason: result.reasons.join('\n') } }));
+    return 0;
+  }
   if (result.decision === 'allow') return 0;
   const reason = `${result.reasons.join('\n')}\n(Follow skill guard-blocked: do not retry in another form.)`;
   out(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: result.decision, permissionDecisionReason: reason } }));
@@ -92,7 +99,10 @@ function claudeSession() {
   const input = JSON.parse(readStdin() || '{}');
   if (git(['config', '--local', 'core.hooksPath'], { allowFail: true }) !== '.githooks') git(['config', '--local', 'core.hooksPath', '.githooks']);
   const role = input.agent_type || 'lead';
-  out(`Guards active (role: ${role}, branch: ${currentBranch() ?? '?'}). Start from docs/MAP.md; rules in AGENTS.md.`);
+  const branch = currentBranch();
+  const { plan, problem } = planStatus(branch);
+  const planNote = plan ? `plan TASK-${plan.task} approved: in-scope actions run without prompts` : `no approved plan (${problem})`;
+  out(`Guards active (role: ${role}, branch: ${branch ?? '?'}; ${planNote}). Start from docs/MAP.md; rules in AGENTS.md.`);
   return 0;
 }
 
@@ -200,6 +210,9 @@ async function main() {
     case 'commit-msg': return commitMsg(args[0]);
     case 'pre-push': return prePush();
     case 'ci': return ci(args);
+    case 'approve': return approve(args);
+    case 'revoke': return revoke(args);
+    case 'approvals': return listApprovals();
     default:
       writeSync(2, `unknown guard mode "${mode}"\n`);
       return 2;

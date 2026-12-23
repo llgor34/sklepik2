@@ -18,12 +18,14 @@ const GLOBAL_WITH_VALUE = new Set(['--prefix', '-C', '--dir', '--cwd', '-w', '--
 const LOCKFILES = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?)$/;
 const DLX = new Set(['npx', 'bunx', 'pnpx']);
 
-function approval(what, notes) {
+// packages: exact name@version specs, so an approved plan that lists them can cover the pause.
+function approval(what, notes, packages = []) {
   if (notes.some((note) => /does NOT exist|not a valid/.test(note))) {
     return { decision: 'deny', reason: `${what}: ${notes.join('; ')}. Possibly a mistyped or invented package name.` };
   }
   return {
     decision: 'ask',
+    packages,
     reason: `New/changed dependency needs user approval (spec §16): ${what}. ${notes.join('; ')}. Tell the user name, version, purpose and why existing deps are not enough; record approval in docs/decisions/DEPENDENCIES.md.`,
   };
 }
@@ -61,7 +63,7 @@ async function checkNode(segment, signal) {
   if (UPGRADE.has(sub)) return approval(`${cmd} ${sub} ${rest.join(' ')}`.trim(), ['changes installed dependency versions']);
   if (!ADD.has(sub) || !packages.length) return null;
   const notes = await Promise.all(packages.map(async (pkg) => `${pkg}: ${(await npmInfo(pkg, signal)).note}`));
-  return approval(`${cmd} ${sub} ${packages.join(' ')}`, notes);
+  return approval(`${cmd} ${sub} ${packages.join(' ')}`, notes, packages);
 }
 
 function checkSystem(segment) {
@@ -85,7 +87,7 @@ async function checkWrite(action, signal) {
     const info = action.path.endsWith('pom.xml') ? await mavenInfo(change.name, signal) : await npmInfo(`${change.name}@${change.to}`, signal);
     return `${change.name} ${change.from || '(new)'} → ${change.to}: ${info.note}`;
   }));
-  return [approval(`edit of ${action.path}`, notes)];
+  return [approval(`edit of ${action.path}`, notes, changes.map((change) => `${change.name}@${change.to}`))];
 }
 
 export async function check(action) {
