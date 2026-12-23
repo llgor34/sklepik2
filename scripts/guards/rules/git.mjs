@@ -11,7 +11,7 @@ export const name = 'pipeline-git';
 const SUBAGENT_READ_ONLY = new Set(['status', 'diff', 'log', 'show', 'blame', 'grep', 'ls-files', 'ls-tree', 'rev-parse', 'describe', 'shortlog', 'cat-file', 'merge-base', 'rev-list', 'name-rev', 'for-each-ref', 'help', 'version', 'whatchanged', 'annotate', 'diff-tree', 'show-ref']);
 const MAIN = /^(refs\/heads\/)?(main|master)$/;
 // Refs the trusted guard copy is read from (guard.sh): moving them would swap the guards (SEC-003).
-const TRUSTED_REF = /^(refs\/heads\/|refs\/remotes\/origin\/|remotes\/origin\/|origin\/)?(main|master)$/;
+const TRUSTED_REF = /^(refs\/heads\/|refs\/remotes\/origin\/|remotes\/origin\/|origin\/)?(main|master)$/i;
 const GLOBAL_WITH_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path', '--super-prefix', '--config-env', '--list-cmds']);
 const BRANCH_READ_FLAGS = ['-d', '-D', '--delete', '-m', '-M', '--move', '-c', '-C', '--copy', '-l', '--list', '-a', '--all', '-r', '--remotes', '--show-current', '-v', '-vv', '--verbose', '--merged', '--no-merged', '--contains', '--no-contains', '--points-at', '-u', '--set-upstream-to', '--unset-upstream', '--format', '--sort', '--edit-description', '--column', '--no-column'];
 const FORCE_OPTIONS = ['--force', '--force-with-lease', '--force-if-includes', '--mirror', '--all', '--delete', '--prune'];
@@ -51,7 +51,7 @@ function checkBranchName(sub, rest) {
   if (sub === 'switch' && (flags.has('-c') || flags.has('-C') || flags.has('--create'))) branch = rest[rest.findIndex((arg) => /^(-c|-C|--create)$/.test(arg)) + 1];
   if (sub === 'branch' && !BRANCH_READ_FLAGS.some((flag) => flags.has(flag))) branch = positional(rest)[0] ?? null;
   if (branch && !TASK_BRANCH.test(branch)) return deny(`Branch "${branch}" must be named task/NNN-short-name (e.g. task/014-orders-status).`);
-  if (sub === 'branch' && (flags.has('-D') || flags.has('-d') || flags.has('-m') || flags.has('-M')) && positional(rest).some((name) => MAIN.test(name))) {
+  if (sub === 'branch' && (flags.has('-D') || flags.has('-d') || flags.has('-m') || flags.has('-M')) && positional(rest).some((name) => TRUSTED_REF.test(name))) {
     return deny('Deleting or renaming main is never allowed.');
   }
   if (sub === 'branch' && (flags.has('-f') || flags.has('--force')) && positional(rest).some((name) => MAIN.test(name))) return deny('Moving main is never allowed.');

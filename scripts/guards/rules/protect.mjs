@@ -50,6 +50,8 @@ export function check(action) {
   if (mentionsApprovalsFile(action.command)) results.push(deny(APPROVALS_ONLY_USER));
   for (const target of bashWriteTargets(action)) {
     if (isApprovalsFile(target.raw)) results.push(deny(APPROVALS_ONLY_USER));
+    // A .git folder outside this checkout is the main repository of a linked worktree (SEC-021).
+    if (target.path === null && /(^|[\\/])\.git([\\/]|$)/i.test(target.raw)) results.push(protectedDecision(action, '.git/'));
     if (target.path) results.push(protectedDecision(action, target.path));
   }
   for (const segment of action.segments) {

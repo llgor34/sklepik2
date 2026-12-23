@@ -69,6 +69,8 @@ test('plan: approval binds task, branch and exact text', () => {
   assert.match(verifyPlan({ text: 'a:\n    b: 1\n  c: 2\n', number: '007', branch: 'task/007-a', record }).problem, /not valid/);
   const hidden = `${text}summary: a\u202eb\n`;
   assert.match(verifyPlan({ text: hidden, number: '007', branch: 'task/007-a', record: { sha256: hashPlan(hidden) } }).problem, /control/);
+  const carriage = `${text}summary: a\rwrite: x\n`;
+  assert.match(verifyPlan({ text: carriage, number: '007', branch: 'task/007-a', record: { sha256: hashPlan(carriage) } }).problem, /control/);
   const wrong = 'task: "007"\nbranch: feature/x\n';
   assert.match(verifyPlan({ text: wrong, number: '007', branch: 'feature/x', record: { sha256: hashPlan(wrong) } }).problem, /task\/007/);
 });

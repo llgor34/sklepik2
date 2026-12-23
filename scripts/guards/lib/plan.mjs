@@ -3,7 +3,7 @@
 // While the approval matches, actions inside the scope are allowed without a prompt.
 // Approvals live in the git common dir, which agents cannot write (rule guards-protected).
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { bashWriteTargets } from './actions.mjs';
 import { matchesAny } from './glob.mjs';
@@ -19,7 +19,11 @@ export const APPROVALS_FILE = 'breakpoint-approvals.json';
 const PLAIN_COMMAND = /^[\p{L}\p{N} ._\-\/:=@+,%'"&]+$/u;
 const PLAIN_WORD = /^[\p{L}\p{N}._\-\/:=@+,%]+$/u;
 const EXTRA_OPTIONS = /^(-q|--quiet|-B|--batch-mode|-ntp|--no-transfer-progress|-e|--errors|-D[\w.-]+(=[\w.,-]*)?|--watch=false|--no-watch)$/;
-const CONTROL_CHARACTERS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/;
+const CONTROL_CHARACTERS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]|\r(?!\n)/;
+// Windows 8.3 short names (MVN~1) can name a protected file under another spelling (SEC-020).
+export const SHORT_NAME = /(^|[\\/])[^\\/]*~\d/;
+const UNSAFE_FOLDER = /(^|\/)(node_modules|downloads|\.git)(\/|$)/;
+const MAVEN = /^(\.\/)?(mvnw|mvn)(\.cmd)?$/;
 
 export const planPath = (number) => `${PLAN_DIR}/TASK-${number}.yml`;
 export const hashPlan = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
@@ -124,7 +128,8 @@ function listedCommand(words, plan) {
   return plan.commands.some((entry) => {
     const wanted = entry.trim().split(/\s+/);
     if (wanted.length > words.length || !wanted.every((word, index) => words[index] === word)) return false;
-    return words.slice(wanted.length).every((word) => !word.startsWith('-') || EXTRA_OPTIONS.test(word));
+    // Maven: extra goals like g:a:v:goal or prefix:goal would run plugins outside the POM (SEC-017).
+    return words.slice(wanted.length).every((word) => (!word.startsWith('-') || EXTRA_OPTIONS.test(word)) && !(MAVEN.test(words[0]) && word.includes(':')));
   });
 }
 
@@ -135,14 +140,24 @@ function commandInScope(action, plan) {
   let cwd = action.cwd;
   for (const words of parts) {
     if (words[0] === 'cd') {
-      if (words.length !== 2 || toRepoPath(words[1], cwd) === null) return false;
-      cwd = resolve(toNativePath(cwd), toNativePath(words[1]));
+      // Only into an existing folder the plan may write, never node_modules/downloads (SEC-016).
+      const target = words[1] ?? '';
+      const folder = words.length === 2 && !target.startsWith('-') ? toRepoPath(target, cwd) : null;
+      if (folder === null || UNSAFE_FOLDER.test(folder) || !isDirectory(folder) || (folder !== '.' && !matchesAny(folder, plan.write))) return false;
+      cwd = resolve(ROOT, folder);
     } else if (!listedCommand(words, plan)) return false;
   }
   return true;
 }
 
-const writable = (path, plan) => Boolean(path) && !isProtected(path) && matchesAny(path, plan.write);
+const writable = (path, plan) => Boolean(path) && !isProtected(path) && !SHORT_NAME.test(path) && matchesAny(path, plan.write);
+const isDirectory = (path) => {
+  try {
+    return statSync(resolve(ROOT, path)).isDirectory();
+  } catch {
+    return false;
+  }
+};
 
 // True when the action stays inside the approved scope (TASK-002 round 1: only what the guard
 // sees exactly — file tools, listed agents, plain listed commands; never shell writes).
@@ -150,7 +165,7 @@ export function inScope(action, plan) {
   if (action.kind === 'write') return writable(action.path, plan) && !isApprovalsFile(action.realPath);
   if (action.kind === 'read') return Boolean(action.path);
   if (action.kind === 'agent') return plan.agents.includes(action.agentType);
-  if (action.kind === 'bash') return commandInScope(action, plan);
+  if (action.kind === 'bash') return !SHORT_NAME.test(action.command) && commandInScope(action, plan);
   return false;
 }
 
@@ -163,7 +178,7 @@ export function asksCovered(asks, plan) {
 // Changing approvals is the user's job (TASK-002 BUG-001, SEC-004): any command word "approve" or
 // "revoke", any terminal emulator that could fake the interactive "yes", and any mention of the
 // approvals files. Disguised forms ($X, globs) are unverifiable and stop at a prompt (rule opaque).
-const PTY_WRAPPERS = new Set(['script', 'expect', 'unbuffer', 'socat', 'winpty', 'tmux', 'screen', 'empty', 'pty']);
+const PTY_WRAPPERS = new Set(['script', 'expect', 'unbuffer', 'socat', 'winpty', 'tmux', 'screen', 'empty', 'pty', 'ssh', 'sshpass', 'plink', 'putty', 'mosh', 'telnet']);
 export function changesApprovals(segment) {
   if (PTY_WRAPPERS.has(segment.name)) return true;
   return segment.args.slice(1).some((arg) => /^(approve|revoke)$/i.test(arg));

@@ -52,11 +52,10 @@ function summary(action) {
 
 async function claudePre() {
   const input = JSON.parse(readStdin() || '{}');
-  const result = await evaluate(input);
+  let result = await evaluate(input);
+  if (result.approved && sessionFlagged(input.session_id)) result = { ...result.without, reasons: [...result.without.reasons, '[guard:plan] auto-allow suspended: this session read flagged content (SEC-012)'] };
   log({ session: input.session_id, role: result.action.role, subagent: result.action.isSubagent, tool: input.tool_name, target: summary(result.action), decision: result.approved ? 'allow:plan' : result.decision, reasons: result.reasons });
-  if (result.approved && sessionFlagged(input.session_id)) {
-    log({ session: input.session_id, tool: input.tool_name, target: summary(result.action), decision: 'allow:plan-suspended', reasons: ['session read flagged content (SEC-012)'] });
-  } else if (result.approved) {
+  if (result.approved) {
     out(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'allow', permissionDecisionReason: result.reasons.join('\n') } }));
     return 0;
   }
