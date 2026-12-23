@@ -31,7 +31,7 @@ function describe(plan, sha256) {
     section('may install', plan.dependencies),
     '  how: only Claude file tools inside "may write", listed agents, and commands written exactly as listed run without a prompt;',
     '       shell writes, other commands, protected files, unverifiable commands and the push still prompt; denies stay denies',
-    plan.commands.length ? '  WARNING: build/test commands (mvnw, npm run…) run project code as you, with no prompt, while this plan is approved' : null,
+    plan.commands.length ? '  WARNING: listed build/test commands (mvnw, npm run…) run project code as you, with no prompt; that code can do anything\n           your account can, including changing approvals. Approve only plans whose build files you trust.' : null,
     `  plan hash: ${sha256.slice(0, 12)}`,
   ].filter(Boolean).join('\n');
 }

@@ -41,10 +41,12 @@ export async function evaluate(input, ctxOverrides = {}) {
   const deny = findings.filter((finding) => finding.decision === 'deny');
   const ask = findings.filter((finding) => finding.decision === 'ask');
   const plan = deny.length ? null : ctx.plan();
-  if (plan && inScope(action, plan) && asksCovered(ask, plan)) {
-    return { action, decision: 'allow', approved: plan.task, reasons: [`[guard:plan] inside the approved plan TASK-${plan.task}`] };
-  }
   const chosen = deny.length ? deny : ask;
   const unique = [...new Set(chosen.map((finding) => `[guard:${finding.rule}] ${finding.reason}`))];
-  return { action, decision: deny.length ? 'deny' : ask.length ? 'ask' : 'allow', reasons: unique };
+  const result = { action, decision: deny.length ? 'deny' : ask.length ? 'ask' : 'allow', reasons: unique };
+  if (plan && inScope(action, plan) && asksCovered(ask, plan)) {
+    // `without` = the decision when auto-allow is suspended (flagged session, SEC-021).
+    return { action, decision: 'allow', approved: plan.task, reasons: [`[guard:plan] inside the approved plan TASK-${plan.task}`], without: result };
+  }
+  return result;
 }
