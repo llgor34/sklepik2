@@ -161,5 +161,41 @@
     "tool": "Bash",
     "command": "cat > docs/MAP.md <<'EOF'\nx\nEOF",
     "expect": "deny"
+  },
+  {
+    "name": "implementer (L) writes frontend root config",
+    "role": "implementer",
+    "module": "L",
+    "tool": "Write",
+    "path": "frontend/angular.json",
+    "content": "{}",
+    "expect": "allow"
+  },
+  {
+    "name": "implementer (L) writes backend checkstyle config",
+    "role": "implementer",
+    "module": "L",
+    "tool": "Write",
+    "path": "backend/config/checkstyle.xml",
+    "content": "<a/>",
+    "expect": "allow"
+  },
+  {
+    "name": "implementer (L) still cannot write package.json",
+    "role": "implementer",
+    "module": "L",
+    "tool": "Write",
+    "path": "frontend/package.json",
+    "content": "{}",
+    "expect": "deny"
+  },
+  {
+    "name": "implementer (A) cannot write frontend root config",
+    "role": "implementer",
+    "module": "A",
+    "tool": "Write",
+    "path": "frontend/angular.json",
+    "content": "{}",
+    "expect": "deny"
   }
 ]

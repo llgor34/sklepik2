@@ -1,5 +1,10 @@
 # Changelog
 
+## TASK-003 · foundation prep: root configs, Maven wrapper, CI build
+- Behaviour: module L (Lead's Foundation) may write the root files of `backend/` and `frontend/` plus `backend/config/**` and `frontend/public/**` (pom.xml, package.json, lockfile and protected files unchanged); Maven wrapper (script-only, Maven 3.9.16) in `backend/`; CI `build.yml` builds and tests backend and frontend once they exist.
+- Interfaces: API contract v1 in `docs/decisions/contracts/api-v1.md`; frontend scripts `lint`, `test:ci`, `build`; backend `./mvnw verify`.
+- Docs: TASKS.md, decisions/contracts/api-v1.md.
+
 ## TASK-002 · guards: auto-allow inside an approved plan
 - Behaviour: while the task's plan (`docs/decisions/plans/TASK-NNN.yml`) is approved by the user and unchanged, Claude file writes inside its scope, listed agents and exactly-listed plain commands run without permission prompts; shell writes and everything else still prompt; denies unchanged; agents cannot approve, revoke or touch approvals. Review fixes: no own read-only list, interactive-only approval, `sed -Ei` and glob write targets detected, `fetch`/`update-ref`/`tag` onto main or origin/main denied and `guard.sh` trusts full ref names, auto-allow off after flagged content.
 - Interfaces: `guard.sh approve NNN` (interactive "yes"), `revoke NNN`, `approvals`; plan file format (TEMPLATE.yml); approvals in `<git common dir>/breakpoint-approvals.json`; session start line shows plan status.

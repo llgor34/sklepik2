@@ -1,0 +1,51 @@
+# Builds and tests the application. Each job does nothing until its project exists
+# (backend/pom.xml, frontend/package.json), so it can merge before the skeletons.
+name: build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: backend build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: verify (Spotless, Checkstyle, tests with Testcontainers)
+        working-directory: backend
+        run: |
+          if [ ! -f pom.xml ]; then echo "no backend yet"; exit 0; fi
+          ./mvnw -B -ntp verify
+
+  frontend:
+    name: frontend lint, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: lint, test, build
+        working-directory: frontend
+        run: |
+          if [ ! -f package.json ]; then echo "no frontend yet"; exit 0; fi
+          npm ci
+          npm run lint
+          npm run test:ci
+          npm run build
