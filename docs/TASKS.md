@@ -7,9 +7,10 @@ Format: skill `pipeline-control`. One record per task; stages `✓` passed, `ski
 
 TASK-002 | guards: auto-allow inside an approved plan | branch task/002-plan-approval
 Module: L | Owner: Lead | Claimed: 2026-12-23
-Stage: 1b (implement) | Round: 1/3 | Paused: no
-0 ✓  1a …  1b …  2 –  3 –  4 –  5 –  6 –  7 –  8 –
-Open: none | Disputes: none | CRs: none
+Stage: 4 (user approval) | Round: 1/3 | Paused: no
+0 ✓  1a ✓  1b ✓  2 ✓  3 skip  4 …  4 –  5 –  6 –  7 –  8 –
+Open: BUG-001..015, SEC-001..013 | Disputes: none | CRs: none
+Round 1: reviews found the shell-command auto-allow unsafe (silent writes to .claude/settings.json, agent self-approval, trusted ref repoint); fix plan proposed to the user (narrow scope). Stage 3 skip: Lead merged findings (all point at one root cause).
 Notes: user approved the design 2026-12-23 (plan file in docs/decisions/plans/, user approves it in their own terminal with `guard.sh approve NNN`; in-scope actions are allowed without prompts; denies and protected/opaque/push asks unchanged). Guard change → Lead writes fixtures (1a) and code (1b); tester/implementer cannot write scripts/guards. Takes effect after merge (trusted copy). Next: TASK-003 backend skeleton, TASK-004 frontend skeleton in parallel, Lead keeps the API contract.
 
 TASK-001 | foundation: agents, skills, guards | branch task/001-agents-skills-guards
