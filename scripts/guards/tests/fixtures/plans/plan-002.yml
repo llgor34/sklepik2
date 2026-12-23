@@ -1,0 +1,18 @@
+# Fixture plan (invented): scope for TASK-002 on task/002-x.
+task: "002"
+branch: task/002-x
+summary: backend skeleton
+write:
+  - backend/**
+  - docs/decisions/plans/**
+commands:
+  - ./mvnw
+  - npm ci
+  - npm run
+  - npm install
+  - git add
+  - git commit -m
+agents:
+  - tester
+dependencies:
+  - primeng@21.1.10

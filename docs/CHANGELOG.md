@@ -1,5 +1,10 @@
 # Changelog
 
+## TASK-002 · guards: auto-allow inside an approved plan
+- Behaviour: while the task's plan (`docs/decisions/plans/TASK-NNN.yml`) is approved by the user and unchanged, Claude file writes inside its scope, listed agents and exactly-listed plain commands run without permission prompts; shell writes and everything else still prompt; denies unchanged; agents cannot approve, revoke or touch approvals. Review fixes: no own read-only list, interactive-only approval, `sed -Ei` and glob write targets detected, `fetch`/`update-ref`/`tag` onto main or origin/main denied and `guard.sh` trusts full ref names, auto-allow off after flagged content.
+- Interfaces: `guard.sh approve NNN` (interactive "yes"), `revoke NNN`, `approvals`; plan file format (TEMPLATE.yml); approvals in `<git common dir>/breakpoint-approvals.json`; session start line shows plan status.
+- Docs: areas/guards.md, MAP.md, decisions/plans/TEMPLATE.yml, orchestrator agent (stage 0 writes the plan).
+
 ## TASK-001 · foundation: agents, skills, guards
 - Behaviour: 11 Claude agents (`.claude/agents/`), 9 skills generated from spec Appendix A, guards on three layers (Claude hooks, git hooks, CI) for the sprint-0 list in §14; Node guard engine with 187 tests. Review fixes: hooks and CI run the guard code from main's trusted copy, never the branch's; rule `opaque` — commands the guard cannot verify are denied for subagents and ask the Lead.
 - Interfaces: `Role: <role>` commit trailer; `Module: X` in task records; branch names `task/NNN-…`; CI `guards.yml` (`pull_request_target`) job **pipeline complete** — checks pipeline stages and their evidence files, required on `main` by the ADR-003 ruleset; `guards-branch.yml` runs the branch's own guard code (informational); all CI checks locally: `bash scripts/guards/guard.sh check-all` (pre-push runs it too).

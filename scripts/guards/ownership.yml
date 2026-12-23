@@ -15,7 +15,11 @@ protected:
   - .gitignore
   - .gitattributes
   - .mcp.json
-  - .npmrc
+  - "**/.npmrc"
+  - "**/.yarnrc"
+  - "**/.yarnrc.yml"
+  - "**/mvnw"
+  - "**/mvnw.cmd"
   - .vscode/**
   - "**/.mvn/**"
   - logs/**
