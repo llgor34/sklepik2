@@ -5,6 +5,15 @@ Format: skill `pipeline-control`. One record per task; stages `✓` passed, `ski
 
 ## Active
 
+TASK-003 | foundation prep: ownership for root configs, Maven wrapper, CI build | branch task/003-foundation-prep
+Module: L | Owner: Lead | Claimed: 2026-12-23
+Stage: 8 — push | Round: 0/3 | Paused: no
+0 ✓  1a skip  1b ✓  2 skip  3 skip  4 ✓  5 skip  6 skip  7 ✓  8 …
+Open: none | Disputes: none | CRs: none
+Notes: short path, user decided 2026-12-23 "no additional checks, running late" (reviews, council and release check skipped). Plan approved by the user (prep first, then TASK-004 backend + TASK-005 frontend in parallel, API contract v1 kept by the Lead). Module L gains backend/*, backend/config/**, frontend/*, frontend/public/** (dependency and protected files still excluded); 4 ownership fixtures, 259 guard tests pass. CI build.yml jobs no-op until backend/pom.xml / frontend/package.json exist.
+
+## Done
+
 TASK-002 | guards: auto-allow inside an approved plan | branch task/002-plan-approval
 Module: L | Owner: Lead | Claimed: 2026-12-23
 Stage: 8 done — PR #2 open | Round: 2/3 | Paused: no
@@ -24,7 +33,5 @@ Round 2: re-review skipped by the user ("enough security", 2026-12-21). Deferred
 Stage 6: run 1 no-go (REL-001 function size) → fixed 7de433c; REL-002 fixed 023d5b8; run 2 go. REL-003 (low, descriptive comments) deferred to sprint 1 by the Orchestrator (low, non-blocking).
 Follow-up (sprint 1): post-hook flags every subagent reply that mentions scripts/guards (false positive).
 Notes: bootstrap task — guards built by the Lead with their fixtures (1a skipped: no agents existed yet). Next: user merges PR #1 (https://github.com/llgor34/sklepik2/pull/1), then adds the "pipeline complete" required check to the main ruleset.
-
-## Done
 
 TASK-000 | dev environment: local MariaDB in Docker | committed directly to main (initial commit, before guards existed)
