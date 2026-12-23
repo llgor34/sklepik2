@@ -4,7 +4,7 @@
 import { matchesAny } from '../lib/glob.mjs';
 import { bashWriteTargets } from '../lib/actions.mjs';
 import { isProtected, loadOwnership } from '../lib/repo.mjs';
-import { changesApprovals, isApprovalsFile } from '../lib/plan.mjs';
+import { changesApprovals, isApprovalsFile, mentionsApprovalsFile } from '../lib/plan.mjs';
 import { flagSet, isLongOption } from '../lib/shell.mjs';
 
 export const name = 'guards-protected';
@@ -43,10 +43,11 @@ const APPROVALS_ONLY_USER = 'Plan approvals are made only by the user, in their 
 
 export function check(action) {
   const results = [];
-  if (action.kind === 'write' && isApprovalsFile(action.rawPath)) results.push(deny(APPROVALS_ONLY_USER));
+  if (action.kind === 'write' && (isApprovalsFile(action.rawPath) || isApprovalsFile(action.realPath))) results.push(deny(APPROVALS_ONLY_USER));
   if (action.kind === 'write' && action.path) results.push(protectedDecision(action, action.path));
   if (action.kind !== 'bash') return results.filter(Boolean);
 
+  if (mentionsApprovalsFile(action.command)) results.push(deny(APPROVALS_ONLY_USER));
   for (const target of bashWriteTargets(action)) {
     if (isApprovalsFile(target.raw)) results.push(deny(APPROVALS_ONLY_USER));
     if (target.path) results.push(protectedDecision(action, target.path));

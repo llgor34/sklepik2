@@ -1,11 +1,12 @@
 // User commands for plan approvals (TASK-002), run in the user's own terminal:
-//   guard.sh approve NNN [--yes]   approve the exact current text of docs/decisions/plans/TASK-NNN.yml
+//   guard.sh approve NNN           approve the exact current text of docs/decisions/plans/TASK-NNN.yml (type "yes")
 //   guard.sh revoke NNN            withdraw the approval
 //   guard.sh approvals             list approvals and whether each still matches its plan
-// Refused inside a Claude session (CLAUDECODE); the protect rule also denies agents running them.
+// Interactive terminal only, refused when any Claude marker is set; the protect rule also denies
+// agents running them (TASK-002 BUG-001, SEC-004).
 import { writeSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
-import { hashPlan, planPath, readApprovals, readPlanText, verifyPlan, writeApprovals } from './plan.mjs';
+import { approvalsFileProblem, hashPlan, planPath, readApprovals, readPlanText, verifyPlan, writeApprovals } from './plan.mjs';
 import { currentBranch } from './repo.mjs';
 import { parseYaml } from './yaml.mjs';
 
@@ -28,14 +29,18 @@ function describe(plan, sha256) {
     section('may run', plan.commands),
     section('may start agents', plan.agents),
     section('may install', plan.dependencies),
-    '  always: read-only commands; never: secrets, destructive commands, protected files, push gate, unverifiable commands',
+    '  how: only Claude file tools inside "may write", listed agents, and commands written exactly as listed run without a prompt;',
+    '       shell writes, other commands, protected files, unverifiable commands and the push still prompt; denies stay denies',
+    plan.commands.length ? '  WARNING: build/test commands (mvnw, npm run…) run project code as you, with no prompt, while this plan is approved' : null,
     `  plan hash: ${sha256.slice(0, 12)}`,
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
 
-async function confirmed(args) {
-  if (args.includes('--yes')) return true;
-  if (!process.stdin.isTTY) return false;
+const CLAUDE_MARKERS = ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_SSE_PORT', 'CLAUDE_PROJECT_DIR'];
+const userTerminal = () => !CLAUDE_MARKERS.some((name) => name in process.env) && process.stdin.isTTY && process.stdout.isTTY;
+const NOT_TERMINAL = 'run this yourself in an interactive terminal (PowerShell, cmd, or "winpty bash …" in Git Bash), not from a Claude session or a pipe';
+
+async function confirmed() {
   const prompt = createInterface({ input: process.stdin, output: process.stdout });
   const answer = await prompt.question('Approve this plan? Type "yes": ');
   prompt.close();
@@ -43,9 +48,11 @@ async function confirmed(args) {
 }
 
 export async function approve(args) {
-  if (process.env.CLAUDECODE) return problem('run "guard.sh approve" in your own terminal, not from a Claude session');
+  if (!userTerminal()) return problem(NOT_TERMINAL);
   const number = taskArg(args);
-  if (!number) return problem('usage: guard.sh approve NNN [--yes]');
+  if (!number) return problem('usage: guard.sh approve NNN');
+  const fileProblem = approvalsFileProblem();
+  if (fileProblem) return problem(`${fileProblem}; fix or delete it first (other approvals would be lost)`);
   const text = readPlanText(number);
   if (!text) return problem(`no plan file ${planPath(number)}`);
   let branch;
@@ -59,14 +66,14 @@ export async function approve(args) {
   if (!plan) return problem(why);
   print(describe(plan, sha256));
   if (currentBranch() !== plan.branch) print(`  note: you are on ${currentBranch()}; the approval applies on ${plan.branch}`);
-  if (!(await confirmed(args))) return problem('not approved (answer "yes", or add --yes when there is no interactive terminal)');
+  if (!(await confirmed())) return problem('not approved (answer "yes")');
   writeApprovals({ ...readApprovals(), [number]: { sha256, branch: plan.branch, approvedAt: new Date().toISOString() } });
   print(`✓ TASK-${number} approved. Editing the plan file voids the approval.`);
   return 0;
 }
 
 export function revoke(args) {
-  if (process.env.CLAUDECODE) return problem('run "guard.sh revoke" in your own terminal, not from a Claude session');
+  if (!userTerminal()) return problem(NOT_TERMINAL);
   const number = taskArg(args);
   if (!number) return problem('usage: guard.sh revoke NNN');
   const approvals = readApprovals();
@@ -83,6 +90,10 @@ export function listApprovals() {
   if (!numbers.length) print('No approved plans.');
   for (const number of numbers) {
     const record = approvals[number];
+    if (record.branch !== currentBranch()) {
+      print(`TASK-${number} on ${record.branch}, approved ${record.approvedAt}: check it from that branch's worktree`);
+      continue;
+    }
     const { problem: why } = verifyPlan({ text: readPlanText(number), number, branch: record.branch, record });
     print(`TASK-${number} on ${record.branch}, approved ${record.approvedAt}: ${why ?? 'valid'}`);
   }

@@ -19,7 +19,8 @@ fi
 
 trusted_home() {
   local ref sha cache tmp
-  for ref in origin/main main; do
+  # Full ref names: a tag or branch called "origin/main" cannot stand in for main (TASK-002 SEC-003).
+  for ref in refs/remotes/origin/main refs/heads/main; do
     sha="$(git -C "$root" rev-parse --verify --quiet "$ref^{commit}" 2>/dev/null)" || continue
     git -C "$root" cat-file -e "$sha:scripts/guards/guard.mjs" 2>/dev/null || return 1
     cache="${XDG_CACHE_HOME:-$HOME/.cache}/breakpoint-guards/$sha"
