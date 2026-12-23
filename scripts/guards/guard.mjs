@@ -2,7 +2,7 @@
 //   claude-pre | claude-post | claude-session   Claude Code hooks (JSON on stdin)
 //   pre-commit | commit-msg <file> | pre-push <remote>   git hooks (.githooks/)
 //   ci [--base <ref>] [--head <ref>] [--branch <name>]   GitHub Actions / check-all
-//   approve NNN [--yes] | revoke NNN | approvals   plan approvals, user's own terminal only (lib/approvals-cli.mjs)
+//   approve NNN | revoke NNN | approvals   plan approvals (interactive "yes"), user's own terminal only (lib/approvals-cli.mjs)
 // Fail closed: any error blocks the action (exit 2).
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { resolve } from 'node:path';
