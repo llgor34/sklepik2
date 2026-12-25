@@ -10,7 +10,7 @@ Agent roles and rules: [AGENTS.md](../AGENTS.md).
 | `db/` | Local MariaDB in Docker (dev) |
 | `backend/` | Spring Boot (not created yet) |
 | `frontend/` | Angular (not created yet) |
-| `docs/` | This documentation; `TASKS.md` = task board (Orchestrator) |
+| `docs/` | This documentation; `TASKS.md` = task board |
 | `scripts/guards/` | Guards: secrets, destructive commands, git push |
 | `.claude/` | Agents (`agents/`), skills (`skills/`), hook config |
 | `reviews/` | Review findings per task |
