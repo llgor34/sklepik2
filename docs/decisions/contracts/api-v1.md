@@ -1,4 +1,4 @@
-# API contract v1 — backend ↔ frontend   (kept by the Lead; Orchestrator-owned folder)
+# API contract v1 — backend ↔ frontend   (kept by the Lead)
 
 Version: **1.0** (2026-12-23). Changes: change request to the Lead → checked against the spec → new version here → the other side is told. On conflict the backend's shape wins (user decision 2026-12-23).
 

@@ -3,8 +3,6 @@ name: ui-screen
 description: "Screens per UI guidelines, every view state. Use when: any screen or component. Used by: Implementer (frontend)."
 ---
 
-<!-- GENERATED from BreakPoint-Proposal.md Appendix A by scripts/skills/generate.mjs. Do not edit; change the spec and regenerate (skill guard-maintenance). -->
-
 # ui-screen
 
 - Used by: Implementer (frontend). When: any screen or component.

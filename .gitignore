@@ -5,7 +5,7 @@
 !.env.sample
 !.env.template
 
-# Guards (spec §14): downloads never committed; guard action log stays local
+# Local downloads and logs
 downloads/
 logs/
 

@@ -15,6 +15,6 @@ CODEOWNERS review is not required yet.
 
 ## Consequences
 - Agents and teammates cannot merge to main without a green pipeline; the owner can in an emergency.
-- Agent and git-hook guards are unchanged: they never bypass, for anyone.
+- Since TASK-004 **pipeline complete** runs only the guard tests and a secret scan; stage status is a convention.
 - Revisit when teammates join: require 1 approval + CODEOWNERS review, consider removing the bypass.
 - GitHub Actions minutes are free for public repositories (standard runners).

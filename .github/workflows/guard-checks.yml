@@ -1,0 +1,32 @@
+# Guards in CI: guard tests and a secret scan of the pull request.
+# The job name "pipeline complete" is the required check in the main ruleset (ADR-003);
+# renaming it blocks every merge until the ruleset is changed too.
+name: guard checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline-complete:
+    name: pipeline complete
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: guard tests
+        run: node --test "scripts/guards/tests/*.test.mjs"
+      - name: no secrets in the changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash scripts/guards/guard.sh ci --base "$BASE_SHA" --head "$HEAD_SHA"

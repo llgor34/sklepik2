@@ -1,0 +1,22 @@
+[
+  {"name":"force push is denied","tool":"Bash","command":"git push --force origin task/014-orders-status","branch":"task/014-orders-status","expect":"deny"},
+  {"name":"plus refspec is denied","tool":"Bash","command":"git push origin +task/014-orders-status","expect":"deny"},
+  {"name":"push to main is denied","tool":"Bash","command":"git push origin HEAD:main","expect":"deny"},
+  {"name":"wrapped in bash -c is still denied","tool":"Bash","command":"bash -c \"git push --force\"","expect":"deny"},
+  {"name":"SEC-001 push to main inside if/then is denied for lead","tool":"Bash","command":"if true; then git push origin HEAD:main; fi","expect":"deny"},
+  {"name":"SEC-001 timeout wrapper does not hide git push","tool":"Bash","command":"timeout 60 git push --force origin task/001-x","expect":"deny"},
+  {"name":"SEC-002 abbreviated --forc push is denied","tool":"Bash","command":"git push --forc origin task/001-x","expect":"deny"},
+  {"name":"push of a task branch is allowed without a status record","tool":"Bash","command":"git push -u origin task/014-orders-status","expect":"allow"},
+  {"name":"plain push on a branch is allowed","tool":"Bash","command":"git push","expect":"allow"},
+  {"name":"subagent push of a branch is allowed","tool":"Bash","command":"git push origin HEAD","subagent":true,"expect":"allow"},
+  {"name":"plain push on main is denied","tool":"Bash","command":"git push","branch":"main","expect":"deny"},
+  {"name":"push HEAD while on main is denied","tool":"Bash","command":"git push origin HEAD","branch":"main","expect":"deny"},
+  {"name":"push of main by name is denied","tool":"Bash","command":"git push origin main","expect":"deny"},
+  {"name":"push to refs/heads/main is denied","tool":"Bash","command":"git push origin x:refs/heads/main","expect":"deny"},
+  {"name":"push --force-with-lease is denied","tool":"Bash","command":"git push --force-with-lease","expect":"deny"},
+  {"name":"push --delete is denied","tool":"Bash","command":"git push origin --delete task/014-a","expect":"deny"},
+  {"name":"git -C path push to main is denied","tool":"Bash","command":"git -C /tmp/x push origin main","expect":"deny"},
+  {"name":"push option value is not a refspec","tool":"Bash","command":"git push -o ci.skip origin task/014-a","expect":"allow"},
+  {"name":"commit message mentioning push is allowed","tool":"Bash","command":"git commit -m 'git push --force origin main'","expect":"allow"},
+  {"name":"git stash push is allowed","tool":"Bash","command":"git stash push -m x","expect":"allow"}
+]

@@ -1,13 +1,11 @@
 ---
 name: docs-map-update
-description: "Changelog, area files and map within size limits. Use when: stage 7 of every task. Used by: Documentation Keeper."
+description: "Changelog, area docs and map within size limits. Use when: step 4 of every task. Used by: main session."
 ---
-
-<!-- GENERATED from BreakPoint-Proposal.md Appendix A by scripts/skills/generate.mjs. Do not edit; change the spec and regenerate (skill guard-maintenance). -->
 
 # docs-map-update
 
-- Used by: Documentation Keeper. When: stage 7 of every task.
+- Used by: main session. When: step 4 of every task.
 - Steps:
   1. Read only the diff, the task entry and the final findings.
   2. Add a changelog entry:
@@ -17,20 +15,20 @@ description: "Changelog, area files and map within size limits. Use when: stage 
      - Interfaces: …
      - Docs: …
      ```
-  3. Update the module spec, and `SPEC.md` for user-visible behaviour.
-  4. Create or update the area file:
+  3. Create or update the module's doc `docs/areas/<area>.md` (the only doc per module):
      ```
      # <area>   owner: <member>   pattern: <pattern>   updated: TASK-NNN
      Purpose: one line
+     Behaviour: what users can do, rules
+     Interfaces: endpoints, events
      Entry points: file → class.method
      Depends on: …   Used by: …
      Flow: a → b → c
      Key decisions: ADR-NNN   Known limits: …
-     Details: ../modules/<module>.md
      ```
-  5. Adjust only changed lines of `MAP.md`; update UML if structure or flow changed.
+  4. Adjust only changed lines of `MAP.md`; update UML if structure or flow changed.
 - Rules:
-  - `MAP.md` ≤ 60 lines; area files ≤ 150 lines.
+  - `MAP.md` ≤ 60 lines; area docs ≤ 150 lines.
   - Link to code and specs; never paste or duplicate them.
   - Stamp each entry with its task number.
   - Fold old changelog entries into milestone summaries.

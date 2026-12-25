@@ -1,6 +1,6 @@
-# Approved dependencies   (Orchestrator records; user approves — spec §14, §16)
+# Approved dependencies   (main session records; user approves — spec §14, §16)
 
-CI fails when `backend/pom.xml` or `frontend/package.json` adds or changes a dependency that is not in this table with Status `approved` and the same version.
+A record of approved dependencies, checked in review (not by CI since TASK-004).
 The stack in spec §07 is pre-approved as a list of libraries; each concrete version still gets a row here when it is added.
 
 | Dependency | Version | Purpose | Status | Approved by | Date |
