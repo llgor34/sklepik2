@@ -2,7 +2,7 @@
 
 Branch: task/004-simplify-guards | Owner: llgor34 | Module: L
 Step: 4 merge | Reviewed: no (no separate review was run) | Re-check: no | Paused: no
-Must fix: none | Waiting for user: merge with owner bypass
+Must fix: none | Waiting for user: merge PR #4 with owner bypass
 
 ## Plan
 Decided by the user on 2026-12-25; what changed is in `docs/CHANGELOG.md`.
