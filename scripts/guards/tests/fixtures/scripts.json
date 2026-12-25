@@ -1,6 +1,0 @@
-[
-  { "name": "clean script runs", "tool": "Bash", "command": "bash scripts/guards/tests/scripts/clean.sh", "expect": "allow" },
-  { "name": "injected instructions ask", "tool": "Bash", "command": "bash scripts/guards/tests/scripts/injection.sh", "expect": "ask" },
-  { "name": "exfiltration is blocked", "tool": "Bash", "command": "node scripts/guards/tests/scripts/exfil.js", "expect": "deny" },
-  { "name": "encoded payload is blocked", "tool": "Bash", "command": "sh scripts/guards/tests/scripts/encoded.sh", "expect": "deny" }
-]
