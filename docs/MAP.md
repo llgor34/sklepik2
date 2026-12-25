@@ -10,7 +10,7 @@ Agent roles and rules: [AGENTS.md](../AGENTS.md).
 | `db/` | Local MariaDB in Docker (dev) |
 | `backend/` | Spring Boot (not created yet) |
 | `frontend/` | Angular (not created yet) |
-| `docs/` | This documentation; `TASKS.md` = task board |
+| `docs/` | This documentation; `tasks/` = one file per task |
 | `scripts/guards/` | Guards: secrets, destructive commands, git push |
 | `.claude/` | Agents (`agents/`), skills (`skills/`), hook config |
 | `reviews/` | Review findings per task |
@@ -19,7 +19,7 @@ Agent roles and rules: [AGENTS.md](../AGENTS.md).
 | Need… | Read |
 |---|---|
 | Who may write what, workflow, handoff | [../AGENTS.md](../AGENTS.md) |
-| Task status, current stage | [TASKS.md](TASKS.md) |
+| Task plan, status, backlog | `tasks/TASK-NNN.md` ([template](tasks/TEMPLATE.md)) |
 | A guard blocked me / changing guards | [areas/guards.md](areas/guards.md) |
 | Run the database, credentials, DB settings | [areas/dev-environment.md](areas/dev-environment.md) |
 | Approved dependencies | [decisions/DEPENDENCIES.md](decisions/DEPENDENCIES.md) |

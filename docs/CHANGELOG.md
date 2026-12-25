@@ -4,7 +4,7 @@
 - Behaviour: three guards remain. Removed: ownership, unverifiable commands, dependencies, downloads, script scanner, test integrity, frozen migrations, guard self-protection, pipeline gate, plan approvals, `Role:` trailers, trusted copy from main, guard log. Task branches can be pushed any time; `git reset --hard`, `git clean -f`, commits on local `main` and `--no-verify` are no longer blocked.
 - Workflow: 11 agents and stages 0–8 replaced by the main session (`CLAUDE.md`) with 2 agents (full-stack implementer, reviewer) and 4 steps (plan, build, review, merge). Tests are written alongside the code. One full review per task, then one re-check of the fixes only; only critical and high findings block. Small tasks are done by the main session; whoever orders a task chooses the models.
 - Plan: 4–5 people; phase 1 is one path end to end (login → product → sale → kitchen board), the Foundation starts small (spec §05, §16).
-- Docs cleanup: old `reviews/`, the skill generator and spec Appendix A removed (skills are edited in `.claude/skills/`); one doc per module in `docs/areas/`; finished tasks are one line.
+- Docs cleanup: old `reviews/`, the skill generator and spec Appendix A removed (skills are edited in `.claude/skills/`); one doc per module in `docs/areas/`; `docs/TASKS.md` replaced by one file per task in `docs/tasks/` (plan, status, backlog), so people working in parallel do not edit the same file.
 - Interfaces: `guard.sh` modes claude-pre, pre-commit, pre-push, ci; required check **pipeline complete** = guard tests + secret scan; skill `script-review` removed. Backend is now TASK-005, frontend TASK-006.
 - Docs: spec §05, §09–§17, AGENTS.md, areas/guards.md, MAP.md, ADR-003, DEPENDENCIES.md.
 
