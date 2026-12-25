@@ -3,13 +3,11 @@ name: feature-scaffold
 description: "Feature from migration to screen, like the Foundation example. Use when: starting a feature in its own module. Used by: Implementer."
 ---
 
-<!-- GENERATED from BreakPoint-Proposal.md Appendix A by scripts/skills/generate.mjs. Do not edit; change the spec and regenerate (skill guard-maintenance). -->
-
 # feature-scaffold
 
 - Used by: Implementer. When: starting a feature in its own module.
 - Steps:
-  1. Read `docs/MAP.md`, then only your area file and module spec.
+  1. Read `docs/MAP.md`, then only your module's doc in `docs/areas/`.
   2. Check the task is claimed, you are on `task/NNN-…`, and the plan is approved.
   3. Backend: Flyway migration → entity on `BaseEntity` → repository with shared filters → service with the module pattern, domain exceptions and `Clock` → DTOs with MapStruct → controller with a permission on every endpoint.
   4. Publish a domain event when other modules need to react.

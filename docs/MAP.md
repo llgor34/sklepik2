@@ -12,7 +12,6 @@ Agent roles and rules: [AGENTS.md](../AGENTS.md).
 | `frontend/` | Angular (not created yet) |
 | `docs/` | This documentation; `TASKS.md` = task board (Orchestrator) |
 | `scripts/guards/` | Guards: secrets, destructive commands, git push |
-| `scripts/skills/` | Generator of `.claude/skills/` from spec Appendix A |
 | `.claude/` | Agents (`agents/`), skills (`skills/`), hook config |
 | `reviews/` | Review findings per task |
 

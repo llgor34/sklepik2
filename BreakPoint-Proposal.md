@@ -13,7 +13,7 @@ stack: Java (latest LTS), Spring Boot, Maven, Spring Modulith, MariaDB, Angular,
 BreakPoint is a point-of-sale, pre-order and live order-tracking web system for school shops.
 
 How to read this document (for AI agents):
-- Sections are numbered `§01`–`§17` plus `Appendix A`. Refer to them by number.
+- Sections are numbered `§01`–`§17`. Refer to them by number.
 - Rules use **MUST**, **MUST NOT**, **MAY**. Anything else is description.
 - Module letters: **L** = Lead / Foundation, **A** = Catalog & Stock, **B** = Sales & Customers, **C** = Analytics, **D** = Orders & Displays.
 - Read only the sections your task needs. Agents start from `docs/MAP.md` in the repository; this file is the full specification behind it.
@@ -121,9 +121,11 @@ Ola is a regular with a "Coffee 20/month" subscription. It is the 1st break.
 
 ## §05 Modules and design patterns
 
-### L – Foundation (Lead, sprint 0, used by every module)
+### L – Foundation (Lead, used by every module)
 
-Contents:
+Built in two parts. **First path (§16) needs only:** project setup, login with roles, `Money`, error handler, one simple list page, basic layout and one live-update channel. Everything else below is added when a module first needs it.
+
+Full contents:
 - Project setup: Spring Boot packages per module, Angular workspace (`core/`, `shared/`, `features/<module>/`), Flyway, Docker Compose, formatters, linters, CI.
 - Auth: Spring Security, JWT, roles, per-action permissions, Angular route guards, staff management.
 - Shared core: `BaseEntity` with audit fields, `Money`, domain exception hierarchy + global error handler, settings store.
@@ -205,7 +207,7 @@ Filters: date range, category, payment method. "Today" figures update live.
 | Tests | JUnit 5, Mockito, AssertJ, Testcontainers (MariaDB); Vitest |
 | Delivery | GitHub monorepo (`backend/`, `frontend/`, `docs/`), GitHub Actions, Docker Compose on a local school server, nginx with HTTPS on the LAN |
 
-### UI/UX guidelines (full rules in `UI_GUIDELINES.md`)
+### UI/UX guidelines
 
 Desktop:
 - Clean layout, one main action per screen, fluid resizing, no horizontal scroll.
@@ -308,17 +310,14 @@ Agents read a small map first and open deeper files only when needed, to keep th
 
 ```
 docs/
-  MAP.md              Level 0 · always read · ≤ 60 lines
-  areas/<area>.md     Level 1 · per module · ≤ 150 lines
-  modules/<mod>.md    Level 2 · full spec, interfaces
+  MAP.md              always read first · ≤ 60 lines
+  areas/<area>.md     one doc per module: behaviour, interfaces, flow · ≤ 150 lines
   uml/<mod>.puml      diagrams per member
-  decisions/          ADR-NNN, CR-NNN (change requests)
+  decisions/          ADR-NNN, CR-NNN (change requests), plans/, contracts/
   CHANGELOG.md        one entry per task, newest first
-  TASKS.md            task board, status record, locks (Orchestrator only)
+  TASKS.md            task board, status records, backlog
 AGENTS.md             agent roles and rules
-CONVENTIONS.md        code rules
-UI_GUIDELINES.md      UI/UX rules
-SPEC.md               functional spec
+BreakPoint-Proposal.md   product spec; code rules §16, UI rules §07
 ```
 
 Example `MAP.md`:
@@ -338,8 +337,8 @@ analytics ◀── sale snapshots
 
 Rules:
 - The map starts almost empty and grows; the Orchestrator updates it at the end of every task.
-- Every behaviour change updates the module spec and `CHANGELOG.md` in the same merge as the code.
-- When a file exceeds its limit, details move down a level and only a link remains.
+- Every behaviour change updates the module's area doc and `CHANGELOG.md` in the same merge as the code.
+- When a file exceeds its limit, shorten it: link to code instead of describing it.
 - Each entry records the task that last updated it.
 - Links, not copies: the map points to code and specs and never duplicates them.
 - The Orchestrator includes relevant links in each task so most agents skip the map.
@@ -433,11 +432,9 @@ Details: `docs/areas/guards.md`.
 
 Agents define who does what; skills define how recurring jobs are done. A skill is a short procedure an agent loads only when needed.
 
-Principles:
-- One source: every skill is specified once, tool-neutrally, in Appendix A.
-- Generated per tool in that tool's format; generated files MUST NOT be edited by hand.
+- Skills live in `.claude/skills/<name>/SKILL.md` and are edited there directly.
 - Loaded on demand: agents see only names until a skill is needed.
-- Protected: skill files are changed only with user approval.
+- Changed only with user approval.
 
 | Skill | Used by | Purpose |
 |---|---|---|
@@ -445,22 +442,10 @@ Principles:
 | `spec-tests` | Implementer | Tests written alongside the code, from the spec |
 | `finding-report` | Reviewer | Finding format, severity scale, re-check format |
 | `pipeline-control` | Orchestrator | The four steps, sorting findings, status record |
-| `docs-map-update` | Orchestrator | Changelog, area files and map within size limits |
+| `docs-map-update` | Orchestrator | Changelog, area docs and map within size limits |
 | `ui-screen` | Implementer (frontend) | Screens per UI guidelines, every view state |
 | `guard-blocked` | Every agent | What to do when a guard blocks or pauses an action |
 | `guard-maintenance` | Lead, with user approval | Add, change and test guards safely |
-
-Generated formats (verify locations when setting up each tool):
-
-| AI tool | Generated as |
-|---|---|
-| Claude Code | `.claude/skills/<name>/SKILL.md` |
-| OpenAI Codex | Skill files or `AGENTS.md` sections |
-| Gemini CLI | `GEMINI.md` sections or an extension |
-| GitHub Copilot | `.github/instructions/` files |
-| Cursor | `.cursor/rules/` files |
-
-Changing a skill: update Appendix A, then regenerate for every tool in use, with the same approval as guard changes.
 
 ---
 
@@ -483,9 +468,24 @@ Changing a skill: update Appendix A, then regenerate for every tool in use, with
 
 | Phase | Work |
 |---|---|
-| Sprint 0 | Lead builds Foundation, the reusable base and the guards; A–D write module specs |
-| Sprint 1 onward | Foundation v1.0 frozen; A–D implement in parallel through the agent pipeline |
+| 1 First path | The smallest version that works end to end (below) |
+| 2 MVP | A–D extend their modules in parallel to the MVP column |
+| 3 Stretch | Only when the MVP works |
 | Final stage | Unification: code, UI/UX and entities aligned; then presentation |
+
+### First path
+
+Log in → add a product → sell it → see the order on the kitchen board.
+
+| Member | Builds | Not yet |
+|---|---|---|
+| L | Project setup, login, roles, basic layout, live-update channel | Offline app, printing, theme, list framework |
+| A | Products: list, add, edit; stock goes down after a sale | Articles, portions, options, thresholds |
+| B | Sell screen: pick products, total, cash payment, change; `SaleCompleted` event | Scanner, customers, subscriptions, discounts |
+| D | Order with a daily number from each sale; board with New → In progress → Done, live | Breaks, TV, grouping |
+| C | Today's revenue and number of sales, from the same event | Reports, PDF, dashboard |
+
+Order: L first; then A and B agree the product and `SaleCompleted` shapes in `docs/decisions/contracts/`; then A–D work in parallel. In this phase the board shows every sale; from the MVP on, only sales with articles create orders (§03).
 
 ### MVP and stretch
 
@@ -522,140 +522,3 @@ Out of scope:
 | Report numbers changing silently | Price snapshots on every sale; versioned regeneration |
 
 Definition of done (per task): tests pass · no must-fix finding open, the rest fixed or in the backlog · CI green · spec, map, changelog and UML updated · for UI work, desktop/mobile/TV checklist passed.
-
----
-
-## Appendix A: Skill specifications
-
-Each skill is tool-neutral. Generate it in the format of the AI tool in use (§15).
-
-### `feature-scaffold`
-- Used by: Implementer. When: starting a feature in its own module.
-- Steps:
-  1. Read `docs/MAP.md`, then only your area file and module spec.
-  2. Check the task is claimed, you are on `task/NNN-…`, and the plan is approved.
-  3. Backend: Flyway migration → entity on `BaseEntity` → repository with shared filters → service with the module pattern, domain exceptions and `Clock` → DTOs with MapStruct → controller with a permission on every endpoint.
-  4. Publish a domain event when other modules need to react.
-  5. Frontend: regenerate the OpenAPI client, build screens with `ui-screen`, state in signals and a module service.
-  6. Write the handoff note: done, files changed, open questions, next agent.
-- Rules:
-  - Copy the Foundation example's structure; follow existing conventions.
-  - Money as grosze, quantities as decimals, times in UTC.
-  - Tests alongside the code (`spec-tests`).
-  - MUST NOT edit applied migrations or another module's internals.
-
-### `spec-tests`
-- Used by: Implementer. When: writing code or fixing a bug.
-- Steps:
-  1. Take one behaviour from the approved plan; read its expected result in the spec.
-  2. Write the test and the code together; run them.
-  3. Cover each named domain exception and the boundaries: zero, negative, maximum, empty, duplicate; race conditions where two people can change the same data.
-  4. For a bug: first a test that fails because of it, then the fix.
-- Rules:
-  - Expected values come from the spec, never copied from the code's output. Spec unclear → ask, do not guess.
-  - Name tests `should<Result>_when<Condition>`; one behaviour per test.
-  - Fixed `Clock` for time rules; money compared in grosze.
-  - Testcontainers with MariaDB for repository tests; Vitest on the frontend.
-  - Never skip, focus or weaken a test to make it pass.
-
-### `finding-report`
-- Used by: Reviewer. When: writing a review or a re-check.
-- Format (one block per finding, most severe first):
-  ```
-  ID: REV-003 | Severity: high | Category: bug / security / spec / tests / quality
-  File/line: backend/.../orders/OrderService.java:42
-  Problem: …
-  Evidence: input or case → expected vs actual
-  Suggested fix: …
-  ```
-- Severity: critical = data loss, breach, wrong money or tax; high = wrong behaviour users hit, or a planned behaviour missing; medium = edge case or real maintenance cost; low = minor style.
-- Re-check format, added to the same file: `REV-003: fixed / not fixed (evidence)`, then new problems caused by the fixes, then "For the user".
-- Rules:
-  - No evidence → no finding. Unsure about the severity → choose the lower one and say why.
-  - MUST NOT edit code or tests.
-  - End with a count per severity, or "no findings".
-
-### `pipeline-control`
-- Used by: Orchestrator. When: running every task.
-- Status record template (in `docs/TASKS.md`):
-  ```
-  TASK-014 | orders: status locking | branch task/014-orders-status-lock
-  Module: D | Step: 3 review | Reviewed: a1b2c3d | Re-check: no / done | Paused: no
-  Must fix: REV-003 | Waiting for user: none
-  ```
-- Steps:
-  1. Plan: write `docs/decisions/plans/TASK-NNN.md` (behaviours to build and test, files, new dependencies); wait for the user's approval.
-  2. Build: start the Implementer with the plan.
-  3. Review: commit the work and note the commit in the record, then start one full review; for login, payments or permissions also a security-focused one, in parallel.
-  4. Sort all findings once: critical and high = must fix; small medium ones = fix now; the rest = `## Backlog` in `docs/TASKS.md`. Send the fix list to the Implementer in one go.
-  5. If there was a must-fix finding: one re-check with only those findings and the fix diff (`git diff <reviewed commit>..HEAD`). Otherwise no re-check; tests are enough.
-  6. Still open after the re-check → the user decides: fix, backlog or accept. Never start another round yourself.
-  7. Merge: load `docs-map-update`, open the pull request; the user merges when CI is green.
-- Rules:
-  - Never start a second full review of the same task.
-  - Never mark a step done without its output.
-  - Branches may be pushed any time to save work.
-
-### `docs-map-update`
-- Used by: Orchestrator. When: step 4 of every task.
-- Steps:
-  1. Read only the diff, the task entry and the final findings.
-  2. Add a changelog entry:
-     ```
-     ## TASK-014 · orders: status locking
-     - Behaviour: …
-     - Interfaces: …
-     - Docs: …
-     ```
-  3. Update the module spec, and `SPEC.md` for user-visible behaviour.
-  4. Create or update the area file:
-     ```
-     # <area>   owner: <member>   pattern: <pattern>   updated: TASK-NNN
-     Purpose: one line
-     Entry points: file → class.method
-     Depends on: …   Used by: …
-     Flow: a → b → c
-     Key decisions: ADR-NNN   Known limits: …
-     Details: ../modules/<module>.md
-     ```
-  5. Adjust only changed lines of `MAP.md`; update UML if structure or flow changed.
-- Rules:
-  - `MAP.md` ≤ 60 lines; area files ≤ 150 lines.
-  - Link to code and specs; never paste or duplicate them.
-  - Stamp each entry with its task number.
-  - Fold old changelog entries into milestone summaries.
-
-### `ui-screen`
-- Used by: Implementer (frontend). When: any screen or component.
-- Steps:
-  1. Read the guideline sections for the target device.
-  2. Use shared Foundation components and PrimeNG before building anything new.
-  3. Design loading, empty, error and success states.
-  4. Check desktop, tablet and phone widths; add Vitest tests for component logic.
-- Rules:
-  - Polish texts, Europe/Warsaw times, money as `12,50 zł`.
-  - Errors inline, explaining the fix; status by colour + icon + label.
-  - Mobile: full width and height, one tap per action with undo, 48 px targets.
-  - TV: full-screen kiosk, large numbers, no scrolling, screen kept awake.
-  - Hide actions the user has no permission for; match existing screens.
-
-### `guard-blocked`
-- Used by: every agent. When: a guard blocks or asks.
-- Steps:
-  1. Stop the blocked action; do not retry it in another form.
-  2. Tell the user (or put in the handoff) what was blocked, why it was needed and a safe alternative.
-  3. Continue with other work, or wait for the answer.
-- Rules:
-  - MUST NOT edit or skip a guard or use `--no-verify` or `--force`.
-
-### `guard-maintenance`
-- Used by: Lead only, with user approval. When: adding or changing a guard.
-- Structure: `scripts/guards/rules/` (one file per guard), `scripts/guards/tests/fixtures/` (allowed and blocked cases per guard), `scripts/guards/guard.mjs` (hook, git and CI modes).
-- Steps:
-  1. Write allowed and blocked fixtures first.
-  2. Change the rule; keep it fast and simple.
-  3. Run `node --test "scripts/guards/tests/*.test.mjs"`.
-  4. Update `docs/areas/guards.md` and the changelog.
-- Rules:
-  - Fail closed: any guard error blocks the action.
-  - Add a guard only for mistakes that are hard to undo.
