@@ -37,8 +37,8 @@ Open questions: … (findings you disagree with, change requests, approval reque
 Next agent: …
 ```
 
-## Skills (spec §15, generated from Appendix A — never edit by hand)
-`feature-scaffold` · `spec-tests` · `finding-report` · `pipeline-control` · `docs-map-update` · `ui-screen` · `guard-blocked` · `guard-maintenance` — in `.claude/skills/`, regenerate with `node scripts/skills/generate.mjs`.
+## Skills (spec §15)
+`feature-scaffold` · `spec-tests` · `finding-report` · `pipeline-control` · `docs-map-update` · `ui-screen` · `guard-blocked` · `guard-maintenance` — in `.claude/skills/`, changed only with user approval.
 
 ## Guards
 Only three: secrets, destructive commands, git push. How they work: [docs/areas/guards.md](docs/areas/guards.md).

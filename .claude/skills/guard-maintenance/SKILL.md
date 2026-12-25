@@ -3,8 +3,6 @@ name: guard-maintenance
 description: "Add, change and test guards safely. Use when: adding or changing a guard. Used by: Lead, with user approval."
 ---
 
-<!-- GENERATED from BreakPoint-Proposal.md Appendix A by scripts/skills/generate.mjs. Do not edit; change the spec and regenerate (skill guard-maintenance). -->
-
 # guard-maintenance
 
 - Used by: Lead only, with user approval. When: adding or changing a guard.

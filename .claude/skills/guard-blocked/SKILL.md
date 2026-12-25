@@ -3,8 +3,6 @@ name: guard-blocked
 description: "What to do when a guard blocks or pauses an action. Use when: a guard blocks or asks. Used by: Every agent."
 ---
 
-<!-- GENERATED from BreakPoint-Proposal.md Appendix A by scripts/skills/generate.mjs. Do not edit; change the spec and regenerate (skill guard-maintenance). -->
-
 # guard-blocked
 
 - Used by: every agent. When: a guard blocks or asks.

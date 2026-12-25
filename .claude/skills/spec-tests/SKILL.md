@@ -3,8 +3,6 @@ name: spec-tests
 description: "Tests written alongside the code, from the spec. Use when: writing code or fixing a bug. Used by: Implementer."
 ---
 
-<!-- GENERATED from BreakPoint-Proposal.md Appendix A by scripts/skills/generate.mjs. Do not edit; change the spec and regenerate (skill guard-maintenance). -->
-
 # spec-tests
 
 - Used by: Implementer. When: writing code or fixing a bug.

@@ -3,8 +3,6 @@ name: pipeline-control
 description: "The four steps, sorting findings, status record. Use when: running every task. Used by: Orchestrator."
 ---
 
-<!-- GENERATED from BreakPoint-Proposal.md Appendix A by scripts/skills/generate.mjs. Do not edit; change the spec and regenerate (skill guard-maintenance). -->
-
 # pipeline-control
 
 - Used by: Orchestrator. When: running every task.
