@@ -1,11 +1,11 @@
 ---
 name: pipeline-control
-description: "The four steps, sorting findings, status record. Use when: running every task. Used by: Orchestrator."
+description: "The four steps, sorting findings, status record. Use when: every task that is not small. Used by: main session."
 ---
 
 # pipeline-control
 
-- Used by: Orchestrator. When: running every task.
+- Used by: main session. When: every task that is not small (`CLAUDE.md`).
 - Status record template (in `docs/TASKS.md`):
   ```
   TASK-014 | orders: status locking | branch task/014-orders-status-lock
@@ -13,8 +13,8 @@ description: "The four steps, sorting findings, status record. Use when: running
   Must fix: REV-003 | Waiting for user: none
   ```
 - Steps:
-  1. Plan: write `docs/decisions/plans/TASK-NNN.md` (behaviours to build and test, files, new dependencies); wait for the user's approval.
-  2. Build: start the Implementer with the plan.
+  1. Plan: write `docs/decisions/plans/TASK-NNN.md` (behaviours to build and test, files, new dependencies, model per agent); say if it touches a module a teammate is working on; wait for the user's approval.
+  2. Build: start the `implementer` with the plan, the doc links and the chosen model.
   3. Review: commit the work and note the commit in the record, then start one full review; for login, payments or permissions also a security-focused one, in parallel.
   4. Sort all findings once: critical and high = must fix; small medium ones = fix now; the rest = `## Backlog` in `docs/TASKS.md`. Send the fix list to the Implementer in one go.
   5. If there was a must-fix finding: one re-check with only those findings and the fix diff (`git diff <reviewed commit>..HEAD`). Otherwise no re-check; tests are enough.

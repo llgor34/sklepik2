@@ -292,7 +292,7 @@ Changing any setting in §08 requires a change request (Foundation interface).
 
 Tools: JUnit 5 + Mockito + AssertJ + Testcontainers (backend), Vitest (frontend), manual checklist for mobile, full-screen and TV layouts.
 
-### UML per member (PlantUML in `docs/uml/`, kept in sync by the Orchestrator)
+### UML per member (PlantUML in `docs/uml/`, kept in sync by the main session)
 
 | Owner | Structure | Behaviour |
 |---|---|---|
@@ -336,30 +336,30 @@ analytics ◀── sale snapshots
 ```
 
 Rules:
-- The map starts almost empty and grows; the Orchestrator updates it at the end of every task.
+- The map starts almost empty and grows; the main session updates it at the end of every task.
 - Every behaviour change updates the module's area doc and `CHANGELOG.md` in the same merge as the code.
 - When a file exceeds its limit, shorten it: link to code instead of describing it.
 - Each entry records the task that last updated it.
 - Links, not copies: the map points to code and specs and never duplicates them.
-- The Orchestrator includes relevant links in each task so most agents skip the map.
+- The main session includes relevant links in each task so most agents skip the map.
 
 ---
 
 ## §11 Multi-agent AI team
 
-Three agents. The Reviewer never changes code; the Implementer never reviews its own work.
+The main session and two agents. The Reviewer never changes code; the Implementer never reviews its own work.
 
 | Agent | Responsibility | Writes to |
 |---|---|---|
-| Orchestrator (main session) | Plans tasks, assigns them, sorts findings, asks the user, updates docs, commits | `docs/` |
-| Implementer | Code and tests, accepted fixes, own module only | own module, its tests, dependency files after approval |
+| Main session (rules in `CLAUDE.md`) | Plans tasks, starts agents, sorts findings, asks the user, updates docs, commits; does small tasks itself | `docs/`, small fixes |
+| Implementer | Full-stack: migration, backend, frontend and tests for the whole task; accepted fixes | all application code the task needs, dependency files after approval |
 | Reviewer | Bugs, security, spec, tests and quality in one full review; then re-checks the fixes | `reviews/review-NNN.md`, `reviews/security-NNN.md` |
 
 ### Push and merge rule
 
 - Task branches can be pushed at any time. Pushing to `main`, force pushes and deleting remote branches are blocked.
 - A task is merged through a pull request, by the user, when its steps are done and CI is green.
-- The Orchestrator keeps a status record for every task.
+- The main session keeps a status record for every task.
 
 ---
 
@@ -367,17 +367,19 @@ Three agents. The Reviewer never changes code; the Implementer never reviews its
 
 | Step | Who | What happens |
 |---|---|---|
-| 1 Plan | Orchestrator → **user approves** | Short plan: behaviours to build and test (with edge cases), files, new dependencies |
+| 1 Plan | Main session → **user approves** | Short plan: behaviours to build and test (with edge cases), files, new dependencies, model per agent |
 | 2 Build | Implementer | Code and tests together until everything passes |
 | 3 Review | Reviewer, then Implementer | One full review → fixes → one re-check of the fixes |
-| 4 Merge | Orchestrator → **user merges** | Docs and changelog updated, pull request opened, CI green |
+| 4 Merge | Main session → **user merges** | Docs and changelog updated, pull request opened, CI green |
 
-Small changes (no new behaviour, or a one-place fix): the plan is one sentence, and the review may be skipped if the user agrees.
+Small tasks (typo, config value, one-place fix, docs; no new behaviour) are done by the main session directly, without plan, agents or review. Login, payments, permissions, migrations and API contracts are never small.
+
+Models: the person who orders the task chooses the model for each agent. If none is named, the main session suggests one in the plan.
 
 ### Review without endless rounds
 
 1. **One full review per task.** It covers everything and reports everything at once. Login, payments and permissions also get a security-focused review at the same time, not later.
-2. **Only serious findings block.** Critical and high MUST be fixed. Medium: the Orchestrator fixes it now if it is small, otherwise backlog. Low: backlog. Severity scale: `finding-report` skill.
+2. **Only serious findings block.** Critical and high MUST be fixed. Medium: the main session fixes it now if it is small, otherwise backlog. Low: backlog. Severity scale: `finding-report` skill.
 3. **Fixes stay small.** Only the listed findings, no other refactoring.
 4. **One re-check, only of the fixes.** It answers fixed / not fixed for each must-fix finding and reports a new problem only if a fix caused it.
 5. **Then stop.** Anything still open, or an older serious problem seen by chance, goes to the user, who decides: fix, backlog or accept. No automatic second round.
@@ -394,7 +396,7 @@ Working together:
 
 ### Who decides
 
-| Decided by the Orchestrator | Escalated to the user |
+| Decided by the main session | Escalated to the user |
 |---|---|
 | Local and reversible changes | Interface, specification or scope changes |
 | Anything covered by a convention | Implementer and Reviewer disagree |
@@ -403,7 +405,7 @@ Working together:
 
 ### When the user switches to something else
 
-1. **Pause and checkpoint**: Orchestrator records the current step and open findings.
+1. **Pause and checkpoint**: the main session records the current step and open findings.
 2. **Look for a matching agent** for the new request (e.g. Reviewer for a suspected bug).
 3. **Propose it**; use it only if the user accepts.
 4. **Otherwise offer to handle it directly.**
@@ -441,8 +443,8 @@ Agents define who does what; skills define how recurring jobs are done. A skill 
 | `feature-scaffold` | Implementer | Feature from migration to screen, like the Foundation example |
 | `spec-tests` | Implementer | Tests written alongside the code, from the spec |
 | `finding-report` | Reviewer | Finding format, severity scale, re-check format |
-| `pipeline-control` | Orchestrator | The four steps, sorting findings, status record |
-| `docs-map-update` | Orchestrator | Changelog, area docs and map within size limits |
+| `pipeline-control` | Main session | The four steps, sorting findings, status record |
+| `docs-map-update` | Main session | Changelog, area docs and map within size limits |
 | `ui-screen` | Implementer (frontend) | Screens per UI guidelines, every view state |
 | `guard-blocked` | Every agent | What to do when a guard blocks or pauses an action |
 | `guard-maintenance` | Lead, with user approval | Add, change and test guards safely |
@@ -458,7 +460,7 @@ Agents define who does what; skills define how recurring jobs are done. A skill 
 | Size | Functions ≤ 40 lines, files ≤ 400 lines, ≤ 5 parameters, nesting ≤ 3 levels |
 | Comments | Self-documenting names; comments only explain workarounds |
 | Errors | Domain exceptions per module, fail fast, caught at system boundaries |
-| Scope | An agent edits only its own module; anything else is a change request |
+| Scope | A task may touch any module, but only what it needs; modules still talk to each other only through events (§06) |
 | Dependencies | Every new or upgraded dependency needs user approval |
 | Git | One branch per task, e.g. `task/014-orders-status` |
 | Consistency | Follow existing code conventions; new code looks like the code around it |
@@ -515,8 +517,8 @@ Out of scope:
 
 | Risk | Mitigation |
 |---|---|
-| Scope too large | MVP/stretch per member; the Orchestrator defers extras to the backlog |
-| Agents editing the same files | One writer per folder, task locks, module boundary tests |
+| Scope too large | MVP/stretch per member; the main session defers extras to the backlog |
+| Agents editing the same files | One task per branch, tasks claimed in `TASKS.md`, plans list the files, module boundary tests |
 | Two people changing one order | Optimistic locking + race-condition tests |
 | Students' personal data (often minors) | Only name, surname, code stored; records deletable; GDPR details confirmed with the school |
 | Report numbers changing silently | Price snapshots on every sale; versioned regeneration |

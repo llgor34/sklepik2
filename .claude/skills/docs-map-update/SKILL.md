@@ -1,11 +1,11 @@
 ---
 name: docs-map-update
-description: "Changelog, area docs and map within size limits. Use when: step 4 of every task. Used by: Orchestrator."
+description: "Changelog, area docs and map within size limits. Use when: step 4 of every task. Used by: main session."
 ---
 
 # docs-map-update
 
-- Used by: Orchestrator. When: step 4 of every task.
+- Used by: main session. When: step 4 of every task.
 - Steps:
   1. Read only the diff, the task entry and the final findings.
   2. Add a changelog entry:

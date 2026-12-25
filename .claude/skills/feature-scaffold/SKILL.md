@@ -1,11 +1,11 @@
 ---
 name: feature-scaffold
-description: "Feature from migration to screen, like the Foundation example. Use when: starting a feature in its own module. Used by: Implementer."
+description: "Feature from migration to screen, like the Foundation example. Use when: starting a feature. Used by: Implementer."
 ---
 
 # feature-scaffold
 
-- Used by: Implementer. When: starting a feature in its own module.
+- Used by: Implementer. When: starting a feature.
 - Steps:
   1. Read `docs/MAP.md`, then only your module's doc in `docs/areas/`.
   2. Check the task is claimed, you are on `task/NNN-…`, and the plan is approved.
@@ -17,6 +17,6 @@ description: "Feature from migration to screen, like the Foundation example. Use
   - Copy the Foundation example's structure; follow existing conventions.
   - Money as grosze, quantities as decimals, times in UTC.
   - Tests alongside the code (`spec-tests`).
-  - MUST NOT edit applied migrations or another module's internals.
+  - MUST NOT edit applied migrations; modules MUST NOT call each other's internals.
 
 Project context: rules in `AGENTS.md`; start from `docs/MAP.md`; full spec `BreakPoint-Proposal.md`.
