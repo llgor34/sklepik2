@@ -1,27 +1,26 @@
 ---
 name: finding-report
-description: "One finding format and severity scale. Use when: writing any finding. Used by: All reviewers."
+description: "Finding format, severity scale, re-check format. Use when: writing a review or a re-check. Used by: Reviewer."
 ---
 
 <!-- GENERATED from BreakPoint-Proposal.md Appendix A by scripts/skills/generate.mjs. Do not edit; change the spec and regenerate (skill guard-maintenance). -->
 
 # finding-report
 
-- Used by: Bug Reviewer, Quality Reviewer, Security Auditor, Critic, Deploy Gate. When: writing any finding.
-- Format (one block per finding):
+- Used by: Reviewer. When: writing a review or a re-check.
+- Format (one block per finding, most severe first):
   ```
-  ID: BUG-003 | Severity: high | Category: bug
+  ID: REV-003 | Severity: high | Category: bug / security / spec / tests / quality
   File/line: backend/.../orders/OrderService.java:42
   Problem: …
-  Evidence: …
+  Evidence: input or case → expected vs actual
   Suggested fix: …
   ```
-- ID prefixes: `BUG`, `QUAL`, `SEC`, `CRIT`, `REL`.
-- Severity: critical = data loss, breach, wrong money or tax; high = wrong behaviour users hit; medium = edge case or real maintenance cost; low = minor style.
+- Severity: critical = data loss, breach, wrong money or tax; high = wrong behaviour users hit, or a planned behaviour missing; medium = edge case or real maintenance cost; low = minor style.
+- Re-check format, added to the same file: `REV-003: fixed / not fixed (evidence)`, then new problems caused by the fixes, then "For the user".
 - Rules:
-  - Write only to your own findings file; MUST NOT edit code or tests.
-  - Stay in your category; tag anything else with its owner's category.
-  - Untested risky path: category `testing`.
-  - End with a count per severity, or state "no findings".
+  - No evidence → no finding. Unsure about the severity → choose the lower one and say why.
+  - MUST NOT edit code or tests.
+  - End with a count per severity, or "no findings".
 
 Project context: rules in `AGENTS.md`; start from `docs/MAP.md`; full spec `BreakPoint-Proposal.md`.

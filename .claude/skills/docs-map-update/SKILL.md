@@ -1,13 +1,13 @@
 ---
 name: docs-map-update
-description: "Changelog, area files and map within size limits. Use when: stage 7 of every task. Used by: Documentation Keeper."
+description: "Changelog, area files and map within size limits. Use when: step 4 of every task. Used by: Orchestrator."
 ---
 
 <!-- GENERATED from BreakPoint-Proposal.md Appendix A by scripts/skills/generate.mjs. Do not edit; change the spec and regenerate (skill guard-maintenance). -->
 
 # docs-map-update
 
-- Used by: Documentation Keeper. When: stage 7 of every task.
+- Used by: Orchestrator. When: step 4 of every task.
 - Steps:
   1. Read only the diff, the task entry and the final findings.
   2. Add a changelog entry:

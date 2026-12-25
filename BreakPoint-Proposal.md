@@ -270,17 +270,13 @@ Changing any setting in §08 requires a change request (Foundation interface).
 
 ## §09 Testing and UML
 
-### Testing (test-first)
+### Testing (alongside the code)
 
-| Pass | Who | Content |
-|---|---|---|
-| Pass 1 – from the spec | Tester, before code exists, without reading the module's code | Interface stubs; expected behaviour; each named domain exception; boundaries |
-| Pass 2 – from the code | Tester, after implementation | Unexpected inputs, branch edge cases, race conditions, findings tagged `testing` |
-| Merge gate | CI | All tests MUST pass. No coverage threshold; reviewers MAY flag untested risky paths |
-
-Rules:
-- The Implementer MUST NOT edit tests.
-- **Test disputes**: the Implementer MAY flag a test it believes is wrong (contradicts the spec, impossible expectation, flaky) by filing a test dispute with reasons. The Orchestrator decides: Tester fixes the test, the spec is clarified, or the test stays and code changes. Spec or scope changes go to the user.
+- The Implementer writes tests together with the code, one behaviour at a time.
+- Expected results come from the spec and the approved plan, never from what the code happens to do.
+- A bug fix starts with a test that fails because of the bug.
+- The Reviewer checks the tests: missing behaviours, weak checks, tests that only repeat the code.
+- Merge gate: CI. All tests MUST pass. No coverage threshold.
 
 ### Test focus per module
 
@@ -294,7 +290,7 @@ Rules:
 
 Tools: JUnit 5 + Mockito + AssertJ + Testcontainers (backend), Vitest (frontend), manual checklist for mobile, full-screen and TV layouts.
 
-### UML per member (PlantUML in `docs/uml/`, kept in sync by the Documentation Keeper)
+### UML per member (PlantUML in `docs/uml/`, kept in sync by the Orchestrator)
 
 | Owner | Structure | Behaviour |
 |---|---|---|
@@ -316,7 +312,7 @@ docs/
   areas/<area>.md     Level 1 · per module · ≤ 150 lines
   modules/<mod>.md    Level 2 · full spec, interfaces
   uml/<mod>.puml      diagrams per member
-  decisions/          ADR-NNN, CR-NNN (change requests), TD-NNN (test disputes)
+  decisions/          ADR-NNN, CR-NNN (change requests)
   CHANGELOG.md        one entry per task, newest first
   TASKS.md            task board, status record, locks (Orchestrator only)
 AGENTS.md             agent roles and rules
@@ -341,7 +337,7 @@ analytics ◀── sale snapshots
 ```
 
 Rules:
-- The map starts almost empty and grows; the Documentation Keeper updates it at the end of every task.
+- The map starts almost empty and grows; the Orchestrator updates it at the end of every task.
 - Every behaviour change updates the module spec and `CHANGELOG.md` in the same merge as the code.
 - When a file exceeds its limit, details move down a level and only a link remains.
 - Each entry records the task that last updated it.
@@ -352,66 +348,46 @@ Rules:
 
 ## §11 Multi-agent AI team
 
-Core rule: every folder has exactly one agent allowed to write to it. All other agents only read and write findings to their own files.
+Three agents. The Reviewer never changes code; the Implementer never reviews its own work.
 
-| Agent | Responsibility | Not its job | Writes to |
-|---|---|---|---|
-| Orchestrator | Plans and assigns tasks, merges findings, decides simple matters, asks the user; tracks pipeline status; only one who can allow a push | Code, tests, reviews | `docs/TASKS.md`, `docs/decisions/` |
-| Implementer | Features and accepted fixes, own module only; MAY dispute a test | Judging own code, editing tests | `src/` (own module) |
-| Tester | Pass-1 tests from spec, pass-2 edge cases and race conditions | Fixing code, style | `tests/` |
-| Bug Reviewer | Logic errors, race conditions, edge cases, error handling | Style, security, writing tests | `reviews/bugs-NN.md` |
-| Quality Reviewer | Duplication, naming, structure, conventions, UI guidelines, consistency with existing code | Correctness, security, scope | `reviews/quality-NN.md` |
-| Security Auditor | Missing auth, injection, unsafe input, secrets, insecure defaults | General bugs, dependency versions | `reviews/security-NN.md` |
-| Advocate | What is done well; what can safely be skipped | Line-level issues | `council/advocate-NN.md` |
-| Critic | Missing features, gaps vs spec | Line-level issues | `council/critic-NN.md` |
-| Advisor | Weighs Advocate vs Critic; decides add/drop/defer; escalates | Reviewing code | `council/verdict-NN.md` |
-| Deploy Gate | Outdated/vulnerable dependencies, build/config, leftover debug code, unused code, unneeded comments, failing tests; go/no-go | Refactoring | dependency files, `reviews/release-NN.md` |
-| Documentation Keeper | Summarises each task; maintains map, specs, changelog, UML | Code | `docs/` |
-
-Where responsibilities touch:
-- Race conditions: Bug Reviewer flags by reading; Tester proves with a test.
-- Unused code: Quality Reviewer finds during development; Deploy Gate only verifies at release.
-- Missing things: code level → Quality Reviewer; features → Critic; auth → Security Auditor.
+| Agent | Responsibility | Writes to |
+|---|---|---|
+| Orchestrator (main session) | Plans tasks, assigns them, sorts findings, asks the user, updates docs, commits | `docs/` |
+| Implementer | Code and tests, accepted fixes, own module only | own module, its tests, dependency files after approval |
+| Reviewer | Bugs, security, spec, tests and quality in one full review; then re-checks the fixes | `reviews/review-NNN.md`, `reviews/security-NNN.md` |
 
 ### Push and merge rule
 
 - Task branches can be pushed at any time. Pushing to `main`, force pushes and deleting remote branches are blocked.
-- A task is merged through a pull request, by the user, when its stages are done and CI is green.
-- The Orchestrator keeps a status record for every task, stage by stage. Only the Orchestrator writes it.
+- A task is merged through a pull request, by the user, when its steps are done and CI is green.
+- The Orchestrator keeps a status record for every task.
 
 ---
 
 ## §12 Workflow
 
-| Stage | Agents | Mode |
+| Step | Who | What happens |
 |---|---|---|
-| 0 | Orchestrator: plan and assign | sequential |
-| 1a | Tester pass 1: stubs + spec tests | sequential |
-| 1b | Implementer: code until tests pass | sequential |
-| 2 | Bug Reviewer, Quality Reviewer, Security Auditor, Tester pass 2, Advocate, Critic | parallel, read-only on `src/` |
-| 3 | Advisor: verdict | sequential |
-| 4 | Orchestrator merges findings → **user approval** of a plain-language summary (architecture impact, proposed changes) | approval gate |
-| 5 | Implementer: apply fixes | sequential |
-| ↺ | Back to stage 2 with only affected reviewers + tests; max 3 rounds, then escalate to user | |
-| 6 | Deploy Gate: go / no-go | sequential |
-| 7 | Documentation Keeper | global queue, one at a time |
-| 8 | Merge, only when all stages passed | global queue, one at a time |
+| 1 Plan | Orchestrator → **user approves** | Short plan: behaviours to build and test (with edge cases), files, new dependencies |
+| 2 Build | Implementer | Code and tests together until everything passes |
+| 3 Review | Reviewer, then Implementer | One full review → fixes → one re-check of the fixes |
+| 4 Merge | Orchestrator → **user merges** | Docs and changelog updated, pull request opened, CI green |
 
-- Tasks for different modules run in parallel on separate branches (`task/NNN-short-name`).
-- Shorter path for small changes: Orchestrator → Implementer → tests + Bug Reviewer → changelog.
+Small changes (no new behaviour, or a one-place fix): the plan is one sentence, and the review may be skipped if the user agrees.
 
-Sharing information:
-- Agents communicate only through files.
-- One finding format for all reviewers (see `finding-report` skill).
-- Findings outside an agent's category are tagged with the owner's category and forwarded by the Orchestrator.
-- Every handoff lists what was done, files changed, open questions, next agent.
+### Review without endless rounds
 
-Avoiding conflicts:
-- One writer per folder.
-- Tasks are claimed in `TASKS.md` before work starts (lock).
-- One branch per task; merge order Foundation → modules.
-- No merge to `main` until the task's stages are done.
-- Interfaces are frozen; changes only through a change request approved by owners.
+1. **One full review per task.** It covers everything and reports everything at once. Login, payments and permissions also get a security-focused review at the same time, not later.
+2. **Only serious findings block.** Critical and high MUST be fixed. Medium: the Orchestrator fixes it now if it is small, otherwise backlog. Low: backlog. Severity scale: `finding-report` skill.
+3. **Fixes stay small.** Only the listed findings, no other refactoring.
+4. **One re-check, only of the fixes.** It answers fixed / not fixed for each must-fix finding and reports a new problem only if a fix caused it.
+5. **Then stop.** Anything still open, or an older serious problem seen by chance, goes to the user, who decides: fix, backlog or accept. No automatic second round.
+
+Working together:
+- Tasks for different modules run in parallel on separate branches (`task/NNN-short-name`), one branch per task; merge order Foundation → modules.
+- Tasks are claimed in `TASKS.md` before work starts.
+- Agents communicate through files and handoff notes.
+- Interfaces are frozen; changes only through a change request approved by the user.
 
 ---
 
@@ -419,20 +395,20 @@ Avoiding conflicts:
 
 ### Who decides
 
-| Decided by Advisor / Orchestrator | Escalated to the user |
+| Decided by the Orchestrator | Escalated to the user |
 |---|---|
 | Local and reversible changes | Interface, specification or scope changes |
-| Anything covered by a convention | Agents that disagree |
-| Reviewers agree | Security trade-offs, new dependencies |
-| No new dependency involved | Unresolved after three fix rounds |
+| Anything covered by a convention | Implementer and Reviewer disagree |
+| Medium and low findings | Security trade-offs, new dependencies |
+| Order of work inside a task | Anything unresolved after the re-check |
 
 ### When the user switches to something else
 
-1. **Pause and checkpoint**: Orchestrator records the current task's stage, completed steps, open findings.
-2. **Look for a matching agent** for the new request (e.g. Bug Reviewer for a spotted bug).
+1. **Pause and checkpoint**: Orchestrator records the current step and open findings.
+2. **Look for a matching agent** for the new request (e.g. Reviewer for a suspected bug).
 3. **Propose it**; use it only if the user accepts.
 4. **Otherwise offer to handle it directly.**
-5. **Keep the merge rule**: side-task code goes through the pipeline before it is merged; if it touched the paused task's files, affected stages rerun.
+5. **Keep the merge rule**: side-task code goes through the workflow before it is merged.
 6. **Ask before resuming**: when resolved, remind the user where the paused task stopped and ask whether to continue.
 
 The checkpoint lives in the status record, so a paused task survives a long detour or a new session.
@@ -466,10 +442,10 @@ Principles:
 | Skill | Used by | Purpose |
 |---|---|---|
 | `feature-scaffold` | Implementer | Feature from migration to screen, like the Foundation example |
-| `spec-tests` | Tester | Spec tests first, then edge-case and race tests |
-| `finding-report` | All reviewers | One finding format and severity scale |
-| `pipeline-control` | Orchestrator | Status, approvals, disputes, pausing |
-| `docs-map-update` | Documentation Keeper | Changelog, area files and map within size limits |
+| `spec-tests` | Implementer | Tests written alongside the code, from the spec |
+| `finding-report` | Reviewer | Finding format, severity scale, re-check format |
+| `pipeline-control` | Orchestrator | The four steps, sorting findings, status record |
+| `docs-map-update` | Orchestrator | Changelog, area files and map within size limits |
 | `ui-screen` | Implementer (frontend) | Screens per UI guidelines, every view state |
 | `guard-blocked` | Every agent | What to do when a guard blocks or pauses an action |
 | `guard-maintenance` | Lead, with user approval | Add, change and test guards safely |
@@ -501,13 +477,13 @@ Changing a skill: update Appendix A, then regenerate for every tool in use, with
 | Dependencies | Every new or upgraded dependency needs user approval |
 | Git | One branch per task, e.g. `task/014-orders-status` |
 | Consistency | Follow existing code conventions; new code looks like the code around it |
-| Tests | Test-first; the Implementer never edits tests but MAY dispute one |
+| Tests | Written alongside the code, expected results from the spec; never skipped or weakened to pass |
 
 ### Timeline
 
 | Phase | Work |
 |---|---|
-| Sprint 0 | Lead builds Foundation, the reusable base and the guards; A–D write module specs and pass-1 tests |
+| Sprint 0 | Lead builds Foundation, the reusable base and the guards; A–D write module specs |
 | Sprint 1 onward | Foundation v1.0 frozen; A–D implement in parallel through the agent pipeline |
 | Final stage | Unification: code, UI/UX and entities aligned; then presentation |
 
@@ -539,13 +515,13 @@ Out of scope:
 
 | Risk | Mitigation |
 |---|---|
-| Scope too large | MVP/stretch per member; Advisor defers extras |
+| Scope too large | MVP/stretch per member; the Orchestrator defers extras to the backlog |
 | Agents editing the same files | One writer per folder, task locks, module boundary tests |
 | Two people changing one order | Optimistic locking + race-condition tests |
 | Students' personal data (often minors) | Only name, surname, code stored; records deletable; GDPR details confirmed with the school |
 | Report numbers changing silently | Price snapshots on every sale; versioned regeneration |
 
-Definition of done (per task): tests pass · review findings closed or consciously rejected · Deploy Gate says go · spec, map, changelog and UML updated · for UI work, desktop/mobile/TV checklist passed.
+Definition of done (per task): tests pass · no must-fix finding open, the rest fixed or in the backlog · CI green · spec, map, changelog and UML updated · for UI work, desktop/mobile/TV checklist passed.
 
 ---
 
@@ -557,7 +533,7 @@ Each skill is tool-neutral. Generate it in the format of the AI tool in use (§1
 - Used by: Implementer. When: starting a feature in its own module.
 - Steps:
   1. Read `docs/MAP.md`, then only your area file and module spec.
-  2. Check the task is claimed, you are on `task/NNN-…`, and pass-1 tests exist.
+  2. Check the task is claimed, you are on `task/NNN-…`, and the plan is approved.
   3. Backend: Flyway migration → entity on `BaseEntity` → repository with shared filters → service with the module pattern, domain exceptions and `Clock` → DTOs with MapStruct → controller with a permission on every endpoint.
   4. Publish a domain event when other modules need to react.
   5. Frontend: regenerate the OpenAPI client, build screens with `ui-screen`, state in signals and a module service.
@@ -565,63 +541,63 @@ Each skill is tool-neutral. Generate it in the format of the AI tool in use (§1
 - Rules:
   - Copy the Foundation example's structure; follow existing conventions.
   - Money as grosze, quantities as decimals, times in UTC.
-  - MUST NOT edit tests; dispute a wrong one.
+  - Tests alongside the code (`spec-tests`).
   - MUST NOT edit applied migrations or another module's internals.
 
 ### `spec-tests`
-- Used by: Tester. When: pass 1 before code, pass 2 after.
+- Used by: Implementer. When: writing code or fixing a bug.
 - Steps:
-  1. Pass 1: read only the module spec and its interfaces, never the module's code.
-  2. Write interface stubs so tests compile.
-  3. For every behaviour: expected result, each named domain exception, boundaries (zero, negative, maximum, empty, duplicate).
-  4. Pass 2: read the code and add unexpected inputs, branch edge cases, race conditions and findings tagged `testing`.
+  1. Take one behaviour from the approved plan; read its expected result in the spec.
+  2. Write the test and the code together; run them.
+  3. Cover each named domain exception and the boundaries: zero, negative, maximum, empty, duplicate; race conditions where two people can change the same data.
+  4. For a bug: first a test that fails because of it, then the fix.
 - Rules:
+  - Expected values come from the spec, never copied from the code's output. Spec unclear → ask, do not guess.
   - Name tests `should<Result>_when<Condition>`; one behaviour per test.
   - Fixed `Clock` for time rules; money compared in grosze.
   - Testcontainers with MariaDB for repository tests; Vitest on the frontend.
-  - You own `tests/`; fix a test only when a dispute is accepted.
+  - Never skip, focus or weaken a test to make it pass.
 
 ### `finding-report`
-- Used by: Bug Reviewer, Quality Reviewer, Security Auditor, Critic, Deploy Gate. When: writing any finding.
-- Format (one block per finding):
+- Used by: Reviewer. When: writing a review or a re-check.
+- Format (one block per finding, most severe first):
   ```
-  ID: BUG-003 | Severity: high | Category: bug
+  ID: REV-003 | Severity: high | Category: bug / security / spec / tests / quality
   File/line: backend/.../orders/OrderService.java:42
   Problem: …
-  Evidence: …
+  Evidence: input or case → expected vs actual
   Suggested fix: …
   ```
-- ID prefixes: `BUG`, `QUAL`, `SEC`, `CRIT`, `REL`.
-- Severity: critical = data loss, breach, wrong money or tax; high = wrong behaviour users hit; medium = edge case or real maintenance cost; low = minor style.
+- Severity: critical = data loss, breach, wrong money or tax; high = wrong behaviour users hit, or a planned behaviour missing; medium = edge case or real maintenance cost; low = minor style.
+- Re-check format, added to the same file: `REV-003: fixed / not fixed (evidence)`, then new problems caused by the fixes, then "For the user".
 - Rules:
-  - Write only to your own findings file; MUST NOT edit code or tests.
-  - Stay in your category; tag anything else with its owner's category.
-  - Untested risky path: category `testing`.
-  - End with a count per severity, or state "no findings".
+  - No evidence → no finding. Unsure about the severity → choose the lower one and say why.
+  - MUST NOT edit code or tests.
+  - End with a count per severity, or "no findings".
 
 ### `pipeline-control`
 - Used by: Orchestrator. When: running every task.
 - Status record template (in `docs/TASKS.md`):
   ```
   TASK-014 | orders: status locking | branch task/014-orders-status-lock
-  Stage: 2 (review) | Round: 1/3 | Paused: no
-  0 ✓  1a ✓  1b ✓  2 …  3 –  4 –  5 –  6 –  7 –  8 –
-  Open: BUG-003, QUAL-001 | Disputes: none | CRs: none
+  Module: D | Step: 3 review | Reviewed: a1b2c3d | Re-check: no / done | Paused: no
+  Must fix: REV-003 | Waiting for user: none
   ```
 - Steps:
-  1. Keep the status record per task.
-  2. Run stages 0–8 in order (§12), stage 2 in parallel, max three fix rounds.
-  3. At stage 4 give the user a plain-language summary of impact and proposed fixes; wait for approval.
-  4. Decide test disputes (`docs/decisions/TD-NNN.md`); route change requests (`CR-NNN.md`) to module owners.
-  5. On interruption: checkpoint, propose a fitting agent or offer to help, ask before resuming (§13).
+  1. Plan: write `docs/decisions/plans/TASK-NNN.md` (behaviours to build and test, files, new dependencies); wait for the user's approval.
+  2. Build: start the Implementer with the plan.
+  3. Review: commit the work and note the commit in the record, then start one full review; for login, payments or permissions also a security-focused one, in parallel.
+  4. Sort all findings once: critical and high = must fix; small medium ones = fix now; the rest = `## Backlog` in `docs/TASKS.md`. Send the fix list to the Implementer in one go.
+  5. If there was a must-fix finding: one re-check with only those findings and the fix diff (`git diff <reviewed commit>..HEAD`). Otherwise no re-check; tests are enough.
+  6. Still open after the re-check → the user decides: fix, backlog or accept. Never start another round yourself.
+  7. Merge: load `docs-map-update`, open the pull request; the user merges when CI is green.
 - Rules:
-  - Only you write the status record.
-  - No merge until every stage is `✓` or `skip`; branches may be pushed any time.
-  - Escalate interface/spec/scope changes, disagreements, security trade-offs, new dependencies.
-  - Never mark a stage passed without its output.
+  - Never start a second full review of the same task.
+  - Never mark a step done without its output.
+  - Branches may be pushed any time to save work.
 
 ### `docs-map-update`
-- Used by: Documentation Keeper. When: stage 7 of every task.
+- Used by: Orchestrator. When: step 4 of every task.
 - Steps:
   1. Read only the diff, the task entry and the final findings.
   2. Add a changelog entry:

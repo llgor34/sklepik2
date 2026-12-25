@@ -1,7 +1,8 @@
 # Changelog
 
-## TASK-004 · guards: keep only secrets, destructive commands and git push
+## TASK-004 · three guards, three agents
 - Behaviour: three guards remain. Removed: ownership, unverifiable commands, dependencies, downloads, script scanner, test integrity, frozen migrations, guard self-protection, pipeline gate, plan approvals, `Role:` trailers, trusted copy from main, guard log. Task branches can be pushed any time; `git reset --hard`, `git clean -f`, commits on local `main` and `--no-verify` are no longer blocked.
+- Workflow: 11 agents and stages 0–8 replaced by 3 agents (orchestrator, implementer, reviewer) and 4 steps (plan, build, review, merge). Tests are written alongside the code. One full review per task, then one re-check of the fixes only; only critical and high findings block.
 - Interfaces: `guard.sh` modes claude-pre, pre-commit, pre-push, ci; required check **pipeline complete** = guard tests + secret scan; skill `script-review` removed. Backend is now TASK-005, frontend TASK-006.
 - Docs: spec §11–§15 and Appendix A, AGENTS.md, areas/guards.md, MAP.md, ADR-003, DEPENDENCIES.md.
 
