@@ -313,9 +313,9 @@ docs/
   MAP.md              always read first · ≤ 60 lines
   areas/<area>.md     one doc per module: behaviour, interfaces, flow · ≤ 150 lines
   uml/<mod>.puml      diagrams per member
-  decisions/          ADR-NNN, CR-NNN (change requests), plans/, contracts/
+  decisions/          ADR-NNN, CR-NNN (change requests), contracts/
   CHANGELOG.md        one entry per task, newest first
-  TASKS.md            task board, status records, backlog
+  tasks/TASK-NNN.md   one file per task: plan, status, backlog
 AGENTS.md             agent roles and rules
 BreakPoint-Proposal.md   product spec; code rules §16, UI rules §07
 ```
@@ -359,7 +359,7 @@ The main session and two agents. The Reviewer never changes code; the Implemente
 
 - Task branches can be pushed at any time. Pushing to `main`, force pushes and deleting remote branches are blocked.
 - A task is merged through a pull request, by the user, when its steps are done and CI is green.
-- The main session keeps a status record for every task.
+- The main session keeps one file per task in `docs/tasks/`: plan, status and backlog.
 
 ---
 
@@ -386,7 +386,7 @@ Models: the person who orders the task chooses the model for each agent. If none
 
 Working together:
 - Tasks for different modules run in parallel on separate branches (`task/NNN-short-name`), one branch per task; merge order Foundation → modules.
-- Tasks are claimed in `TASKS.md` before work starts.
+- A task is claimed by pushing its branch with the task file before work starts; the number is the next one not used by any branch or file.
 - Agents communicate through files and handoff notes.
 - Interfaces are frozen; changes only through a change request approved by the user.
 
@@ -412,7 +412,7 @@ Working together:
 5. **Keep the merge rule**: side-task code goes through the workflow before it is merged.
 6. **Ask before resuming**: when resolved, remind the user where the paused task stopped and ask whether to continue.
 
-The checkpoint lives in the status record, so a paused task survives a long detour or a new session.
+The checkpoint lives in the task file, so a paused task survives a long detour or a new session.
 
 ---
 
@@ -443,7 +443,7 @@ Agents define who does what; skills define how recurring jobs are done. A skill 
 | `feature-scaffold` | Implementer | Feature from migration to screen, like the Foundation example |
 | `spec-tests` | Implementer | Tests written alongside the code, from the spec |
 | `finding-report` | Reviewer | Finding format, severity scale, re-check format |
-| `pipeline-control` | Main session | The four steps, sorting findings, status record |
+| `pipeline-control` | Main session | The four steps, sorting findings, task file |
 | `docs-map-update` | Main session | Changelog, area docs and map within size limits |
 | `ui-screen` | Implementer (frontend) | Screens per UI guidelines, every view state |
 | `guard-blocked` | Every agent | What to do when a guard blocks or pauses an action |
@@ -518,7 +518,7 @@ Out of scope:
 | Risk | Mitigation |
 |---|---|
 | Scope too large | MVP/stretch per member; the main session defers extras to the backlog |
-| Agents editing the same files | One task per branch, tasks claimed in `TASKS.md`, plans list the files, module boundary tests |
+| Agents editing the same files | One task per branch, tasks claimed by pushing the branch, plans list the files, module boundary tests |
 | Two people changing one order | Optimistic locking + race-condition tests |
 | Students' personal data (often minors) | Only name, surname, code stored; records deletable; GDPR details confirmed with the school |
 | Report numbers changing silently | Price snapshots on every sale; versioned regeneration |
