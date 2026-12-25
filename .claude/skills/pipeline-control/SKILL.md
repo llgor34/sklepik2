@@ -1,6 +1,6 @@
 ---
 name: pipeline-control
-description: "Status, push gate, approvals, disputes, pausing. Use when: running every task. Used by: Orchestrator."
+description: "Status, approvals, disputes, pausing. Use when: running every task. Used by: Orchestrator."
 ---
 
 <!-- GENERATED from BreakPoint-Proposal.md Appendix A by scripts/skills/generate.mjs. Do not edit; change the spec and regenerate (skill guard-maintenance). -->
@@ -23,7 +23,7 @@ description: "Status, push gate, approvals, disputes, pausing. Use when: running
   5. On interruption: checkpoint, propose a fitting agent or offer to help, ask before resuming (§13).
 - Rules:
   - Only you write the status record.
-  - No push until every stage has passed; no override for anyone.
+  - No merge until every stage is `✓` or `skip`; branches may be pushed any time.
   - Escalate interface/spec/scope changes, disagreements, security trade-offs, new dependencies.
   - Never mark a stage passed without its output.
 

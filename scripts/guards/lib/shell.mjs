@@ -1,8 +1,6 @@
 // Shell command parser for guard rules. Splits a command line into segments (on ; && || | &
 // and newlines). Each segment has: name, args (quotes removed), redirects (> targets),
-// inputs (< sources), heredocs, pipedFrom, env (leading VAR=… assignments) and opaque
-// (constructs the guard cannot verify: $( ), backticks, process substitution, variables in
-// command position, shell keywords, subshells). Rules deny opaque commands for subagents.
+// inputs (< sources), heredocs, pipedFrom.
 // Nested shells (bash -c / -lc …), eval, find -exec and heredocs fed to a shell are re-parsed.
 
 const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh', 'pwsh', 'powershell', 'cmd', 'cmd.exe', 'powershell.exe', 'pwsh.exe']);
@@ -45,7 +43,7 @@ class Lexer {
   }
 
   newSegment(pipedFrom) {
-    Object.assign(this, { tokens: [], redirects: [], inputs: [], heredocs: [], opaque: [], pipedFrom });
+    Object.assign(this, { tokens: [], redirects: [], inputs: [], heredocs: [], pipedFrom });
   }
 
   append(text) {
@@ -66,9 +64,9 @@ class Lexer {
 
   pushSegment(nextPiped) {
     this.pushToken();
-    const { tokens, redirects, inputs, heredocs, opaque, pipedFrom } = this;
+    const { tokens, redirects, inputs, heredocs, pipedFrom } = this;
     if (tokens.length || redirects.length || inputs.length || heredocs.length) {
-      this.segments.push({ tokens, redirects, inputs, heredocs, opaque, pipedFrom });
+      this.segments.push({ tokens, redirects, inputs, heredocs, pipedFrom });
     }
     this.newSegment(nextPiped);
   }
@@ -99,14 +97,12 @@ class Lexer {
   }
 
   // Inside quotes: returns the index when the character was consumed, else null.
-  quoted(i, ch, next) {
+  quoted(i, ch) {
     if (this.quote === "'") {
       if (ch === "'") this.quote = null;
       else this.current += ch;
       return i;
     }
-    if (ch === '`') this.opaque.push('backtick command substitution');
-    if (ch === '$' && next === '(') this.opaque.push('$( ) command substitution');
     if (this.quote !== '"') return null;
     if (ch === '"') this.quote = null;
     else if (ch === '\\' && i + 1 < this.command.length) this.current += this.command[++i];
@@ -143,7 +139,6 @@ class Lexer {
   // < > << <<< <( >( ; returns the new index, or null when ch is not a redirect.
   redirect(i, ch, next) {
     if ((ch === '<' || ch === '>') && next === '(') {
-      this.opaque.push('process substitution');
       this.append(ch);
       return i;
     }
@@ -176,7 +171,7 @@ class Lexer {
   step(i) {
     const ch = this.command[i];
     const next = this.command[i + 1];
-    const inQuote = this.quoted(i, ch, next);
+    const inQuote = this.quoted(i, ch);
     if (inQuote !== null) return inQuote;
     if (ch === "'" || ch === '"') {
       this.quote = ch;
@@ -206,15 +201,12 @@ function tokenize(command) {
 }
 
 // Removes leading keywords, "(", "{" and trailing ")", "}" so rules see the real command.
-function stripSyntax(tokens, opaque) {
+function stripSyntax(tokens) {
   const out = [...tokens];
   while (out.length) {
     const first = out[0];
-    if (KEYWORDS.has(first)) {
-      opaque.push(`shell keyword "${first}"`);
-      out.shift();
-    } else if (/^[({]/.test(first)) {
-      opaque.push(first[0] === '(' ? 'subshell ( )' : 'group { }');
+    if (KEYWORDS.has(first)) out.shift();
+    else if (/^[({]/.test(first)) {
       const rest = first.replace(/^[({]+/, '');
       if (rest) out[0] = rest;
       else out.shift();
@@ -225,7 +217,7 @@ function stripSyntax(tokens, opaque) {
   return out;
 }
 
-export function commandStart(tokens) {
+function commandStart(tokens) {
   let index = 0;
   while (index < tokens.length) {
     const token = tokens[index];
@@ -257,15 +249,10 @@ function nestedShellScript(name, args) {
 export function parseCommand(command, depth = 0) {
   const segments = [];
   for (const raw of tokenize(command)) {
-    const opaque = [...raw.opaque];
-    const tokens = stripSyntax(raw.tokens, opaque);
-    const start = commandStart(tokens);
-    const env = tokens.slice(0, start).filter((token) => /^[A-Za-z_][A-Za-z0-9_]*=/.test(token));
-    const args = tokens.slice(start);
+    const tokens = stripSyntax(raw.tokens);
+    const args = tokens.slice(commandStart(tokens));
     const name = (args[0] ?? '').replace(/^.*[\\/]/, '').toLowerCase();
-    if (/^\$|^%/.test(args[0] ?? '')) opaque.push('variable in command position');
-    if (/^-(e|encodedcommand|ec|enc)$/i.test(args[1] ?? '') && /powershell|pwsh/.test(name)) opaque.push('encoded PowerShell command');
-    segments.push({ ...raw, tokens, env, name, args, opaque, depth });
+    segments.push({ ...raw, name, args });
     if (depth >= 4) continue;
     const script = nestedShellScript(name, args);
     if (script !== null) segments.push(...parseCommand(script, depth + 1));

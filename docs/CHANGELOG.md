@@ -1,5 +1,10 @@
 # Changelog
 
+## TASK-004 · guards: keep only secrets, destructive commands and git push
+- Behaviour: three guards remain. Removed: ownership, unverifiable commands, dependencies, downloads, script scanner, test integrity, frozen migrations, guard self-protection, pipeline gate, plan approvals, `Role:` trailers, trusted copy from main, guard log. Task branches can be pushed any time; `git reset --hard`, `git clean -f`, commits on local `main` and `--no-verify` are no longer blocked.
+- Interfaces: `guard.sh` modes claude-pre, pre-commit, pre-push, ci; required check **pipeline complete** = guard tests + secret scan; skill `script-review` removed. Backend is now TASK-005, frontend TASK-006.
+- Docs: spec §11–§15 and Appendix A, AGENTS.md, areas/guards.md, MAP.md, ADR-003, DEPENDENCIES.md.
+
 ## TASK-003 · foundation prep: root configs, Maven wrapper, CI build
 - Behaviour: module L (Lead's Foundation) may write the root files of `backend/` and `frontend/` plus `backend/config/**` and `frontend/public/**` (pom.xml, package.json, lockfile and protected files unchanged); Maven wrapper (script-only, Maven 3.9.16) in `backend/`; CI `build.yml` builds and tests backend and frontend once they exist.
 - Interfaces: API contract v1 in `docs/decisions/contracts/api-v1.md`; frontend scripts `lint`, `test:ci`, `build`; backend `./mvnw verify`.
