@@ -1,7 +1,7 @@
 # guards   owner: L (Lead)   updated: TASK-004
 Purpose: stop the few mistakes that are hard to undo. Everything else is a convention (AGENTS.md), checked in review.
 Entry point: `scripts/guards/guard.sh <mode>` → `guard.mjs` (modes: claude-pre, pre-commit, pre-push, ci)
-Depends on: Node.js ≥ 22 (no npm packages), git.   Used by: `.claude/settings.json`, `.githooks/`, `.github/workflows/guards.yml`
+Depends on: Node.js ≥ 22 (no npm packages), git.   Used by: `.claude/settings.json`, `.githooks/`, `.github/workflows/guard-checks.yml`
 
 ## The three guards (`scripts/guards/rules/`)
 | Guard | Blocks | Where |
@@ -16,7 +16,7 @@ A guard that crashes, or a missing Node, blocks the action.
 `git config core.hooksPath .githooks` — Claude sessions set it automatically at start.
 
 ## CI
-`guards.yml`, job **pipeline complete**: guard tests + secret scan of the pull request. The name is kept because the ruleset on `main` requires it ([ADR-003](../decisions/ADR-003-main-ruleset.md)).
+`guard-checks.yml`, job **pipeline complete**: guard tests + secret scan of the pull request. The name is kept because the ruleset on `main` requires it ([ADR-003](../decisions/ADR-003-main-ruleset.md)).
 
 ## Changing guards
 Skill `guard-maintenance`. Tests: `node --test "scripts/guards/tests/*.test.mjs"`.
