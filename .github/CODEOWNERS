@@ -1,4 +1,4 @@
-# Sensitive paths need the Lead's review (spec §14: guards protect themselves).
+# Sensitive paths need the Lead's review.
 # Replace with the team's GitHub handles when members join.
 /scripts/guards/        @llgor34
 /scripts/skills/        @llgor34
@@ -15,4 +15,3 @@
 /docs/decisions/        @llgor34
 **/.mvn/                @llgor34
 /frontend/package-lock.json @llgor34
-/scripts/guards/ownership.yml @llgor34

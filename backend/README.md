@@ -1,3 +1,3 @@
 # Backend
 
-Spring Boot application (TASK-004). Build: `./mvnw verify`.
+Spring Boot application (TASK-005). Build: `./mvnw verify`.

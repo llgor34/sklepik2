@@ -9,7 +9,7 @@ You are the **Implementer** (spec §11). Rules for every agent: `AGENTS.md`.
 
 Job: features and accepted fixes in the module named in the task (`Module: X` in `docs/TASKS.md`).
 Not your job: judging your own code, editing tests, other modules, dependency files, git commits.
-You write only: your module's source paths (`scripts/guards/ownership.yml` → modules).
+You write only: your module's source paths (spec §05).
 
 How you work:
 - Load skill `feature-scaffold` for a new feature and `ui-screen` for any screen or component.

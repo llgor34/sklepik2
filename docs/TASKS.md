@@ -1,18 +1,25 @@
 # TASKS — task board and status records   (Orchestrator only)
 
 Format: skill `pipeline-control`. One record per task; stages `✓` passed, `skip` (short path), `…` running, `–` not started, `✗` failed.
-`Module:` (L/A/B/C/D) decides which module paths the implementer and tester may write. The push guard reads the record of the branch's task.
+`Module:` (L/A/B/C/D) names the module the implementer and tester work in (spec §05).
 
 ## Active
 
+TASK-004 | guards: keep only secrets, destructive commands and git push | branch task/004-simplify-guards
+Module: L | Owner: Lead | Claimed: 2026-12-25
+Stage: 8 (ready for PR) | Round: 0/3 | Paused: no
+0 ✓  1a ✓  1b ✓  2 skip  3 skip  4 ✓  5 skip  6 skip  7 ✓  8 –
+Open: none | Disputes: none | CRs: none
+Notes: user decided 2026-12-25 that there were too many guards and chose the three to keep. No separate review was run. Backend skeleton moves to TASK-005 and frontend skeleton to TASK-006 (older notes below use the previous numbers).
+
+## Done
+
 TASK-003 | foundation prep: ownership for root configs, Maven wrapper, CI build | branch task/003-foundation-prep
 Module: L | Owner: Lead | Claimed: 2026-12-23
-Stage: 8 done — PR open | Round: 0/3 | Paused: no
+Stage: 8 done — PR #3 merged | Round: 0/3 | Paused: no
 0 ✓  1a skip  1b ✓  2 skip  3 skip  4 ✓  5 skip  6 skip  7 ✓  8 ✓
 Open: none | Disputes: none | CRs: none
 Notes: short path, user decided 2026-12-23 "no additional checks, running late" (reviews, council and release check skipped). Plan approved by the user (prep first, then TASK-004 backend + TASK-005 frontend in parallel, API contract v1 kept by the Lead). Module L gains backend/*, backend/config/**, frontend/*, frontend/public/** (dependency and protected files still excluded); 4 ownership fixtures, 259 guard tests pass. CI build.yml jobs no-op until backend/pom.xml / frontend/package.json exist.
-
-## Done
 
 TASK-002 | guards: auto-allow inside an approved plan | branch task/002-plan-approval
 Module: L | Owner: Lead | Claimed: 2026-12-23
