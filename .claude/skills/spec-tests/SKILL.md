@@ -1,22 +1,23 @@
 ---
 name: spec-tests
-description: "Spec tests first, then edge-case and race tests. Use when: pass 1 before code, pass 2 after. Used by: Tester."
+description: "Tests written alongside the code, from the spec. Use when: writing code or fixing a bug. Used by: Implementer."
 ---
 
 <!-- GENERATED from BreakPoint-Proposal.md Appendix A by scripts/skills/generate.mjs. Do not edit; change the spec and regenerate (skill guard-maintenance). -->
 
 # spec-tests
 
-- Used by: Tester. When: pass 1 before code, pass 2 after.
+- Used by: Implementer. When: writing code or fixing a bug.
 - Steps:
-  1. Pass 1: read only the module spec and its interfaces, never the module's code.
-  2. Write interface stubs so tests compile.
-  3. For every behaviour: expected result, each named domain exception, boundaries (zero, negative, maximum, empty, duplicate).
-  4. Pass 2: read the code and add unexpected inputs, branch edge cases, race conditions and findings tagged `testing`.
+  1. Take one behaviour from the approved plan; read its expected result in the spec.
+  2. Write the test and the code together; run them.
+  3. Cover each named domain exception and the boundaries: zero, negative, maximum, empty, duplicate; race conditions where two people can change the same data.
+  4. For a bug: first a test that fails because of it, then the fix.
 - Rules:
+  - Expected values come from the spec, never copied from the code's output. Spec unclear → ask, do not guess.
   - Name tests `should<Result>_when<Condition>`; one behaviour per test.
   - Fixed `Clock` for time rules; money compared in grosze.
   - Testcontainers with MariaDB for repository tests; Vitest on the frontend.
-  - You own `tests/`; fix a test only when a dispute is accepted.
+  - Never skip, focus or weaken a test to make it pass.
 
 Project context: rules in `AGENTS.md`; start from `docs/MAP.md`; full spec `BreakPoint-Proposal.md`.

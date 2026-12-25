@@ -14,7 +14,7 @@ Agent roles and rules: [AGENTS.md](../AGENTS.md).
 | `scripts/guards/` | Guards: secrets, destructive commands, git push |
 | `scripts/skills/` | Generator of `.claude/skills/` from spec Appendix A |
 | `.claude/` | Agents (`agents/`), skills (`skills/`), hook config |
-| `reviews/`, `council/` | Stage 2–3 findings and verdicts per task |
+| `reviews/` | Review findings per task |
 
 ## Need… → Read
 | Need… | Read |
