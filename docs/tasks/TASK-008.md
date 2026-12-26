@@ -1,8 +1,8 @@
 # TASK-008 | foundation: login with roles
 
 Branch: task/008-login | Owner: llgor34 | Module: L
-Step: 3 review | Reviewed: cc356b0 | Re-check: open | Paused: no
-Must fix: SEC-001, SEC-002, REV-001 | Waiting for user: none (plan, design, libraries and models approved 2026-12-26)
+Step: 4 merge | Reviewed: cc356b0 | Re-check: done (8e97a7c, all fixed) | Paused: no
+Must fix: none | Waiting for user: merge the pull request
 
 ## Plan
 Goal: staff log in; everything except login itself and the health check needs a logged-in user (spec §05 L, §07 Security).
