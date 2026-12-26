@@ -10,10 +10,11 @@ The stack in spec §07 is pre-approved as a list of libraries; each concrete ver
 | actions/setup-java | v6.3.0 | CI: Java 25 for the backend build (build workflow) | approved | llgor34 (user) | 2026-12-23 |
 | Maven wrapper (maven-wrapper-plugin) | 3.3.4, script-only | backend build: `./mvnw` | approved | llgor34 (user) | 2026-12-23 |
 | Apache Maven (via wrapper) | 3.9.16 | backend build tool | approved | llgor34 (user) | 2026-12-23 |
-| Spring Boot (parent; manages Flyway, Hibernate, MariaDB driver, test libraries) | 4.2.1 | backend framework (§07) | approved, not built yet | llgor34 (user) | 2026-12-26 |
-| Spring Modulith | 2.2.0 | module boundaries, events (§07) | approved, not built yet | llgor34 (user) | 2026-12-26 |
-| spotless-maven-plugin / google-java-format | 3.12.0 / 1.37.0 | Java formatting (§07) | approved, not built yet | llgor34 (user) | 2026-12-26 |
-| maven-checkstyle-plugin / checkstyle | 3.6.0 / 14.5.0 | size limits (§07, §16) | approved, not built yet | llgor34 (user) | 2026-12-26 |
+| Spring Boot (parent; manages Flyway, Hibernate, MariaDB driver, test libraries) | 4.2.1 | backend framework (§07) | approved | llgor34 (user) | 2026-12-26 |
+| Spring Modulith | 2.2.0 | module boundaries, events (§07) | approved | llgor34 (user) | 2026-12-26 |
+| spotless-maven-plugin | 3.12.0 | Java formatting (§07) | approved | llgor34 (user) | 2026-12-26 |
+| google-java-format | 2.0.0 | used by Spotless 3.12.0, which cannot run the approved 1.37.0 | approved | llgor34 (user) | 2026-12-26 |
+| maven-checkstyle-plugin / checkstyle | 3.6.0 / 14.5.0 | size limits (§07, §16) | approved | llgor34 (user) | 2026-12-26 |
 | PrimeNG | 21.1.10 | UI components (§07); stay on 21.x, see ADR-004 | approved | llgor34 (user) | 2026-12-26 |
 | @primeuix/themes / primeicons / primelocale | 2.0.3 / 7.0.0 / 2.9.2 | PrimeNG theme, icons, Polish texts (all MIT) | approved | llgor34 (user) | 2026-12-26 |
 | Angular (`@angular/*`; cli and build 21.2.34, cdk 21.2.14) | 21.2.28 | frontend framework (§07); PrimeNG 21 needs 21.x | approved | llgor34 (user) | 2026-12-26 |

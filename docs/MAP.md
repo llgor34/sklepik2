@@ -8,7 +8,7 @@ Agent roles and rules: [AGENTS.md](../AGENTS.md).
 | Path | Content |
 |---|---|
 | `db/` | Local MariaDB in Docker (dev) |
-| `backend/` | Spring Boot skeleton (TASK-005, not built yet) |
+| `backend/` | Spring Boot skeleton (TASK-005) |
 | `frontend/` | Angular skeleton (TASK-006) |
 | `docs/` | This documentation; `tasks/` = one file per task |
 | `scripts/guards/` | Guards: secrets, destructive commands, git push |
