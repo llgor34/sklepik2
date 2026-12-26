@@ -2,7 +2,7 @@
 
 Branch: task/006-frontend-skeleton (on top of TASK-005) | Owner: llgor34 | Module: L
 Step: 2 build (code written; not built, no tests yet) | Reviewed: – | Re-check: no | Paused: no
-Must fix: none | Waiting for user: dependency versions, start of the test part
+Must fix: none | Waiting for user: none
 
 ## Plan
 As in TASK-005 the code comes first; tests, build and running come last.
