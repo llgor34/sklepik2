@@ -21,6 +21,7 @@ Agent roles and rules: [AGENTS.md](../AGENTS.md).
 | Who may write what, workflow, handoff | [../AGENTS.md](../AGENTS.md) |
 | Task plan, status, backlog | `tasks/TASK-NNN.md` ([template](tasks/TEMPLATE.md)) |
 | A guard blocked me / changing guards | [areas/guards.md](areas/guards.md) |
+| Errors, clock, module rules, backend setup | [areas/foundation.md](areas/foundation.md) |
 | Run the database, credentials, DB settings | [areas/dev-environment.md](areas/dev-environment.md) |
 | Approved dependencies | [decisions/DEPENDENCIES.md](decisions/DEPENDENCIES.md) |
 | Why MariaDB runs in Docker | [decisions/ADR-001-mariadb-in-docker.md](decisions/ADR-001-mariadb-in-docker.md) |

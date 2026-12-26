@@ -20,6 +20,7 @@ The application does not read `db/.env` by itself.
 ## Profiles
 
 None is active by default. Choose `dev`, `test` or `prod` with `SPRING_PROFILES_ACTIVE`.
+Without one, the shared settings apply, which are as strict as `prod`.
 Only `dev` allows CORS from `http://localhost:4200`.
 
 ## Variables
