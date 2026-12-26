@@ -17,8 +17,22 @@ final class Problems {
     problem.setType(URI.create("about:blank"));
     problem.setTitle(known == null ? "Error" : known.getReasonPhrase());
     problem.setInstance(instance(path));
-    problem.setProperty("code", known == null ? "ERROR" : known.name());
+    problem.setProperty("code", code(status));
     return problem;
+  }
+
+  // Part of the API contract, so not taken from Spring's constant names, which change.
+  private static String code(HttpStatusCode status) {
+    return switch (status.value()) {
+      case 400 -> "BAD_REQUEST";
+      case 404 -> "NOT_FOUND";
+      case 405 -> "METHOD_NOT_ALLOWED";
+      case 406 -> "NOT_ACCEPTABLE";
+      case 415 -> "UNSUPPORTED_MEDIA_TYPE";
+      case 500 -> "INTERNAL_SERVER_ERROR";
+      case 503 -> "SERVICE_UNAVAILABLE";
+      default -> "ERROR";
+    };
   }
 
   private static String detail(HttpStatusCode status) {

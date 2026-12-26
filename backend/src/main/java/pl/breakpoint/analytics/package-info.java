@@ -1,5 +1,5 @@
 /** Analytics (module C). */
-@ApplicationModule
+@ApplicationModule(allowedDependencies = "foundation")
 package pl.breakpoint.analytics;
 
 import org.springframework.modulith.ApplicationModule;

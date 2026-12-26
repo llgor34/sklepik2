@@ -18,6 +18,12 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+# Hibernate logs the database message itself, which quotes values such as a duplicate email
+# (spec §08). GlobalErrorHandler still logs the exception types of the failed request.
+logging:
+  level:
+    org.hibernate.orm.jdbc.error: "off"
+
 management:
   endpoints:
     web:
