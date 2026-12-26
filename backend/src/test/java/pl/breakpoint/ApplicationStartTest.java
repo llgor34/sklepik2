@@ -1,6 +1,7 @@
 package pl.breakpoint;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -14,6 +15,8 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
@@ -35,9 +38,16 @@ class ApplicationStartTest {
   @Autowired private Flyway flyway;
   @Autowired private EntityManagerFactory entityManagerFactory;
 
+  @DynamicPropertySource
+  static void secrets(DynamicPropertyRegistry registry) {
+    TestSecrets.register(registry);
+  }
+
   @Test
-  void shouldStartFlyway_whenMigrationDirectoryHasNoMigrations() {
-    assertThat(flyway.info().all()).isEmpty();
+  void shouldApplyTheMigrations_whenApplicationStarts() {
+    assertThat(flyway.info().applied())
+        .extracting(migration -> migration.getVersion().toString())
+        .containsExactly("1");
     assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
   }
 
@@ -78,12 +88,12 @@ class ApplicationStartTest {
 
   @Test
   void shouldReturnNotFound_whenEnvEndpointIsRequested() throws Exception {
-    mvc.perform(get("/actuator/env")).andExpect(status().isNotFound());
+    mvc.perform(get("/actuator/env").with(user("test"))).andExpect(status().isNotFound());
   }
 
   @Test
   void shouldReturnNotFound_whenBeansEndpointIsRequested() throws Exception {
-    mvc.perform(get("/actuator/beans")).andExpect(status().isNotFound());
+    mvc.perform(get("/actuator/beans").with(user("test"))).andExpect(status().isNotFound());
   }
 
   private String query(String sql) {

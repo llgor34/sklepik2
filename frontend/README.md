@@ -28,10 +28,22 @@ npm run test:ci  # one test run
 
 ## Layout
 
-- `src/app/core/` (`@core/*`): application-wide services, API errors.
+- `src/app/core/` (`@core/*`): application-wide services, API errors, login (`auth/`), the frame
+  around the pages (`layout/`) and the theme (`theme/`).
 - `src/app/shared/` (`@shared/*`): reusable pipes and components.
 - `src/app/features/<module>/` (`@features/*`): screens.
 - `src/environments/`: one file per environment, chosen by the build configuration.
+
+## Login, pages and design
+
+- The access token is kept in memory only; after a reload the session comes back through the refresh
+  cookie. Tabs share refreshes (Web Locks, BroadcastChannel) and log out together.
+- A new page goes into `PAGES` in `app.routes.ts` and then needs a login. Its route data (`PageData`)
+  gives the breadcrumb and, optionally, the permission. A menu entry goes into `core/layout/menu.ts`.
+- Give the root element of a page the class `page` (text inset on phones).
+- Dark theme only. Colours are written in `src/styles.css`; `core/theme/breakpoint-preset.ts` maps
+  PrimeNG to them. Do not write colours in components.
+- Sidebar from 1024 px wide, bottom menu below.
 
 Show dates with `appDateTime` (Europe/Warsaw), not Angular's `DatePipe`.
 

@@ -24,6 +24,14 @@ logging:
   level:
     org.hibernate.orm.jdbc.error: "off"
 
+breakpoint:
+  auth:
+    secure-cookie: true
+
+# The login attempt limit counts by the address of the connection; a client must not choose it.
+server:
+  forward-headers-strategy: none
+
 management:
   endpoints:
     web:
