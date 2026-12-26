@@ -1,5 +1,15 @@
 # Changelog
 
+## TASK-006 · frontend skeleton
+- Behaviour: Angular 21 app with PrimeNG 21; start page calling the hello endpoint (loading, error with retry, success); Polish "not found" page; every failed request becomes one `AppError` with a Polish message; dates always in Europe/Warsaw.
+- Interfaces: `errorInterceptor` and `AppError` in `@core/errors`, `appDateTime` pipe in `@shared/date-time`; scripts `lint`, `test:ci`, `build`; dev proxy to the backend.
+- Docs: areas/foundation.md, frontend/README.md, ADR-004, DEPENDENCIES.md, MAP.md.
+
+## TASK-005 · backend skeleton
+- Behaviour: Spring Boot app with one package per module; hello endpoint, health, errors in the contract shape; dev, test and prod profiles; database settings from environment variables only; no exception messages in the log.
+- Interfaces: `GET /api/v1/hello` and `GET /actuator/health` as in api-v1; `Clock` bean and `ShopTime.ZONE` for time; feature modules may depend on `foundation` only.
+- Docs: areas/foundation.md, backend/README.md, DEPENDENCIES.md, MAP.md.
+
 ## TASK-004 · three guards, two agents
 - Behaviour: three guards remain. Removed: ownership, unverifiable commands, dependencies, downloads, script scanner, test integrity, frozen migrations, guard self-protection, pipeline gate, plan approvals, `Role:` trailers, trusted copy from main, guard log. Task branches can be pushed any time; `git reset --hard`, `git clean -f`, commits on local `main` and `--no-verify` are no longer blocked.
 - Workflow: 11 agents and stages 0–8 replaced by the main session (`CLAUDE.md`) with 2 agents (full-stack implementer, reviewer) and 4 steps (plan, build, review, merge). Tests are written alongside the code. One full review per task, then one re-check of the fixes only; only critical and high findings block. Small tasks are done by the main session; whoever orders a task chooses the models.
