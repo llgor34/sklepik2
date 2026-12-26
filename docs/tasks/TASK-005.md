@@ -1,7 +1,7 @@
 # TASK-005 | foundation: backend skeleton
 
 Branch: task/005-backend-skeleton | Owner: llgor34 | Module: L
-Step: 4 merge | Reviewed: 83444c5 | Re-check: not needed (no must-fix) | Paused: no
+Step: done (merged, PR #5) | Reviewed: 83444c5 | Re-check: not needed (no must-fix) | Paused: no
 Must fix: none | Waiting for user: none
 
 ## Plan
