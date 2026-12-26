@@ -27,3 +27,6 @@ management:
     health:
       show-details: never
       show-components: never
+      # The contract shape is {"status":"UP"}; probes would add a "groups" field.
+      probes:
+        enabled: false
