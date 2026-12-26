@@ -1,3 +1,15 @@
+// "[...]" as a regular expression. A reversed range ("t-l", often plain text in a script) is not
+// valid there; it counts as any character, so that a doubtful glob is blocked rather than missed.
+function characterClass(text) {
+  const pattern = `[${text.replace(/^!/, '^').replace(/\\/g, '\\\\')}]`;
+  try {
+    new RegExp(pattern, 'i');
+    return pattern;
+  } catch {
+    return '.';
+  }
+}
+
 // Could a shell glob token (e.g. "db/.env*", ".en[v]") match one of the given names?
 export function shellGlobCouldMatch(token, names) {
   if (!/[*?[]/.test(token)) return false;
@@ -12,7 +24,7 @@ export function shellGlobCouldMatch(token, names) {
       const end = base.indexOf(']', i + 1);
       if (end < 0) pattern += '\\[';
       else {
-        pattern += `[${base.slice(i + 1, end).replace(/^!/, '^').replace(/\\/g, '\\\\')}]`;
+        pattern += characterClass(base.slice(i + 1, end));
         i = end;
       }
     } else pattern += ch.replace(/[.+^${}()|\\]/g, '\\$&');
