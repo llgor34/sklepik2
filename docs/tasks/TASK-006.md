@@ -23,9 +23,7 @@ Last part (done 2026-12-26, 64 tests): Vitest tests for the above, `npm ci`, lin
 Models: implementer = Sonnet, reviewer = Opus.
 
 ## Backlog
-- Later tasks: login and JWT refresh, layout and navigation, theme, PWA, OpenAPI client, ECharts.
+- Later tasks: PWA, OpenAPI client, ECharts (login, layout and theme: done in TASK-008).
 - Hello request has no timeout.
-- Guard bug (needs user approval, skill `guard-maintenance`): `scripts/guards/lib/glob.mjs:20` crashes on some bracketed text in commands ("Range out of order in character class") and so blocks harmless commands.
-- REV-002 (medium): no message when a page file cannot be loaded (network off, new deployment); fix with the layout task.
-- REV-005 (low): no PrimeNG component or theme colour used yet; fix with the login or layout task.
+- REV-002 (medium): no message when a page file cannot be loaded (network off, new deployment); group 4, task 4.6.
 - REV-008 (low): advisories in build tools, none in the shipped app. The user approved updating `tar` and `glob`, but the fixed versions are majors that the Angular 21 tools do not accept.
