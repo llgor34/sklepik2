@@ -14,7 +14,9 @@ The stack in spec §07 is pre-approved as a list of libraries; each concrete ver
 | Spring Modulith | 2.2.0 | module boundaries, events (§07) | approved, not built yet | llgor34 (user) | 2026-12-26 |
 | spotless-maven-plugin / google-java-format | 3.12.0 / 1.37.0 | Java formatting (§07) | approved, not built yet | llgor34 (user) | 2026-12-26 |
 | maven-checkstyle-plugin / checkstyle | 3.6.0 / 14.5.0 | size limits (§07, §16) | approved, not built yet | llgor34 (user) | 2026-12-26 |
-| Angular (`@angular/*`; cli and build 22.3.2) | 22.3.4 | frontend framework (§07) | proposed, not built yet | – | – |
-| rxjs / tslib / typescript | 7.8.2 / ^2.3.0 / 6.0.3 | required by Angular | proposed, not built yet | – | – |
-| eslint / angular-eslint / typescript-eslint / prettier | 10.17.0 / 22.9.0 / 8.77.0 / 3.10.3 | code quality (§07) | proposed, not built yet | – | – |
-| vitest / jsdom | 5.1.2 / 31.3.0 | frontend tests (§07) | proposed, not built yet | – | – |
+| PrimeNG | 21.1.10 | UI components (§07); stay on 21.x, see ADR-004 | approved, not built yet | llgor34 (user) | 2026-12-26 |
+| @primeuix/themes / primeicons / primelocale | 2.0.3 / 7.0.0 / 2.9.2 | PrimeNG theme, icons, Polish texts (all MIT) | proposed, not built yet | – | – |
+| Angular (`@angular/*`; cli and build 21.2.34, cdk 21.2.14) | 21.2.28 | frontend framework (§07); PrimeNG 21 needs 21.x | proposed, not built yet | – | – |
+| rxjs / tslib / typescript | 7.8.2 / ^2.3.0 / 5.9.3 | required by Angular | proposed, not built yet | – | – |
+| eslint / angular-eslint / typescript-eslint / prettier | 10.17.0 / 21.4.0 / 8.77.0 / 3.10.3 | code quality (§07) | proposed, not built yet | – | – |
+| vitest / jsdom | 4.1.12 / 31.3.0 | frontend tests (§07) | proposed, not built yet | – | – |
