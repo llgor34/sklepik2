@@ -25,6 +25,15 @@ describe('HelloApi', () => {
     await expect(response).resolves.toEqual(HELLO);
   });
 
+  it.each(['2026-12-23T13:05:00Z', '2026-12-23T08:05:00-05:00'])(
+    'shouldAcceptServerTime_whenItHasOffset %s',
+    async (serverTime) => {
+      const { response } = getHello({ ...HELLO, serverTime });
+
+      await expect(response).resolves.toMatchObject({ serverTime });
+    },
+  );
+
   it.each([
     null,
     'Witaj',
@@ -34,6 +43,8 @@ describe('HelloApi', () => {
     { ...HELLO, message: 1 },
     { ...HELLO, serverTime: 1 },
     { ...HELLO, serverTime: 'teraz' },
+    { ...HELLO, serverTime: '2026-12-23T14:05:00' },
+    { ...HELLO, serverTime: '1' },
   ])('shouldRejectAsInvalidResponse_whenBodyIs %o', async (body) => {
     const { response } = getHello(body);
 

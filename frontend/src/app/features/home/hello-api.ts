@@ -9,6 +9,9 @@ export interface HelloResponse {
   readonly serverTime: string;
 }
 
+// The contract requires an offset; without one the browser's time zone would be used.
+const UTC_OFFSET = /(Z|[+-]\d{2}:\d{2})$/;
+
 @Injectable({ providedIn: 'root' })
 export class HelloApi {
   private readonly http = inject(HttpClient);
@@ -34,6 +37,7 @@ function isHelloResponse(body: unknown): body is HelloResponse {
   return (
     typeof candidate.message === 'string' &&
     typeof candidate.serverTime === 'string' &&
+    UTC_OFFSET.test(candidate.serverTime) &&
     !Number.isNaN(Date.parse(candidate.serverTime))
   );
 }

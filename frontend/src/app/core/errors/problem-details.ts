@@ -14,7 +14,11 @@ export interface ProblemDetails {
   readonly errors?: readonly FieldError[];
 }
 
-export function isProblemDetails(body: unknown): body is ProblemDetails {
+/** A body that passed the guard: only `title` and `status` are checked, the rest is unknown. */
+export type UncheckedProblemDetails = Pick<ProblemDetails, 'title' | 'status'> &
+  Partial<Readonly<Record<Exclude<keyof ProblemDetails, 'title' | 'status'>, unknown>>>;
+
+export function isProblemDetails(body: unknown): body is UncheckedProblemDetails {
   if (typeof body !== 'object' || body === null) {
     return false;
   }

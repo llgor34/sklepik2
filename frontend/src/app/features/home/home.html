@@ -22,7 +22,7 @@
 
   <div role="alert">
     @if (view.status === 'error') {
-      <p class="state error"><span aria-hidden="true">✕</span> Błąd połączenia</p>
+      <p class="state error"><span aria-hidden="true">✕</span> Nie udało się pobrać danych</p>
       <p>{{ view.message }}</p>
       <button type="button" class="action" (click)="retry(content)">Spróbuj ponownie</button>
     }

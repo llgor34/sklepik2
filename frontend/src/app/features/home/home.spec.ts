@@ -71,6 +71,7 @@ describe('Home states', () => {
   it('shouldShowErrorWithRetry_whenRequestFails', async () => {
     await fail();
 
+    expect(text('[role=alert]')).toContain('Nie udało się pobrać danych');
     expect(text('[role=alert]')).toContain('Serwer jest chwilowo niedostępny.');
     expect(retryButton().textContent).toContain('Spróbuj ponownie');
     expect(text('[role=status]')).not.toContain('Ładowanie');
