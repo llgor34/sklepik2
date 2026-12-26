@@ -35,5 +35,7 @@ npm run test:ci  # one test run
 
 Show dates with `appDateTime` (Europe/Warsaw), not Angular's `DatePipe`.
 
-PrimeNG stays on 21.x (MIT) and Angular on 21.x with it: PrimeNG 22 and `-lts` versions need a paid or
-registered licence ([ADR-004](../docs/decisions/ADR-004-primeng-21.md)).
+**Do not upgrade PrimeNG or Angular past 21.x without asking the owner.** PrimeNG 22 has a commercial
+licence (free tier: licence key, yearly renewal, at most 4 developers) and `-lts` versions have their own;
+21.x is MIT and works only with Angular 21. The same applies to `@primeuix/themes` 2.x and `primeicons` 7.x.
+Advisories in the Angular 21 build tools are fixed only in 22; they do not reach the shipped app.

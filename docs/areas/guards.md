@@ -16,7 +16,9 @@ A guard that crashes, or a missing Node, blocks the action.
 `git config core.hooksPath .githooks` — Claude sessions set it automatically at start.
 
 ## CI
-`guard-checks.yml`, job **pipeline complete**: guard tests + secret scan of the pull request. The name is kept because the ruleset on `main` requires it ([ADR-003](../decisions/ADR-003-main-ruleset.md)).
+`guard-checks.yml`, job **pipeline complete**: guard tests + secret scan of the pull request. The name is kept because the ruleset on `main` requires it.
+Rules on `main` (set on GitHub): pull request required (0 approvals), **pipeline complete** must pass, no force push or deletion.
+Only the repository owner may bypass them, because a single member cannot approve their own pull request; revisit when teammates join.
 
 ## Changing guards
 Skill `guard-maintenance`. Tests: `node --test "scripts/guards/tests/*.test.mjs"`.

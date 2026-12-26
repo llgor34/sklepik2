@@ -1,5 +1,10 @@
 # Changelog
 
+## TASK-007 · fewer documents
+- Behaviour: `docs/decisions/` and `reviews/` removed. Dependency versions live only in `pom.xml` and `package.json`; the user approves new ones in the task's plan. The reviewer returns its findings instead of writing a file; what is not fixed goes to the task's backlog.
+- Interfaces: the API contract moved to `docs/api-v1.md`.
+- Docs: the rules on `main` are in areas/guards.md, why PrimeNG stays on 21 in frontend/README.md, collation in areas/dev-environment.md.
+
 ## TASK-006 · frontend skeleton
 - Behaviour: Angular 21 app with PrimeNG 21; start page calling the hello endpoint (loading, error with retry, success); Polish "not found" page; every failed request becomes one `AppError` with a Polish message; dates always in Europe/Warsaw.
 - Interfaces: `errorInterceptor` and `AppError` in `@core/errors`, `appDateTime` pipe in `@shared/date-time`; scripts `lint`, `test:ci`, `build`; dev proxy to the backend.
