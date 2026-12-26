@@ -1,11 +1,11 @@
 ---
 title: BreakPoint – Project Proposal
 type: project-specification
-version: 2026-12-21
+version: 2026-12-26 (matches the code after TASK-007)
 language_of_document: English
 language_of_ui: Polish
 team: 4 members (A, B, C, D) + Lead role (one of A–D)
-stack: Java (latest LTS), Spring Boot, Maven, Spring Modulith, MariaDB, Angular, PrimeNG
+stack: Java 25, Spring Boot 4, Maven, Spring Modulith, MariaDB 12.3, Angular 21, PrimeNG 21
 ---
 
 # BreakPoint – Project Proposal
@@ -16,6 +16,7 @@ How to read this document (for AI agents):
 - Sections are numbered `§01`–`§17`. Refer to them by number.
 - Rules use **MUST**, **MUST NOT**, **MAY**. Anything else is description.
 - Module letters: **L** = Lead / Foundation, **A** = Catalog & Stock, **B** = Sales & Customers, **C** = Analytics, **D** = Orders & Displays.
+- This document describes the finished product. What exists today is listed in §05 "Built so far"; everything else is planned.
 - Read only the sections your task needs. Agents start from `docs/MAP.md` in the repository; this file is the full specification behind it.
 
 ---
@@ -121,6 +122,18 @@ Ola is a regular with a "Coffee 20/month" subscription. It is the 1st break.
 
 ## §05 Modules and design patterns
 
+### Built so far (TASK-007)
+
+| Part | State |
+|---|---|
+| Project setup | Done: Spring Boot and Angular skeletons, Flyway (no tables yet), formatters, linters, CI, MariaDB in Docker |
+| API | Done: `GET /api/v1/hello`, `GET /actuator/health`, one error format for every controller and unknown path |
+| Shared backend code | Done: `Clock` bean, shop time zone, global error handler, module boundary test |
+| Shared frontend code | Done: error interceptor with Polish messages, Warsaw date pipe, start page, "not found" page, PrimeNG theme and Polish texts |
+| Login, roles, permissions | Not started (next) |
+| `Money`, live updates, layout and navigation, list framework, example feature | Not started |
+| Modules A, B, C, D | Empty backend packages only |
+
 ### L – Foundation (Lead, used by every module)
 
 Built in two parts. **First path (§16) needs only:** project setup, login with roles, `Money`, error handler, one simple list page, basic layout and one live-update channel. Everything else below is added when a module first needs it.
@@ -157,7 +170,7 @@ After A–D are done, align naming, code structure, UI components, entities, DTO
 
 ### Module communication
 
-Modules MUST NOT call each other's internals. They communicate through domain events (Spring Modulith).
+Modules MUST NOT call each other. They communicate through domain events (Spring Modulith). A feature module may use `foundation` only, enforced by a test; when events arrive, the publishing module's events package is allowed explicitly.
 
 ```
 B (Sales) publishes SaleCompleted (sale snapshot)
@@ -194,18 +207,20 @@ Filters: date range, category, payment method. "Today" figures update live.
 
 ### Stack (all free; all listed dependencies are approved)
 
+Exact versions are in `backend/pom.xml` and `frontend/package.json`. Libraries marked * are not added yet; they come with the first task that needs them.
+
 | Layer | Choice |
 |---|---|
-| Backend | Java (latest LTS), Spring Boot, Maven, Spring Modulith, MapStruct |
-| Database | MariaDB, Spring Data JPA (Hibernate), Flyway, daily backups (keep last 14) |
-| Security | Spring Security, JWT (access token in memory, refresh token in httpOnly cookie), roles, per-action permissions |
-| Real-time | WebSocket + STOMP, one topic per screen (`/topic/orders`, `/topic/stock`…), JWT checked on connect |
-| API | REST + OpenAPI (springdoc); Angular client generated from the spec |
-| Documents | Thymeleaf HTML templates → OpenHTMLtoPDF; Code128 barcodes with ZXing (backend) |
-| Frontend | Angular, signals + services, PrimeNG (free components/themes only), ECharts (ngx-echarts) |
-| Code quality | Spotless + Checkstyle (Java), ESLint + Prettier (TypeScript) |
+| Backend | Java 25 (LTS), Spring Boot 4, Maven, Spring Modulith, MapStruct* |
+| Database | MariaDB 12.3 (LTS), Spring Data JPA (Hibernate), Flyway, daily backups (keep last 14)* |
+| Security* | Spring Security, JWT (access token in memory, refresh token in httpOnly cookie), roles, per-action permissions |
+| Real-time* | WebSocket + STOMP, one topic per screen (`/topic/orders`, `/topic/stock`…), JWT checked on connect |
+| API | REST; contract in `docs/api-v1.md`; OpenAPI (springdoc)* with an Angular client generated from it* |
+| Documents* | Thymeleaf HTML templates → OpenHTMLtoPDF; Code128 barcodes with ZXing (backend) |
+| Frontend | Angular 21, signals + services, PrimeNG 21 (MIT; 22 has a commercial licence, so MUST NOT upgrade either without the owner's decision, see `frontend/README.md`), ECharts (ngx-echarts)* |
+| Code quality | Spotless with google-java-format + Checkstyle (Java), ESLint + Prettier (TypeScript) |
 | Tests | JUnit 5, Mockito, AssertJ, Testcontainers (MariaDB); Vitest |
-| Delivery | GitHub monorepo (`backend/`, `frontend/`, `docs/`), GitHub Actions, Docker Compose on a local school server, nginx with HTTPS on the LAN |
+| Delivery | GitHub monorepo (`backend/`, `frontend/`, `docs/`), GitHub Actions; Docker Compose on a local school server*, nginx with HTTPS on the LAN* |
 
 ### UI/UX guidelines
 
@@ -232,39 +247,42 @@ TV:
 
 ## §08 Configuration (set once in Foundation)
 
+Items marked * are planned, not configured yet.
+
 ### Regional settings
 
 | Setting | Value | Applied how |
 |---|---|---|
 | Time zone | Europe/Warsaw | Breaks, daily order numbers, quota resets, monthly reports. Timestamps stored in UTC, converted for display |
-| Clock | Injectable `Clock` bean | All "now" values come from it; tests fix the time |
+| Clock | Injectable `Clock` bean (UTC); zone from `ShopTime.ZONE` | All "now" values come from it; tests fix the time |
 | Locale | pl-PL | Dates `13.12.2026 14:05`, decimal comma, Polish texts and sorting |
 | Currency | PLN | Stored as integer grosze, shown as `12,50 zł` |
-| Encoding | UTF-8 | MariaDB utf8mb4 with Polish collation |
-| API format | JSON, ISO-8601 | Dates with offset, money as grosze, one error format for every endpoint |
+| Encoding | UTF-8 | MariaDB utf8mb4 with collation `utf8mb4_uca1400_polish_as_ci`: Ł ≠ L, upper and lower case equal |
+| API format | JSON, ISO-8601 | Dates with offset, money as grosze, one error format for every endpoint (`docs/api-v1.md`) |
 
 ### Spring Boot
 
 - YAML config: shared `application.yml` + `application-dev.yml`, `application-test.yml`, `application-prod.yml`.
-- Secrets from environment variables; `.env` MUST NOT be committed.
+- Database settings and secrets from environment variables (`backend/README.md`); `.env` MUST NOT be committed.
 - Hibernate in UTC; schema only through Flyway (`ddl-auto: validate`).
-- JWT lifetimes, CORS (dev only), page size 20 (max 100).
-- Active profile chosen per environment; WebSocket at `/ws`, topics under `/topic`.
-- Health endpoint for Docker; logs MUST NOT contain personal data.
+- CORS for `http://localhost:4200` in dev only; JWT lifetimes*; page size 20 (max 100)*.
+- No profile is active by default; it is chosen per environment with `SPRING_PROFILES_ACTIVE`. WebSocket at `/ws`, topics under `/topic`*.
+- Health endpoint for Docker, `{"status":"UP"}` without details; no other actuator endpoint is exposed.
+- Logs MUST NOT contain personal data: exception and database messages are not logged, only their types and stack traces.
 
 ### Angular
 
 - `LOCALE_ID` pl, Polish locale data, default currency PLN.
-- Dates shown in Europe/Warsaw by default.
-- PrimeNG Polish translations, one shared theme.
+- Dates shown in Europe/Warsaw with the `appDateTime` pipe. Angular's `DatePipe` ignores zone names and is blocked by a lint rule.
+- PrimeNG Polish translations, one shared theme (Aura, light).
 - One environment file per environment: `environment.dev.ts`, `environment.test.ts`, `environment.prod.ts`, selected by build configuration.
 - Dev proxy to the backend.
-- Interceptors: attach and refresh JWT; turn errors into messages.
+- Interceptors: turn every failed request into one `AppError` with a Polish message; attach and refresh JWT*.
 - Strict TypeScript; path aliases `@core`, `@shared`, `@features`.
 
 ### Docker
 
-Containers run with `TZ=Europe/Warsaw`, health checks, persistent volumes, daily backup job.
+Today only the database runs in Docker (`db/`, `docs/areas/dev-environment.md`), with a health check and a persistent volume. Planned*: backend, frontend and nginx containers, daily backup job. Containers run with `TZ=Europe/Warsaw`; the database session itself is in UTC.
 
 Changing any setting in §08 requires a change request (Foundation interface).
 
@@ -294,6 +312,8 @@ Tools: JUnit 5 + Mockito + AssertJ + Testcontainers (backend), Vitest (frontend)
 
 ### UML per member (PlantUML in `docs/uml/`, kept in sync by the main session)
 
+No diagram exists yet; each is drawn with the first task that builds its subject.
+
 | Owner | Structure | Behaviour |
 |---|---|---|
 | L | Component diagram of modules and Foundation | Sequence: login → JWT → WebSocket connection |
@@ -312,7 +332,7 @@ Agents read a small map first and open deeper files only when needed, to keep th
 docs/
   MAP.md              always read first · ≤ 60 lines
   areas/<area>.md     one doc per module: behaviour, interfaces, flow · ≤ 150 lines
-  uml/<mod>.puml      diagrams per member
+  uml/<mod>.puml      diagrams per member (none yet)
   api-v1.md           API contract backend ↔ frontend
   CHANGELOG.md        one entry per task, newest first
   tasks/TASK-NNN.md   one file per task: plan, status, backlog
@@ -440,7 +460,7 @@ Agents define who does what; skills define how recurring jobs are done. A skill 
 
 | Skill | Used by | Purpose |
 |---|---|---|
-| `feature-scaffold` | Implementer | Feature from migration to screen, like the Foundation example |
+| `feature-scaffold` | Implementer | Feature from migration to screen, like the Foundation example (not built yet) |
 | `spec-tests` | Implementer | Tests written alongside the code, from the spec |
 | `finding-report` | Reviewer | Finding format, severity scale, re-check format |
 | `pipeline-control` | Main session | The four steps, sorting findings, task file |
@@ -461,7 +481,7 @@ Agents define who does what; skills define how recurring jobs are done. A skill 
 | Comments | Self-documenting names; comments only explain workarounds |
 | Errors | Domain exceptions per module, fail fast, caught at system boundaries |
 | Scope | A task may touch any module, but only what it needs; modules still talk to each other only through events (§06) |
-| Dependencies | Every new or upgraded dependency needs user approval |
+| Dependencies | Every new or upgraded dependency needs user approval in the task's plan |
 | Git | One branch per task, e.g. `task/014-orders-status` |
 | Consistency | Follow existing code conventions; new code looks like the code around it |
 | Tests | Written alongside the code, expected results from the spec; never skipped or weakened to pass |
@@ -470,7 +490,7 @@ Agents define who does what; skills define how recurring jobs are done. A skill 
 
 | Phase | Work |
 |---|---|
-| 1 First path | The smallest version that works end to end (below) |
+| 1 First path (**now**) | The smallest version that works end to end (below) |
 | 2 MVP | A–D extend their modules in parallel to the MVP column |
 | 3 Stretch | Only when the MVP works |
 | Final stage | Unification: code, UI/UX and entities aligned; then presentation |
@@ -481,7 +501,7 @@ Log in → add a product → sell it → see the order on the kitchen board.
 
 | Member | Builds | Not yet |
 |---|---|---|
-| L | Project setup, login, roles, basic layout, live-update channel | Offline app, printing, theme, list framework |
+| L | Project setup (**done**), login, roles, basic layout, live-update channel | Offline app, printing, theme, list framework |
 | A | Products: list, add, edit; stock goes down after a sale | Articles, portions, options, thresholds |
 | B | Sell screen: pick products, total, cash payment, change; `SaleCompleted` event | Scanner, customers, subscriptions, discounts |
 | D | Order with a daily number from each sale; board with New → In progress → Done, live | Breaks, TV, grouping |

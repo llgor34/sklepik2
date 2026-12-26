@@ -3,6 +3,7 @@
 ## TASK-007 · fewer documents
 - Behaviour: `docs/decisions/` and `reviews/` removed. Dependency versions live only in `pom.xml` and `package.json`; the user approves new ones in the task's plan. The reviewer returns its findings instead of writing a file; what is not fixed goes to the task's backlog.
 - Interfaces: the API contract moved to `docs/api-v1.md`.
+- Spec: BreakPoint-Proposal.md matches the code: "Built so far" (§05), real versions and settings (§07, §08), planned items marked. No planned feature was removed.
 - Docs: the rules on `main` are in areas/guards.md, why PrimeNG stays on 21 in frontend/README.md, collation in areas/dev-environment.md.
 
 ## TASK-006 · frontend skeleton
