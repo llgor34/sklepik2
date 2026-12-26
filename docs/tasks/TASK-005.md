@@ -1,7 +1,7 @@
 # TASK-005 | foundation: backend skeleton
 
 Branch: task/005-backend-skeleton | Owner: llgor34 | Module: L
-Step: 4 merge | Reviewed: 83444c5 (reviews/review-005.md) | Re-check: not needed (no must-fix) | Paused: no
+Step: done (merged, PR #5) | Reviewed: 83444c5 | Re-check: not needed (no must-fix) | Paused: no
 Must fix: none | Waiting for user: none
 
 ## Plan
@@ -9,7 +9,7 @@ On 2026-12-26 the user asked for code only, with testing and the database left a
 
 Code (written):
 - Spring Boot app `pl.breakpoint`, one Spring Modulith package per module: `foundation`, `catalog`, `sales`, `analytics`, `orders`.
-- `GET /api/v1/hello` as in [api-v1](../decisions/contracts/api-v1.md), time from the `Clock` bean; `GET /actuator/health`.
+- `GET /api/v1/hello` as in [api-v1](../api-v1.md), time from the `Clock` bean; `GET /actuator/health`.
 - Errors as Problem Details; framework errors such as 405 keep their status.
 - Profiles dev, test, prod; no secrets in config; Flyway and Hibernate in UTC; CORS in dev only.
 
