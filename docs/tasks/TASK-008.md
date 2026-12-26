@@ -2,7 +2,7 @@
 
 Branch: task/008-login | Owner: llgor34 | Module: L
 Step: 1 plan | Reviewed: – | Re-check: no | Paused: no
-Must fix: none | Waiting for user: approve this plan (design chosen: Tonal; building not approved yet)
+Must fix: none | Waiting for user: approve this plan (design chosen: Bento; building not approved yet)
 
 ## Plan
 Goal: staff log in; everything except login itself and the health check needs a logged-in user (spec §05 L, §07 Security).
@@ -32,23 +32,25 @@ Goal: staff log in; everything except login itself and the health check needs a 
    The menu shows only pages that exist and that the user may open.
 6. Logging out in one tab logs out the others.
 
-### Design: Tonal (chosen by the user, for the whole app)
+### Design: Bento (chosen by the user, for the whole app)
 Dark only. Layers differ by shade, not by borders or shadows. PrimeNG's Aura theme gets these values, so no colour is written in a component.
 
 | Use | Value |
 |---|---|
-| Background, panel, tile, raised | `#0f1b1d`, `#172729`, `#203437`, `#2c4548` |
-| Text, secondary text | `#e8f2f1`, `#a9c0c0` |
-| Main button and focus, text on it | `#ffb77c`, `#3a1c00` |
-| Selected item, text on it | `#5a3a1c`, `#ffdcc0` |
+| Background, panel, tile, raised | `#15171c`, `#1e2129`, `#282c36`, `#363b48` |
+| Text, secondary text | `#f2f4f8`, `#b0b7c5` |
+| Main button and focus, text on it | `#a8d46f`, `#1a2a06` |
+| Selected item, text on it | `#2f3d1d`, `#cdeba2` |
 | Warning, error (always with icon and label) | `#ffd36e`, `#ffb0a6` |
+| Behind product pictures: hot food, drinks, snacks | `#4a3820`, `#234055`, `#43334f` |
 
 - **Font:** Open Sans, served by the app itself; weights 400, 600, 700; digits of equal width for prices.
 - **Text size / line height:** 14/20 secondary, 16/24 body, 20/28 section title, 24/32 large value, 32/40 page title and total. Only the menu's number badges use 12.
 - **Spacing:** only 4, 8, 12, 16, 24, 32, 48. Text inset 16 on phones, 24 on larger screens.
-- **Corners:** 20 tiles, 32 panels, 28 buttons, 16 inputs; none on full-width phone elements.
+- **Corners:** 16 for tiles, panels, buttons and inputs, 12 for pictures, menu items fully round; none on full-width phone elements.
 - **Touch:** at least 48 high, main actions 56.
 - **Contrast:** at least 4.5:1 for text (WCAG AA).
+- **Sell screen (module B, a later task):** code input on top, always focused, for scanning or typing a code or name; below it the products of the sale one by one, newest first, each with picture, price, quantity and line total; payment on the right, on phones in the bar at the bottom.
 
 ### Tests
 Each behaviour above, with a fixed `Clock` for expiry, plus: two refreshes at the same moment, changed or wrongly signed JWT, `alg: none`, expired token, each role against each permission, no password, token or username in the log. Timestamps stored in UTC (TASK-005 REV-005). Browser check with the real backend and MariaDB.
