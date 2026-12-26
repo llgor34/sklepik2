@@ -1,5 +1,8 @@
 # Changelog
 
+## TASK-010 · secrets guard no longer crashes on brackets
+- Behaviour: a command containing a reversed range in brackets, such as a list with `'tablet-login'`, crashed the secrets guard and was blocked. It is now checked normally; a file pattern with such a range still counts as a possible secret file.
+
 ## TASK-008 · login with roles
 - Behaviour: staff log in and stay logged in for up to 12 h; everything except login and the health check needs a login; four roles with fixed permissions; 5 wrong passwords block that username on that device for 5 min; the first Admin comes from environment variables. App frame after the PrimeNG template Sakai (own code): top bar with name and logout, sidebar with groups and breadcrumbs, on phones a bottom menu; navy theme with PrimeNG's status colours, Open Sans.
 - Interfaces: `/api/v1/auth/{login,refresh,logout,me}`, error codes 401, 403, 413 and 429 (api-v1 1.1); `hello` needs a login; endpoint marks `@RequiresPermission`, `@AnyLoggedInUser`, `@PublicEndpoint`; `BaseEntity`; first migration.
