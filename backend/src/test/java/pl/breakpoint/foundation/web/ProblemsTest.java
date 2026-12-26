@@ -17,6 +17,7 @@ class ProblemsTest {
     "404, NOT_FOUND",
     "405, METHOD_NOT_ALLOWED",
     "406, NOT_ACCEPTABLE",
+    "413, PAYLOAD_TOO_LARGE",
     "415, UNSUPPORTED_MEDIA_TYPE",
     "500, INTERNAL_SERVER_ERROR",
     "503, SERVICE_UNAVAILABLE"
@@ -27,7 +28,7 @@ class ProblemsTest {
 
   // Spring has renamed the constants behind 413 and 422, so their names must not leak.
   @ParameterizedTest
-  @CsvSource({"413", "422", "599"})
+  @CsvSource({"422", "599"})
   void shouldUseGenericCode_whenStatusHasNoStableCode(int status) {
     assertThat(codeOf(status)).isEqualTo("ERROR");
   }

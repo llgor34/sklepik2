@@ -1,12 +1,16 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { answer, fail, nextRequest, settle, typedPassword } from '@core/auth/auth-testing';
+import { answer, fail, nextRequest, problem, settle, typedPassword } from '@core/auth/auth-testing';
+import { Session } from '@core/auth/session';
 import {
   fakeRouter,
   httpProviders,
   installWebLocks,
   LOGIN,
+  LOGOUT,
+  refuseAgain,
+  REFRESH,
   removeWebLocks,
 } from '@core/auth/session-testing';
 import { ERROR_MESSAGES } from '@core/errors/app-error';
@@ -144,5 +148,52 @@ describe('Login result shown again', () => {
 
     expect(shown()).toContain('Wpisz hasło.');
     expect(shown()).not.toContain('Nieprawidłowa');
+  });
+});
+
+describe('Login notices (REV-006)', () => {
+  async function showNotice(session: Session, logout: 'fails' | 'expires'): Promise<void> {
+    const done = session.signIn({ username: 'anna.nowak', password: typedPassword });
+    (await nextRequest(LOGIN)).flush(answer('jwt-one'));
+    await done;
+    if (logout === 'fails') {
+      session.signOut();
+      (await nextRequest(LOGOUT)).error(new ProgressEvent('error'));
+    } else {
+      const renewed = session.renew(session.credentials());
+      fail(await nextRequest(REFRESH), 401, 'SESSION_EXPIRED');
+      await refuseAgain();
+      await renewed;
+    }
+    await settled();
+  }
+
+  it('shouldSayThatTheSessionExpired', async () => {
+    await showNotice(TestBed.inject(Session), 'expires');
+
+    expect(shown()).toContain('Sesja wygasła. Zaloguj się ponownie.');
+  });
+
+  it('shouldSayThatTheServerDidNotConfirmTheLogout', async () => {
+    await showNotice(TestBed.inject(Session), 'fails');
+
+    expect(shown()).toContain('Wylogowano na tym urządzeniu, ale serwer tego nie potwierdził.');
+    expect(shown()).toContain('odśwież stronę, aby dokończyć wylogowanie');
+  });
+});
+
+describe('Login with invalid fields (REV-008)', () => {
+  it.each([
+    [[{ field: 'password', message: 'Hasło jest za długie.' }], 'Hasło jest za długie.'],
+    [undefined, 'BAD_REQUEST.'],
+  ])('shouldShowTheServerMessage_whenErrorsAre %o', async (errors, message) => {
+    await submit();
+    (await nextRequest(LOGIN)).flush(
+      { ...problem(400, 'BAD_REQUEST'), errors },
+      { status: 400, statusText: 'x' },
+    );
+    await settled();
+
+    expect(page.querySelector('[role=alert]')?.textContent?.trim()).toBe(message);
   });
 });

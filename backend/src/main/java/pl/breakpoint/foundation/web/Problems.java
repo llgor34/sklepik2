@@ -38,6 +38,7 @@ final class Problems {
       case 404 -> "NOT_FOUND";
       case 405 -> "METHOD_NOT_ALLOWED";
       case 406 -> "NOT_ACCEPTABLE";
+      case 413 -> "PAYLOAD_TOO_LARGE";
       case 415 -> "UNSUPPORTED_MEDIA_TYPE";
       case 429 -> "TOO_MANY_ATTEMPTS";
       case 500 -> "INTERNAL_SERVER_ERROR";
@@ -56,6 +57,7 @@ final class Problems {
       case 403 -> "Brak uprawnień do tej operacji.";
       case 404 -> "Nie znaleziono zasobu.";
       case 405 -> "Niedozwolona metoda żądania.";
+      case 413 -> "Żądanie jest zbyt duże.";
       case 415 -> "Nieobsługiwany format danych.";
       default -> "Nie udało się przetworzyć żądania.";
     };

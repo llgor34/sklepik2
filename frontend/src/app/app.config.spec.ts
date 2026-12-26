@@ -1,5 +1,5 @@
 import { CurrencyPipe, formatNumber } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { FetchBackend, HttpBackend, HttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { DEFAULT_CURRENCY_CODE, LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -43,6 +43,15 @@ describe('appConfig', () => {
       .error(new ProgressEvent('error'));
 
     await expect(response).rejects.toBeInstanceOf(AppError);
+  });
+});
+
+describe('appConfig transport', () => {
+  // `keepalive`, which keeps a refresh alive across a reload, works only with fetch.
+  it('shouldUseFetch_whenSendingRequests', () => {
+    TestBed.configureTestingModule({ providers: [...appConfig.providers] });
+
+    expect(TestBed.inject(HttpBackend)).toBeInstanceOf(FetchBackend);
   });
 });
 

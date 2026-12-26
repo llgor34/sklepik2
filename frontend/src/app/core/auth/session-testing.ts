@@ -1,10 +1,11 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { errorInterceptor } from '@core/errors/error-interceptor';
 import { authInterceptor } from './auth-interceptor';
-import { answer, nextRequest } from './auth-testing';
+import { answer, fail, nextRequest, settle } from './auth-testing';
+import { AFTER_RELOAD_MS } from './reuse-retry-delay';
 import { Session } from './session';
 
 export const LOGIN = '/api/v1/auth/login';
@@ -37,6 +38,7 @@ export function fakeStorage() {
   return {
     getItem: (key: string) => entries.get(key) ?? null,
     setItem: vi.fn((key: string, value: string) => void entries.set(key, value)),
+    removeItem: (key: string) => void entries.delete(key),
   };
 }
 
@@ -46,6 +48,12 @@ export async function loggedIn(jwt = 'jwt-one'): Promise<Session> {
   (await nextRequest(REFRESH)).flush(answer(jwt));
   await session.whenKnown();
   return session;
+}
+
+/** A refused refresh is asked once more after a moment; refuses that attempt too. */
+export async function refuseAgain(): Promise<void> {
+  await settle(AFTER_RELOAD_MS + 50);
+  fail(TestBed.inject(HttpTestingController).expectOne(REFRESH), 401, 'SESSION_EXPIRED');
 }
 
 /** A router that only records where the session sends the user. */

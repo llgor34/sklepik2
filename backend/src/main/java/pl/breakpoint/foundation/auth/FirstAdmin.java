@@ -1,7 +1,7 @@
 package pl.breakpoint.foundation.auth;
 
 import org.springframework.beans.factory.SmartInitializingSingleton;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -20,14 +20,11 @@ class FirstAdmin implements SmartInitializingSingleton {
   private final String password;
 
   FirstAdmin(
-      AccountRepository accounts,
-      PasswordEncoder passwords,
-      @Value("${BREAKPOINT_ADMIN_USERNAME:}") String username,
-      @Value("${BREAKPOINT_ADMIN_PASSWORD:}") String password) {
+      AccountRepository accounts, PasswordEncoder passwords, ConfigurableEnvironment environment) {
     this.accounts = accounts;
     this.passwords = passwords;
-    this.username = username.strip();
-    this.password = password;
+    this.username = RawSettings.get(environment, "BREAKPOINT_ADMIN_USERNAME").strip();
+    this.password = RawSettings.get(environment, "BREAKPOINT_ADMIN_PASSWORD");
   }
 
   @Override

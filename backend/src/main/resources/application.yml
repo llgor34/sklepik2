@@ -6,6 +6,10 @@ spring:
     url: jdbc:mariadb://${MARIADB_HOST}:${MARIADB_PORT}/${MARIADB_DATABASE}
     username: ${MARIADB_USER}
     password: ${MARIADB_PASSWORD}
+  # No uploads yet; multipart bodies of unknown length would be read past the body limit.
+  servlet:
+    multipart:
+      enabled: false
   jpa:
     open-in-view: false
     hibernate:
@@ -31,6 +35,9 @@ breakpoint:
 # The login attempt limit counts by the address of the connection; a client must not choose it.
 server:
   forward-headers-strategy: none
+  # Tomcat reads form parameters itself, past BodyLimitFilter; the same limit there.
+  tomcat:
+    max-http-form-post-size: 64KB
 
 management:
   endpoints:

@@ -11,6 +11,7 @@ import {
   removeWebLocks,
 } from '@core/auth/session-testing';
 import { Home } from '@features/home/home';
+import { Login } from '@features/login/login';
 import { NotFound } from '@features/not-found/not-found';
 import { App } from './app';
 import { routes } from './app.routes';
@@ -55,6 +56,19 @@ describe('routes', () => {
     const { page } = await open('/nie-ma');
 
     expect(page.querySelector('.page a')?.getAttribute('href')).toBe('/');
+  });
+});
+
+describe('route setup', () => {
+  // A lazy login page that cannot be loaded would leave the last user's page on the screen.
+  it('shouldHaveLoginPageInTheFirstBundle', () => {
+    expect(routes.find((route) => route.path === 'login')?.component).toBe(Login);
+  });
+
+  it('shouldMarkEveryListedPageAsNeedingLogin', () => {
+    const shell = routes.find((route) => route.path === '');
+
+    expect(shell?.children?.[0].data).toEqual({ needsLogin: true });
   });
 });
 

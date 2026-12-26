@@ -1,6 +1,8 @@
 package pl.breakpoint.foundation.web;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.Objects;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -9,6 +11,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -39,6 +42,24 @@ class GlobalErrorHandler extends ResponseEntityExceptionHandler {
     return super.handleExceptionInternal(ex, problem, problemHeaders, status, request);
   }
 
+  // The JSON reader wraps what the request body throws while it is read.
+  @Override
+  protected ResponseEntity<Object> handleHttpMessageNotReadable(
+      HttpMessageNotReadableException ex,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    for (Throwable cause = ex.getCause(); cause != null; cause = cause.getCause()) {
+      if (cause instanceof PayloadTooLarge tooLarge) {
+        HttpServletRequest servletRequest = ((ServletWebRequest) request).getRequest();
+        return ResponseEntity.status(tooLarge.status())
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .body(Problems.of(tooLarge, servletRequest.getRequestURI()));
+      }
+    }
+    return super.handleHttpMessageNotReadable(ex, headers, status, request);
+  }
+
   @Override
   protected ResponseEntity<Object> handleMethodArgumentNotValid(
       MethodArgumentNotValidException ex,
@@ -64,6 +85,16 @@ class GlobalErrorHandler extends ResponseEntityExceptionHandler {
         .headers(ex.headers())
         .contentType(MediaType.APPLICATION_PROBLEM_JSON)
         .body(Problems.of(ex, request.getRequestURI()));
+  }
+
+  // Tomcat refusing form parameters: too large (the same limit as BodyLimitFilter) or malformed.
+  @ExceptionHandler(InvalidParameterException.class)
+  ResponseEntity<ProblemDetail> handleParameters(
+      InvalidParameterException ex, HttpServletRequest request) {
+    HttpStatusCode status = HttpStatusCode.valueOf(ex.getErrorCode());
+    return ResponseEntity.status(status)
+        .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+        .body(Problems.of(status, request.getRequestURI()));
   }
 
   @ExceptionHandler(AuthenticationException.class)
@@ -99,7 +130,10 @@ class GlobalErrorHandler extends ResponseEntityExceptionHandler {
     LOG.error(
         "Unexpected error on {} {}{}",
         request.getMethod(),
-        request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE),
+        // Errors of filters come before a route is chosen. Never the path: it may hold data.
+        Objects.toString(
+            request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE),
+            "(before routing)"),
         SafeStackTrace.of(ex));
   }
 }

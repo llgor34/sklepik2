@@ -11,8 +11,6 @@ export class AuthLock {
   private readonly locks: LockManager | undefined = globalThis.navigator?.locks;
   private tail: Promise<unknown> = Promise.resolve();
 
-  readonly sharedByTabs = this.locks !== undefined;
-
   run<T>(task: () => Promise<T>): Promise<T> {
     if (this.locks) {
       return this.locks.request(LOCK_NAME, task) as Promise<T>;

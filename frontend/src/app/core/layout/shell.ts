@@ -25,6 +25,7 @@ import { readCollapsed, storeCollapsed } from './sidebar-preference';
 export class Shell {
   private readonly session = inject(Session);
   private readonly moreButton = viewChild<ElementRef<HTMLButtonElement>>('more');
+  private readonly entries = inject(MENU);
 
   protected readonly user = this.session.user;
   protected readonly roleName = computed(() => {
@@ -32,7 +33,7 @@ export class Shell {
     return user ? ROLE_NAMES[user.role] : '';
   });
   protected readonly menu = computed(() =>
-    MENU.filter((item) => !item.permission || this.session.hasPermission(item.permission)),
+    this.entries.filter((item) => !item.permission || this.session.hasPermission(item.permission)),
   );
   protected readonly collapsed = signal(readCollapsed());
   protected readonly moreOpen = signal(false);

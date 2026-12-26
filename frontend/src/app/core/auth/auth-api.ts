@@ -26,7 +26,8 @@ export class AuthApi {
   }
 
   private post(url: string, body: unknown): Observable<unknown> {
-    return this.http.post<unknown>(url, body, { timeout: AUTH_TIMEOUT_MS });
+    // `keepalive`: the browser still takes the new cookie when the page is reloaded meanwhile.
+    return this.http.post<unknown>(url, body, { timeout: AUTH_TIMEOUT_MS, keepalive: true });
   }
 }
 

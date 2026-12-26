@@ -8,6 +8,7 @@ import {
   configureSession,
   installWebLocks,
   loggedIn,
+  refuseAgain,
   REFRESH,
   removeWebLocks,
 } from './session-testing';
@@ -91,6 +92,7 @@ describe('authInterceptor when it does not repeat', () => {
     const response = get();
     fail(backend().expectOne(URL), 401, 'UNAUTHENTICATED');
     fail(await nextRequest(REFRESH), 401, 'SESSION_EXPIRED');
+    await refuseAgain();
 
     expect(await response).toMatchObject({ code: 'UNAUTHENTICATED' });
     await settle();

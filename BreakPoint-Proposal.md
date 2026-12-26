@@ -122,16 +122,17 @@ Ola is a regular with a "Coffee 20/month" subscription. It is the 1st break.
 
 ## §05 Modules and design patterns
 
-### Built so far (TASK-007)
+### Built so far (TASK-008)
 
 | Part | State |
 |---|---|
-| Project setup | Done: Spring Boot and Angular skeletons, Flyway (no tables yet), formatters, linters, CI, MariaDB in Docker |
-| API | Done: `GET /api/v1/hello`, `GET /actuator/health`, one error format for every controller and unknown path |
+| Project setup | Done: Spring Boot and Angular skeletons, Flyway (accounts and logins), formatters, linters, CI, MariaDB in Docker |
+| API | Done: `GET /api/v1/hello`, login, refresh, logout, me, `GET /actuator/health`, one error format |
 | Shared backend code | Done: `Clock` bean, shop time zone, global error handler, module boundary test |
 | Shared frontend code | Done: error interceptor with Polish messages, Warsaw date pipe, start page, "not found" page, PrimeNG theme and Polish texts |
-| Login, roles, permissions | Not started (next) |
-| `Money`, live updates, layout and navigation, list framework, example feature | Not started |
+| Login, roles, permissions | Done; staff management (create, edit, deactivate accounts) is next (TASK-009) |
+| Layout and navigation | Done: sidebar, breadcrumbs, bottom menu on phones, dark navy theme |
+| `Money`, live updates, list framework, example feature | Not started |
 | Modules A, B, C, D | Empty backend packages only |
 
 ### L – Foundation (Lead, used by every module)
@@ -213,7 +214,7 @@ Exact versions are in `backend/pom.xml` and `frontend/package.json`. Libraries m
 |---|---|
 | Backend | Java 25 (LTS), Spring Boot 4, Maven, Spring Modulith, MapStruct* |
 | Database | MariaDB 12.3 (LTS), Spring Data JPA (Hibernate), Flyway, daily backups (keep last 14)* |
-| Security* | Spring Security, JWT (access token in memory, refresh token in httpOnly cookie), roles, per-action permissions |
+| Security | Spring Security, JWT (access token in memory, refresh token in httpOnly cookie), roles, per-action permissions |
 | Real-time* | WebSocket + STOMP, one topic per screen (`/topic/orders`, `/topic/stock`…), JWT checked on connect |
 | API | REST; contract in `docs/api-v1.md`; OpenAPI (springdoc)* with an Angular client generated from it* |
 | Documents* | Thymeleaf HTML templates → OpenHTMLtoPDF; Code128 barcodes with ZXing (backend) |
@@ -265,7 +266,7 @@ Items marked * are planned, not configured yet.
 - YAML config: shared `application.yml` + `application-dev.yml`, `application-test.yml`, `application-prod.yml`.
 - Database settings and secrets from environment variables (`backend/README.md`); `.env` MUST NOT be committed.
 - Hibernate in UTC; schema only through Flyway (`ddl-auto: validate`).
-- CORS for `http://localhost:4200` in dev only; JWT lifetimes*; page size 20 (max 100)*.
+- CORS for `http://localhost:4200` in dev only; access token 15 min, login 12 h; page size 20 (max 100)*.
 - No profile is active by default; it is chosen per environment with `SPRING_PROFILES_ACTIVE`. WebSocket at `/ws`, topics under `/topic`*.
 - Health endpoint for Docker, `{"status":"UP"}` without details; no other actuator endpoint is exposed.
 - Logs MUST NOT contain personal data: exception and database messages are not logged, only their types and stack traces.
@@ -274,10 +275,10 @@ Items marked * are planned, not configured yet.
 
 - `LOCALE_ID` pl, Polish locale data, default currency PLN.
 - Dates shown in Europe/Warsaw with the `appDateTime` pipe. Angular's `DatePipe` ignores zone names and is blocked by a lint rule.
-- PrimeNG Polish translations, one shared theme (Aura, light).
+- PrimeNG Polish translations, one shared theme: Aura with the dark soft navy colours, Open Sans. Forms open in dialogs, lists have thin lines and no pictures, buttons are outlined or plain text.
 - One environment file per environment: `environment.dev.ts`, `environment.test.ts`, `environment.prod.ts`, selected by build configuration.
 - Dev proxy to the backend.
-- Interceptors: turn every failed request into one `AppError` with a Polish message; attach and refresh JWT*.
+- Interceptors: turn every failed request into one `AppError` with a Polish message; attach and refresh the JWT.
 - Strict TypeScript; path aliases `@core`, `@shared`, `@features`.
 
 ### Docker
@@ -501,7 +502,7 @@ Log in → add a product → sell it → see the order on the kitchen board.
 
 | Member | Builds | Not yet |
 |---|---|---|
-| L | Project setup (**done**), login, roles, basic layout, live-update channel | Offline app, printing, theme, list framework |
+| L | Project setup, login, roles, basic layout (**done**), `Money`, live-update channel | Offline app, printing, theme, list framework |
 | A | Products: list, add, edit; stock goes down after a sale | Articles, portions, options, thresholds |
 | B | Sell screen: pick products, total, cash payment, change; `SaleCompleted` event | Scanner, customers, subscriptions, discounts |
 | D | Order with a daily number from each sale; board with New → In progress → Done, live | Breaks, TV, grouping |

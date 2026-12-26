@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { anonymousOnlyGuard, authGuard, FORBIDDEN_PATH } from '@core/auth/auth-guard';
 import { PageData } from '@core/auth/page-data';
+import { Login } from '@features/login/login';
 
 /** Every page listed here needs a login; add new pages here. */
 const PAGES: Routes = [
@@ -24,13 +25,15 @@ export const routes: Routes = [
     path: 'login',
     title: 'BreakPoint – Logowanie',
     canActivate: [anonymousOnlyGuard],
-    loadComponent: () => import('@features/login/login').then((m) => m.Login),
+    // In the first bundle: logout must reach it even when no more files can be loaded.
+    component: Login,
   },
   {
     path: '',
     loadComponent: () => import('@core/layout/shell').then((m) => m.Shell),
     children: [
-      { path: '', canActivateChild: [authGuard], children: PAGES },
+      // `needsLogin` makes the frame hide such a page as soon as there is no user.
+      { path: '', canActivateChild: [authGuard], data: { needsLogin: true }, children: PAGES },
       {
         path: '**',
         title: 'BreakPoint – Nie znaleziono strony',

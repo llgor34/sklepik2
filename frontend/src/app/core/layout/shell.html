@@ -54,7 +54,9 @@
   @if (user()) {
     <app-breadcrumbs class="crumbs" />
   }
-  <router-outlet />
+  <div [hidden]="!user() && page.isActivated && page.activatedRouteData['needsLogin']">
+    <router-outlet #page="outlet" />
+  </div>
 </main>
 
 @if (user(); as current) {

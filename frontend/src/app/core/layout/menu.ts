@@ -1,3 +1,4 @@
+import { InjectionToken } from '@angular/core';
 import { Permission } from '@core/auth/auth-models';
 
 export interface MenuItem {
@@ -7,5 +8,8 @@ export interface MenuItem {
   readonly permission?: Permission;
 }
 
-/** Only pages that exist. */
-export const MENU: readonly MenuItem[] = [{ path: '/', label: 'Start', icon: 'pi pi-home' }];
+/** Only pages that exist. A token, so that tests can list entries with a permission. */
+export const MENU = new InjectionToken<readonly MenuItem[]>('MENU', {
+  providedIn: 'root',
+  factory: () => [{ path: '/', label: 'Start', icon: 'pi pi-home' }],
+});

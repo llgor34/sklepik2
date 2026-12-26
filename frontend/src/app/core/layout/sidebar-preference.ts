@@ -1,6 +1,5 @@
 export const SIDEBAR_KEY = 'breakpoint.sidebarCollapsed';
 
-/** The only thing this application keeps in the browser's storage. */
 export function readCollapsed(): boolean {
   try {
     return localStorage.getItem(SIDEBAR_KEY) === 'true';

@@ -6,7 +6,13 @@ import { anonymousOnlyGuard, authGuard } from './auth-guard';
 import { answer, fail, nextRequest, settle, userNamed } from './auth-testing';
 import { PageData } from './page-data';
 import { Session } from './session';
-import { httpProviders, installWebLocks, REFRESH, removeWebLocks } from './session-testing';
+import {
+  httpProviders,
+  installWebLocks,
+  refuseAgain,
+  REFRESH,
+  removeWebLocks,
+} from './session-testing';
 
 @Component({ template: '' })
 class Blank {}
@@ -43,6 +49,7 @@ describe('authGuard', () => {
     const { done, request } = await open('/raporty');
 
     fail(request, 401, 'SESSION_EXPIRED');
+    await refuseAgain();
     await done;
 
     expect(current()).toBe('/login?returnUrl=%2Fraporty');
@@ -95,5 +102,23 @@ describe('authGuard with a logged-in user', () => {
     await done;
 
     expect(current()).toBe('/');
+  });
+});
+
+describe('authGuard on the login page when logged in (REV-007)', () => {
+  beforeEach(() => installWebLocks());
+  afterEach(() => removeWebLocks());
+
+  it.each([
+    ['/login?returnUrl=%2Fraporty', '/raporty'],
+    ['/login?returnUrl=%2F%2Fexample.org', '/'],
+    ['/login?returnUrl=%2Flogin', '/'],
+  ])('shouldGoToTheWantedPage_when %s', async (url, target) => {
+    const { done, request } = await open(url);
+
+    request.flush(answer('jwt-one', userNamed('a', 'ADMIN', ['REPORT_VIEW'])));
+    await done;
+
+    expect(current()).toBe(target);
   });
 });
