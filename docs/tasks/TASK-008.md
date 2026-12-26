@@ -1,8 +1,8 @@
 # TASK-008 | foundation: login with roles
 
 Branch: task/008-login | Owner: llgor34 | Module: L
-Step: 4 merge | Reviewed: cc356b0 | Re-check: done (8e97a7c, all fixed) | Paused: no
-Must fix: none | Waiting for user: merge the pull request
+Step: 2 build of the Sakai look (login itself is done and reviewed) | Reviewed: cc356b0 | Re-check: done (8e97a7c, all fixed) | Paused: no
+Must fix: none | Waiting for user: do not merge before the Sakai look is reviewed
 
 ## Plan
 Goal: staff log in; everything except login itself and the health check needs a logged-in user (spec §05 L, §07 Security).
@@ -32,29 +32,40 @@ Goal: staff log in; everything except login itself and the health check needs a 
 2. Access token kept in memory only. After a page reload the session is restored through refresh, without flashing the login page.
 3. Interceptor adds the token to `/api` requests only. On 401 it refreshes once and repeats the request; parallel requests and tabs share one refresh. If that fails → login page with "Sesja wygasła", then back to the page the user wanted (internal addresses only).
 4. Route guard: every page except login and "not found" needs a login; a page may ask for a permission.
-5. App frame around every page except login:
-   - computer: sidebar with names that collapses to icons only, user's name, role and "Wyloguj" at its bottom, breadcrumbs above the content;
-   - phone: page title on top, menu at the bottom, no outer margin or padding.
+5. App frame around every page except login (layout after the free PrimeNG template Sakai, own code):
+   - top bar, always visible: menu button (computer only), shop icon and "BreakPoint" linking to Start, the user's name and role (name only on phones), "Wyloguj" as an icon button with an accessible name;
+   - computer (from 1024 px): sidebar with icons and names in groups ("Sklep", "Zarządzanie"), a group without visible entries is not shown; the menu button hides and shows the whole sidebar and the browser remembers it; breadcrumbs with an arrow between entries above the content;
+   - phone and upright tablet: no sidebar or breadcrumbs, page title on top, menu at the bottom, no outer margin or padding. "Więcej" comes back when there are more than four entries.
    The menu shows only pages that exist and that the user may open.
 6. Logging out in one tab logs out the others.
 
-### Design: soft navy (chosen by the user, for the whole app)
-Dark only, simple lists and forms, low contrast, nothing decorative. PrimeNG's Aura theme gets these values, so no colour is written in a component.
+### Design: Sakai layout in navy with status colours (chosen by the user, for the whole app)
+Dark only, simple lists and forms, nothing decorative. PrimeNG's Aura theme gets these values, so no colour is written in a component.
 
 | Use | Value |
 |---|---|
-| Background, sidebar and fields, dialog | `#111c30`, `#18263f`, `#1c2c49` |
-| Lines, field border, dialog border | `#2e4060`, `#3d5174`, `#33476b` |
-| Text, secondary text and labels | `#c9d3e3`, `#93a3be` |
-| Accent text, main button outline, focused field | `#8fb0e6`, `#4f6fa5`, `#7f9fd4` |
-| Selected menu item | `#22365a` |
-| Low stock, error and delete (status always with icon and label) | `#d6b970`, `#d39a9f` |
+| Background and fields; top bar, sidebar, panels and dialogs | `#111c30`; `#18263f` |
+| Lines and dialog border, field border | `#2e4060`, `#3d5174` |
+| Text, secondary text and labels | `#f1f5f9`, `#a9b7cd` |
+| Selected menu item (background; its icon is blue 400, its text the normal text) | `#22365a` |
 
-- **Buttons:** main action = thin outline without fill; secondary and row actions ("Anuluj", "Edytuj", "Usuń") = plain text.
+Status colours are PrimeNG's own palette, always with icon and label, and mean the same everywhere:
+
+| PrimeNG severity | Colour | Status | Buttons |
+|---|---|---|---|
+| primary | blue 400 | current page, active field | edit, log in, hand over |
+| success | green 400 | in stock, ready for pickup | add, save, pay, mark as ready |
+| warn | orange 400 | low stock, being prepared, session expired | – |
+| danger / error | red 400 | sold out, late, error | delete |
+| info | sky 400 | new order | start preparing |
+| secondary | secondary text | handed over | cancel |
+
+- **Panels:** content stands on `#18263f` panels, inset 24 on computers, 16 on phones.
+- **Buttons:** main action = outline without fill; secondary and row actions ("Anuluj", "Edytuj", "Usuń") = plain text.
 - **Lists:** no pictures, no boxes, rows separated by a thin line.
-- **Forms:** one field per row, small label above; adding and editing open in a dialog over the list, full screen on phones. Login is a normal page.
+- **Forms:** one field per row, small label above; adding and editing open in a dialog over the list, full screen on phones. Login is a normal page: a panel in the middle, on phones without the panel.
 - **Font:** Open Sans, served by the app itself; weights 400, 600, 700; digits of equal width.
-- **Text size / line height:** 14/20 labels and secondary, 16/24 body, 20/28 product name in the sidebar, 24/32 page title, 32/40 total.
+- **Text size / line height:** 14/20 labels and secondary, 16/24 body, 20/28 brand and panel title, 24/32 page title, 32/40 total.
 - **Spacing:** only 4, 8, 12, 16, 24, 32, 48. Text inset 16 on phones, 32 on computers.
 - **Corners:** 6, dialogs 8; none on full-width phone elements.
 - **Touch:** at least 48 high. **Contrast:** at least 4.5:1 for text; field borders are softer than 3:1 by the user's choice, a keyboard focus must be clearly visible.
@@ -79,6 +90,11 @@ implementer = Sonnet, reviewer = Opus, security review = Opus (in parallel, requ
 ### Not in this task
 - Staff management (create, edit and deactivate accounts, change password): TASK-009, right after this one. Until then only the first Admin exists.
 - Permissions changed per person, WebSocket login, the sell screen shown in the design pictures.
+
+### Addition: Sakai look (approved by the user on this branch)
+Only the frontend frame, colours and login page change; login behaviour, session and API stay as they are. No new dependency: the template's files are not copied (its styles have no licence file).
+Files: `frontend/src/styles.css`, `core/theme/`, `core/layout/`, `features/login/` (template and styles), `features/home|forbidden|not-found` (panels), tests, `frontend/README.md`.
+Models: implementer = Sonnet, reviewer = Opus (one review of this addition only; no security review, as no login logic changes).
 
 ## Review findings (two Opus reviews of cc356b0)
 Must fix: SEC-001 login body without size limit, SEC-002 `@Value` interprets and logs secrets, REV-001 frontend tests did not compile.
