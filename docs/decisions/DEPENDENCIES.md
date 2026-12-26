@@ -10,8 +10,8 @@ The stack in spec §07 is pre-approved as a list of libraries; each concrete ver
 | actions/setup-java | v6.3.0 | CI: Java 25 for the backend build (build workflow) | approved | llgor34 (user) | 2026-12-23 |
 | Maven wrapper (maven-wrapper-plugin) | 3.3.4, script-only | backend build: `./mvnw` | approved | llgor34 (user) | 2026-12-23 |
 | Apache Maven (via wrapper) | 3.9.16 | backend build tool | approved | llgor34 (user) | 2026-12-23 |
-| Spring Boot (parent; manages Flyway, Hibernate, MariaDB driver, test libraries) | 4.2.1 | backend framework (§07) | approved, not built yet | llgor34 (user) | 2026-12-26 |
-| Spring Modulith | 2.2.0 | module boundaries, events (§07) | approved, not built yet | llgor34 (user) | 2026-12-26 |
+| Spring Boot (parent; manages Flyway, Hibernate, MariaDB driver, test libraries) | 4.2.1 | backend framework (§07) | approved | llgor34 (user) | 2026-12-26 |
+| Spring Modulith | 2.2.0 | module boundaries, events (§07) | approved | llgor34 (user) | 2026-12-26 |
 | spotless-maven-plugin | 3.12.0 | Java formatting (§07) | approved | llgor34 (user) | 2026-12-26 |
 | google-java-format | 2.0.0 | used by Spotless 3.12.0, which cannot run the approved 1.37.0 | approved | llgor34 (user) | 2026-12-26 |
-| maven-checkstyle-plugin / checkstyle | 3.6.0 / 14.5.0 | size limits (§07, §16) | approved, not built yet | llgor34 (user) | 2026-12-26 |
+| maven-checkstyle-plugin / checkstyle | 3.6.0 / 14.5.0 | size limits (§07, §16) | approved | llgor34 (user) | 2026-12-26 |

@@ -1,4 +1,4 @@
-# MAP   (updated: TASK-004)
+# MAP   (updated: TASK-005)
 
 Start here. Open deeper files only when your task needs them.
 Full specification: [BreakPoint-Proposal.md](../BreakPoint-Proposal.md) (sections §01–§17).
@@ -8,7 +8,7 @@ Agent roles and rules: [AGENTS.md](../AGENTS.md).
 | Path | Content |
 |---|---|
 | `db/` | Local MariaDB in Docker (dev) |
-| `backend/` | Spring Boot (not created yet) |
+| `backend/` | Spring Boot skeleton (TASK-005) |
 | `frontend/` | Angular (not created yet) |
 | `docs/` | This documentation; `tasks/` = one file per task |
 | `scripts/guards/` | Guards: secrets, destructive commands, git push |
