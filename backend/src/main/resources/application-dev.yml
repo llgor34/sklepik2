@@ -4,3 +4,7 @@ MARIADB_HOST: localhost
 MARIADB_PORT: 3306
 MARIADB_DATABASE: breakpoint
 MARIADB_USER: breakpoint
+# The dev server has no HTTPS.
+breakpoint:
+  auth:
+    secure-cookie: false

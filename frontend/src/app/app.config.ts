@@ -1,5 +1,5 @@
 import { registerLocaleData } from '@angular/common';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import localePl from '@angular/common/locales/pl';
 import {
   ApplicationConfig,
@@ -7,9 +7,10 @@ import {
   LOCALE_ID,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { authInterceptor } from '@core/auth/auth-interceptor';
 import { errorInterceptor } from '@core/errors/error-interceptor';
-import Aura from '@primeuix/themes/aura';
+import { BreakPointPreset } from '@core/theme/breakpoint-preset';
 import { pl } from 'primelocale/js/pl.js';
 import { providePrimeNG } from 'primeng/config';
 import { routes } from './app.routes';
@@ -19,10 +20,14 @@ registerLocaleData(localePl);
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
-    provideHttpClient(withInterceptors([errorInterceptor])),
+    provideRouter(routes, withComponentInputBinding()),
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor, errorInterceptor])),
     providePrimeNG({
-      theme: { preset: Aura, options: { darkModeSelector: 'none' } },
+      theme: {
+        preset: BreakPointPreset,
+        // The application is dark only: index.html always carries the class.
+        options: { darkModeSelector: '.app-dark', cssLayer: { name: 'primeng', order: 'primeng' } },
+      },
       translation: pl,
     }),
     { provide: LOCALE_ID, useValue: 'pl' },

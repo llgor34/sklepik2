@@ -28,10 +28,37 @@ npm run test:ci  # one test run
 
 ## Layout
 
-- `src/app/core/` (`@core/*`): application-wide services, API errors.
+- `src/app/core/` (`@core/*`): application-wide services, API errors, login (`auth/`), the frame
+  around the pages (`layout/`) and the theme (`theme/`).
 - `src/app/shared/` (`@shared/*`): reusable pipes and components.
 - `src/app/features/<module>/` (`@features/*`): screens.
 - `src/environments/`: one file per environment, chosen by the build configuration.
+
+## Login, pages and design
+
+- The access token is kept in memory only; after a reload the session comes back through the refresh
+  cookie. Tabs share refreshes (Web Locks, BroadcastChannel) and log out together.
+- A logout the server has not confirmed is marked in `localStorage` and sent again before anything else.
+- A new page goes into `PAGES` in `app.routes.ts` and then needs a login. Its route data (`PageData`)
+  gives the breadcrumb and, optionally, the permission. A menu entry goes into `core/layout/menu.ts`,
+  with its group, `Sklep` or `Zarządzanie`; a group without entries for the user is not shown.
+- A page is `<div class="page">`, its `h1`, then the content in `<div class="panel">`.
+- The top bar has the user's name and logout on every size. From 1024 px wide there is a sidebar,
+  which the menu button hides, and breadcrumbs; below that, a menu at the bottom.
+- Dark theme only. Colours are written in `src/styles.css`; `core/theme/breakpoint-preset.ts` maps
+  PrimeNG to them. Do not write colours in components.
+- Colours have a meaning, the same everywhere, and always come with an icon and a text:
+
+  | Severity                         | Status                                     | Buttons                       |
+  | -------------------------------- | ------------------------------------------ | ----------------------------- |
+  | `primary` (blue)                 | current page, active field                 | edit, log in, hand over       |
+  | `success` (green)                | in stock, ready for pickup                 | add, save, pay, mark as ready |
+  | `warn` (orange)                  | low stock, being prepared, session expired | –                             |
+  | `danger`, messages `error` (red) | sold out, late, error                      | delete                        |
+  | `info` (light blue)              | new order                                  | start preparing               |
+  | `secondary` (grey)               | handed over                                | cancel                        |
+
+  Buttons are outlined or text ones.
 
 Show dates with `appDateTime` (Europe/Warsaw), not Angular's `DatePipe`.
 

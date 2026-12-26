@@ -1,0 +1,50 @@
+/* Phones and upright tablets: full width, the menu at the bottom. */
+@media (max-width: 63.99rem) {
+  .toggle,
+  .sidebar,
+  .crumbs,
+  .role {
+    display: none;
+  }
+
+  main {
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+
+  .tabs {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border-top: 1px solid var(--bp-line);
+    background: var(--bp-panel);
+  }
+
+  .tab {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 4rem;
+    color: var(--bp-muted);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-decoration: none;
+  }
+
+  .tab .pi {
+    font-size: 1.25rem;
+  }
+
+  .tab.selected {
+    color: var(--bp-text);
+    background: var(--bp-selected);
+    font-weight: 600;
+  }
+
+  .tab:focus-visible {
+    outline-offset: -4px;
+  }
+}
