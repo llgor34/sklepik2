@@ -2,7 +2,7 @@
 
 Branch: task/008-login | Owner: llgor34 | Module: L
 Step: 1 plan | Reviewed: – | Re-check: no | Paused: no
-Must fix: none | Waiting for user: approve this plan
+Must fix: none | Waiting for user: approve this plan (design chosen: Tonal; building not approved yet)
 
 ## Plan
 Goal: staff log in; everything except login itself and the health check needs a logged-in user (spec §05 L, §07 Security).
@@ -26,7 +26,29 @@ Goal: staff log in; everything except login itself and the health check needs a 
 2. Access token kept in memory only. After a page reload the session is restored through refresh, without flashing the login page.
 3. Interceptor adds the token to `/api` requests only. On 401 it refreshes once and repeats the request; parallel requests and tabs share one refresh. If that fails → login page with "Sesja wygasła", then back to the page the user wanted (internal addresses only).
 4. Route guard: every page except login and "not found" needs a login; a page may ask for a permission.
-5. Header with the user's name, role and "Wyloguj"; logging out in one tab logs out the others.
+5. App frame around every page except login:
+   - computer: sidebar with icons and names that collapses to icons only, user's name, role and "Wyloguj" at its bottom, breadcrumbs above the content;
+   - phone: page title on top, menu at the bottom, no outer margin or padding.
+   The menu shows only pages that exist and that the user may open.
+6. Logging out in one tab logs out the others.
+
+### Design: Tonal (chosen by the user, for the whole app)
+Dark only. Layers differ by shade, not by borders or shadows. PrimeNG's Aura theme gets these values, so no colour is written in a component.
+
+| Use | Value |
+|---|---|
+| Background, panel, tile, raised | `#0f1b1d`, `#172729`, `#203437`, `#2c4548` |
+| Text, secondary text | `#e8f2f1`, `#a9c0c0` |
+| Main button and focus, text on it | `#ffb77c`, `#3a1c00` |
+| Selected item, text on it | `#5a3a1c`, `#ffdcc0` |
+| Warning, error (always with icon and label) | `#ffd36e`, `#ffb0a6` |
+
+- **Font:** Open Sans, served by the app itself; weights 400, 600, 700; digits of equal width for prices.
+- **Text size / line height:** 14/20 secondary, 16/24 body, 20/28 section title, 24/32 large value, 32/40 page title and total. Only the menu's number badges use 12.
+- **Spacing:** only 4, 8, 12, 16, 24, 32, 48. Text inset 16 on phones, 24 on larger screens.
+- **Corners:** 20 tiles, 32 panels, 28 buttons, 16 inputs; none on full-width phone elements.
+- **Touch:** at least 48 high, main actions 56.
+- **Contrast:** at least 4.5:1 for text (WCAG AA).
 
 ### Tests
 Each behaviour above, with a fixed `Clock` for expiry, plus: two refreshes at the same moment, changed or wrongly signed JWT, `alg: none`, expired token, each role against each permission, no password, token or username in the log. Timestamps stored in UTC (TASK-005 REV-005). Browser check with the real backend and MariaDB.
@@ -38,14 +60,15 @@ Each behaviour above, with a fixed `Clock` for expiry, plus: two refreshes at th
 `backend/src/main/java/pl/breakpoint/foundation/` (`auth/`, `data/`, error handler), `backend/src/main/resources/` (migration `V1`, settings), `frontend/src/app/` (`core/auth/`, `features/login/`, header, routes, app config), tests, `backend/README.md`, `docs/`.
 
 ### New dependencies (all in spec §07, versions set by Spring Boot 4.2.1)
-`spring-boot-starter-security`, `spring-boot-starter-security-oauth2-resource-server` (JWT), `spring-boot-starter-validation`, and their test starters. Frontend: none.
+`spring-boot-starter-security`, `spring-boot-starter-security-oauth2-resource-server` (JWT), `spring-boot-starter-validation`, and their test starters.
+Frontend: `@fontsource-variable/open-sans` 6.0.0 (OFL-1.1, free).
 
 ### Models
 implementer = Sonnet, reviewer = Opus, security review = Opus (in parallel, required for login).
 
 ### Not in this task
 - Staff management (create, edit and deactivate accounts, change password): TASK-009, right after this one. Until then only the first Admin exists.
-- Permissions changed per person, WebSocket login, navigation menu.
+- Permissions changed per person, WebSocket login, the sell screen shown in the design pictures.
 
 ## Backlog
 None yet.
