@@ -21,3 +21,11 @@ export function isProblemDetails(body: unknown): body is ProblemDetails {
   const candidate = body as Partial<Record<keyof ProblemDetails, unknown>>;
   return typeof candidate.title === 'string' && typeof candidate.status === 'number';
 }
+
+export function isFieldError(entry: unknown): entry is FieldError {
+  if (typeof entry !== 'object' || entry === null) {
+    return false;
+  }
+  const candidate = entry as Partial<Record<keyof FieldError, unknown>>;
+  return typeof candidate.field === 'string' && typeof candidate.message === 'string';
+}

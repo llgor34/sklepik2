@@ -2,24 +2,29 @@
 
 <h1>Start</h1>
 
-<!-- The live regions stay in the page so that screen readers announce every change. -->
-<div role="status">
-  @if (view.status === 'loading') {
-    <p class="state"><span class="spinner" aria-hidden="true"></span> Ładowanie…</p>
-  } @else if (view.status === 'success') {
-    <p class="state success"><span aria-hidden="true">✓</span> Połączono z serwerem</p>
-    <p class="message">{{ view.hello.message }}</p>
-    <p>
-      Czas serwera:
-      <time [attr.datetime]="view.hello.serverTime">{{ view.hello.serverTime | appDateTime }}</time>
-    </p>
-  }
-</div>
+<!-- Takes the focus on retry, because the button that had it disappears. -->
+<div #content tabindex="-1">
+  <!-- The live regions stay in the page so that screen readers announce every change. -->
+  <div role="status">
+    @if (view.status === 'loading') {
+      <p class="state"><span class="spinner" aria-hidden="true"></span> Ładowanie…</p>
+    } @else if (view.status === 'success') {
+      <p class="state success"><span aria-hidden="true">✓</span> Połączono z serwerem</p>
+      <p class="message">{{ view.hello.message }}</p>
+      <p>
+        Czas serwera:
+        <time [attr.datetime]="view.hello.serverTime">{{
+          view.hello.serverTime | appDateTime
+        }}</time>
+      </p>
+    }
+  </div>
 
-<div role="alert">
-  @if (view.status === 'error') {
-    <p class="state error"><span aria-hidden="true">✕</span> Błąd połączenia</p>
-    <p>{{ view.message }}</p>
-    <button type="button" class="action" (click)="load()">Spróbuj ponownie</button>
-  }
+  <div role="alert">
+    @if (view.status === 'error') {
+      <p class="state error"><span aria-hidden="true">✕</span> Błąd połączenia</p>
+      <p>{{ view.message }}</p>
+      <button type="button" class="action" (click)="retry(content)">Spróbuj ponownie</button>
+    }
+  </div>
 </div>

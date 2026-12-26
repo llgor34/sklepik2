@@ -25,7 +25,12 @@ export class Home {
     this.load();
   }
 
-  protected load(): void {
+  protected retry(content: HTMLElement): void {
+    content.focus();
+    this.load();
+  }
+
+  private load(): void {
     this.state.set({ status: 'loading' });
     this.helloApi
       .getHello()
