@@ -36,7 +36,7 @@ const dark = {
 // Aura's hover on outlined and text buttons is too faint to be seen on a panel.
 const tint = (color: string) => ({
   hoverBackground: `color-mix(in srgb, ${color}, transparent 88%)`,
-  activeBackground: `color-mix(in srgb, ${color}, transparent 82%)`,
+  activeBackground: `color-mix(in srgb, ${color}, transparent 86%)`,
 });
 const hover = {
   primary: tint('{primary.color}'),
@@ -53,13 +53,20 @@ const button = {
 };
 
 // Aura's messages are yellow for a warning and blue for information; the statuses are not.
+const status = (color: string) => ({
+  background: `color-mix(in srgb, ${color}, transparent 84%)`,
+  borderColor: `color-mix(in srgb, ${color}, transparent 64%)`,
+  color,
+  outlined: { color, borderColor: color },
+  simple: { color },
+});
 const message = {
   colorScheme: {
     dark: {
-      success: { simple: { color: 'var(--bp-success)' } },
-      info: { simple: { color: '{sky.400}' } },
-      warn: { simple: { color: 'var(--bp-warning)' } },
-      error: { simple: { color: 'var(--bp-danger)' } },
+      success: status('{green.400}'),
+      info: status('{sky.400}'),
+      warn: status('{orange.400}'),
+      error: status('{red.400}'),
     },
   },
   text: { fontWeight: '600' },

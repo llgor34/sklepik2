@@ -47,10 +47,18 @@ npm run test:ci  # one test run
   which the menu button hides, and breadcrumbs; below that, a menu at the bottom.
 - Dark theme only. Colours are written in `src/styles.css`; `core/theme/breakpoint-preset.ts` maps
   PrimeNG to them. Do not write colours in components.
-- Colours have a meaning, the same everywhere, and always come with an icon and a text: blue is the
-  main action and the current page (`primary`), green success, available or ready (`success`), orange
-  a warning or work in progress (`warn`), red an error, sold out or delete (`danger`), light blue
-  something new (`info`), grey done or cancel (`secondary`). Buttons are outlined or text ones.
+- Colours have a meaning, the same everywhere, and always come with an icon and a text:
+
+  | Severity                         | Status                                     | Buttons                       |
+  | -------------------------------- | ------------------------------------------ | ----------------------------- |
+  | `primary` (blue)                 | current page, active field                 | edit, log in, hand over       |
+  | `success` (green)                | in stock, ready for pickup                 | add, save, pay, mark as ready |
+  | `warn` (orange)                  | low stock, being prepared, session expired | –                             |
+  | `danger`, messages `error` (red) | sold out, late, error                      | delete                        |
+  | `info` (light blue)              | new order                                  | start preparing               |
+  | `secondary` (grey)               | handed over                                | cancel                        |
+
+  Buttons are outlined or text ones.
 
 Show dates with `appDateTime` (Europe/Warsaw), not Angular's `DatePipe`.
 

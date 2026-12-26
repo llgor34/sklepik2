@@ -1,7 +1,7 @@
 # Changelog
 
 ## TASK-008 · login with roles
-- Behaviour: staff log in and stay logged in for up to 12 h; everything except login and the health check needs a login; four roles with fixed permissions; 5 wrong passwords block that username on that device for 5 min; the first Admin comes from environment variables. App frame with sidebar and breadcrumbs, on phones a bottom menu; soft navy theme, Open Sans.
+- Behaviour: staff log in and stay logged in for up to 12 h; everything except login and the health check needs a login; four roles with fixed permissions; 5 wrong passwords block that username on that device for 5 min; the first Admin comes from environment variables. App frame after the PrimeNG template Sakai (own code): top bar with name and logout, sidebar with groups and breadcrumbs, on phones a bottom menu; navy theme with PrimeNG's status colours, Open Sans.
 - Interfaces: `/api/v1/auth/{login,refresh,logout,me}`, error codes 401, 403, 413 and 429 (api-v1 1.1); `hello` needs a login; endpoint marks `@RequiresPermission`, `@AnyLoggedInUser`, `@PublicEndpoint`; `BaseEntity`; first migration.
 - Setup: the backend needs `BREAKPOINT_JWT_KEY`, and on the first start `BREAKPOINT_ADMIN_USERNAME` and `BREAKPOINT_ADMIN_PASSWORD` (backend/README.md).
 - Docs: areas/foundation.md, backend/README.md, frontend/README.md, spec §05, §07, §08.
