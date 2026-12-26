@@ -1,7 +1,7 @@
 # TASK-006 | foundation: frontend skeleton
 
 Branch: task/006-frontend-skeleton (on top of TASK-005) | Owner: llgor34 | Module: L
-Step: 3 review | Reviewed: 5fad2af (reviews/review-006.md) | Re-check: not needed (no must-fix) | Paused: no
+Step: 4 merge (after TASK-005) | Reviewed: 5fad2af (reviews/review-006.md) | Re-check: not needed (no must-fix) | Paused: no
 Must fix: none | Waiting for user: none
 
 ## Plan

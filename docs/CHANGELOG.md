@@ -1,5 +1,10 @@
 # Changelog
 
+## TASK-006 · frontend skeleton
+- Behaviour: Angular 21 app with PrimeNG 21; start page calling the hello endpoint (loading, error with retry, success); Polish "not found" page; every failed request becomes one `AppError` with a Polish message; dates always in Europe/Warsaw.
+- Interfaces: `errorInterceptor` and `AppError` in `@core/errors`, `appDateTime` pipe in `@shared/date-time`; scripts `lint`, `test:ci`, `build`; dev proxy to the backend.
+- Docs: areas/foundation.md, frontend/README.md, ADR-004, DEPENDENCIES.md, MAP.md.
+
 ## TASK-005 · backend skeleton
 - Behaviour: Spring Boot app with one package per module; hello endpoint, health, errors in the contract shape; dev, test and prod profiles; database settings from environment variables only; no exception messages in the log.
 - Interfaces: `GET /api/v1/hello` and `GET /actuator/health` as in api-v1; `Clock` bean and `ShopTime.ZONE` for time; feature modules may depend on `foundation` only.
