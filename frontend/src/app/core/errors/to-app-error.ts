@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { AppError, ERROR_MESSAGES } from './app-error';
-import { isFieldError, isProblemDetails, ProblemDetails } from './problem-details';
+import { isFieldError, isProblemDetails, UncheckedProblemDetails } from './problem-details';
 
 export function toAppError(error: unknown): AppError {
   if (error instanceof AppError) {
@@ -18,8 +18,7 @@ export function toAppError(error: unknown): AppError {
   return fromUnknownBody(error.status);
 }
 
-// Only the title and status are checked up front, so each optional member is checked here.
-function fromProblem(status: number, problem: ProblemDetails): AppError {
+function fromProblem(status: number, problem: UncheckedProblemDetails): AppError {
   const { detail, code, errors } = problem;
   const message = typeof detail === 'string' && detail ? detail : ERROR_MESSAGES.unexpected;
   return new AppError('api', message, {

@@ -34,8 +34,9 @@ module.exports = defineConfig([
           paths: [
             {
               name: '@angular/common',
-              importNames: ['CommonModule', 'DatePipe'],
-              message: 'DatePipe ignores Europe/Warsaw; use DateTimePipe from @shared.',
+              importNames: ['CommonModule', 'DatePipe', 'formatDate'],
+              message:
+                'DatePipe and formatDate ignore Europe/Warsaw; use DateTimePipe from @shared.',
             },
           ],
         },
