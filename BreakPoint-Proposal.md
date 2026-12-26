@@ -131,7 +131,7 @@ Ola is a regular with a "Coffee 20/month" subscription. It is the 1st break.
 | Shared backend code | Done: `Clock` bean, shop time zone, global error handler, module boundary test |
 | Shared frontend code | Done: error interceptor with Polish messages, Warsaw date pipe, start page, "not found" page, PrimeNG theme and Polish texts |
 | Login, roles, permissions | Done; staff management (create, edit, deactivate accounts) is next (TASK-009) |
-| Layout and navigation | Done: sidebar, breadcrumbs, bottom menu on phones, dark navy theme |
+| Layout and navigation | Done: top bar, sidebar with groups, breadcrumbs, bottom menu on phones, dark navy theme with status colours |
 | `Money`, live updates, list framework, example feature | Not started |
 | Modules A, B, C, D | Empty backend packages only |
 
@@ -275,7 +275,7 @@ Items marked * are planned, not configured yet.
 
 - `LOCALE_ID` pl, Polish locale data, default currency PLN.
 - Dates shown in Europe/Warsaw with the `appDateTime` pipe. Angular's `DatePipe` ignores zone names and is blocked by a lint rule.
-- PrimeNG Polish translations, one shared theme: Aura with the dark soft navy colours, Open Sans. Forms open in dialogs, lists have thin lines and no pictures, buttons are outlined or plain text.
+- PrimeNG Polish translations, one shared theme: Aura in dark navy with PrimeNG's status colours (meanings: frontend/README.md), Open Sans; layout after the template Sakai, in own code. Forms open in dialogs, lists have thin lines and no pictures, buttons are outlined or plain text.
 - One environment file per environment: `environment.dev.ts`, `environment.test.ts`, `environment.prod.ts`, selected by build configuration.
 - Dev proxy to the backend.
 - Interceptors: turn every failed request into one `AppError` with a Polish message; attach and refresh the JWT.

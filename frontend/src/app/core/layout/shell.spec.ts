@@ -122,8 +122,8 @@ describe('Shell top bar', () => {
     (await nextRequest(LOGOUT)).flush(null);
   });
 
-  // jsdom has no layout: that the button stays on screen was checked in a browser.
-  it('shouldKeepTheLogoutButton_whenTheNameIsVeryLong', async () => {
+  // jsdom has no layout: that it is cut on screen and leaves room for logout was checked in a browser.
+  it('shouldKeepTheWholeNameInThePage_whenItIsVeryLong', async () => {
     const lastName = 'Brzęczyszczykiewicz-'.repeat(5);
 
     await render('/', [], { lastName });

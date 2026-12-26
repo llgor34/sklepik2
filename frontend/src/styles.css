@@ -10,7 +10,6 @@
   /* PrimeNG's palette. The fallback serves the start screen, shown before PrimeNG adds it. */
   --bp-accent: var(--p-blue-400, #60a5fa);
   --bp-success: var(--p-green-400, #4ade80);
-  --bp-warning: var(--p-orange-400, #fb923c);
   --bp-danger: var(--p-red-400, #f87171);
   /* Height of the frame's top bar. */
   --bp-topbar: calc(4rem + env(safe-area-inset-top));
@@ -29,7 +28,7 @@
 /* Keeps a focused element clear of the top bar and the bottom menu. */
 html {
   scroll-padding-top: calc(var(--bp-topbar) + 0.5rem);
-  scroll-padding-bottom: 5rem;
+  scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
 }
 
 body {
@@ -109,13 +108,4 @@ a.p-button {
     padding: 1.5rem;
     border-radius: 6px;
   }
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
