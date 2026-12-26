@@ -1,5 +1,5 @@
 # Guards in CI: guard tests and a secret scan of the pull request.
-# The job name "pipeline complete" is the required check in the main ruleset (ADR-003);
+# The job name "pipeline complete" is the required check in the main ruleset (docs/areas/guards.md);
 # renaming it blocks every merge until the ruleset is changed too.
 name: guard checks
 

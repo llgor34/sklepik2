@@ -10,7 +10,7 @@ The main session follows [CLAUDE.md](CLAUDE.md); agents are defined in `.claude/
 |---|---|---|
 | main session (the Claude the user talks to) | 1, 4, small tasks | `docs/`, small fixes anywhere; guards, CI, agents and skills only with user approval |
 | implementer (full-stack) | 2, fixes in 3 | all application code and tests the task needs; dependency files after approval |
-| reviewer | 3 | `reviews/review-NNN.md`, `reviews/security-NNN.md` |
+| reviewer | 3 | nothing; its findings are its report, what is not fixed goes to the backlog in the task file |
 
 ## Workflow (spec §12)
 1 plan (**user approves**) → 2 build: code and tests together → 3 review: one full review, fixes, one re-check of the fixes only → 4 docs and pull request (**user merges**).
@@ -22,7 +22,7 @@ Small tasks (typo, one-place fix, docs) are done by the main session directly. W
 - **Subagents never run git commands that change history** (commit, push, checkout…). The main session commits.
 - **Push and merge:** push `task/NNN-short-name` branches any time. Never push to `main` or force-push; merge through a pull request when the four steps are done and no must-fix finding is open.
 - **Tests:** written alongside the code, expected results from the spec; never skipped, focused or weakened to pass.
-- **Dependencies:** installing/building is fine; adding or upgrading one needs user approval (record in `docs/decisions/DEPENDENCIES.md`).
+- **Dependencies:** installing/building is fine; adding or upgrading one needs user approval in the task's plan; the versions live in `pom.xml` and `package.json`.
 - **Secrets:** never read or write `.env`, keys, credentials; invented test data only.
 - **Guard blocked or asked?** Load skill `guard-blocked`. Never retry in another form, never bypass (`--no-verify`, `--force`).
 - **Decisions** (§13): the main session decides local, reversible, convention-covered matters; interface/spec/scope changes, disagreements, security trade-offs and new dependencies go to the user.

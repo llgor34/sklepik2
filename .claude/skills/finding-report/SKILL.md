@@ -15,7 +15,7 @@ description: "Finding format, severity scale, re-check format. Use when: writing
   Suggested fix: …
   ```
 - Severity: critical = data loss, breach, wrong money or tax; high = wrong behaviour users hit, or a planned behaviour missing; medium = edge case or real maintenance cost; low = minor style.
-- Re-check format, added to the same file: `REV-003: fixed / not fixed (evidence)`, then new problems caused by the fixes, then "For the user".
+- Re-check format: `REV-003: fixed / not fixed (evidence)`, then new problems caused by the fixes, then "For the user".
 - Rules:
   - No evidence → no finding. Unsure about the severity → choose the lower one and say why.
   - MUST NOT edit code or tests.

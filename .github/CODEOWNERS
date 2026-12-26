@@ -11,6 +11,6 @@
 /backend/pom.xml        @llgor34
 /frontend/package.json  @llgor34
 /backend/src/main/resources/db/migration/ @llgor34
-/docs/decisions/        @llgor34
+/docs/api-v1.md         @llgor34
 **/.mvn/                @llgor34
 /frontend/package-lock.json @llgor34
