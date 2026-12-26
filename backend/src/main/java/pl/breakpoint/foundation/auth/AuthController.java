@@ -36,8 +36,11 @@ class AuthController {
   @PublicEndpoint
   @PostMapping("/login")
   ResponseEntity<TokenResponse> login(
-      @Valid @RequestBody LoginRequest login, HttpServletRequest request) {
-    return answer(logins.login(login.username(), login.password(), request.getRemoteAddr()));
+      @Valid @RequestBody LoginRequest login,
+      @CookieValue(name = RefreshCookie.NAME, required = false) String previousToken,
+      HttpServletRequest request) {
+    return answer(
+        logins.login(login.username(), login.password(), request.getRemoteAddr(), previousToken));
   }
 
   @PublicEndpoint

@@ -5,6 +5,7 @@ import { answer, fail, nextRequest, settle, typedPassword } from './auth-testing
 import { Session } from './session';
 import {
   configureSession,
+  refuseAgain,
   fakeStorage,
   loggedIn,
   LOGIN,
@@ -47,6 +48,7 @@ describe('Session restore', () => {
     const { session, request } = await restore();
 
     fail(request, 401, 'SESSION_EXPIRED');
+    await refuseAgain();
     await session.whenKnown();
 
     expect(session.status()).toBe('anonymous');
@@ -208,6 +210,7 @@ describe('Session renew that fails', () => {
 
     const renewed = session.renew(session.credentials());
     fail(await nextRequest(REFRESH), 401, 'SESSION_EXPIRED');
+    await refuseAgain();
 
     expect(await renewed).toBeNull();
     expect(session.notice()).toBe('expired');
@@ -262,5 +265,69 @@ describe('Session without Web Locks', () => {
     expect(session.status()).toBe('anonymous');
     await settle(550);
     none(REFRESH);
+  });
+});
+
+describe('Session and a reload during a refresh (REV-002)', () => {
+  it('shouldTryOnceMore_whenRefusedEvenWithWebLocks', async () => {
+    const session = TestBed.inject(Session);
+    session.restore();
+    fail(await nextRequest(REFRESH), 401, 'SESSION_EXPIRED');
+    await settle(550);
+
+    TestBed.inject(HttpTestingController).expectOne(REFRESH).flush(answer('jwt-two'));
+    await session.whenKnown();
+
+    expect(session.status()).toBe('authenticated');
+  });
+
+  it('shouldLetRequestsOutliveThePage_whenAskingTheCookieEndpoints', async () => {
+    const session = TestBed.inject(Session);
+    const signedIn = session.signIn(CREDENTIALS);
+    const login = await nextRequest(LOGIN);
+    login.flush(answer('jwt-one'));
+    await signedIn;
+    const renewed = session.renew(session.credentials());
+    const refresh = await nextRequest(REFRESH);
+    refresh.flush(answer('jwt-two'));
+    await renewed;
+    session.signOut();
+    const logout = await nextRequest(LOGOUT);
+
+    expect([login, refresh, logout].map(({ request }) => request.keepalive)).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+});
+
+describe('Session retry delay', () => {
+  const openedAs = (type: string) =>
+    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type } as never]);
+  afterEach(() => vi.restoreAllMocks());
+
+  async function refusedOnce() {
+    TestBed.inject(Session).restore();
+    fail(await nextRequest(REFRESH), 401, 'SESSION_EXPIRED');
+    await settle(200);
+  }
+
+  // Nobody without a session should wait noticeably for the login page.
+  it('shouldRetrySoon_whenThePageWasOpened', async () => {
+    openedAs('navigate');
+
+    await refusedOnce();
+
+    fail(TestBed.inject(HttpTestingController).expectOne(REFRESH), 401, 'SESSION_EXPIRED');
+  });
+
+  it.each(['reload', 'back_forward'])('shouldWaitLonger_whenThePageCameBy %s', async (type) => {
+    openedAs(type);
+
+    await refusedOnce();
+
+    none(REFRESH);
+    await refuseAgain();
   });
 });

@@ -26,5 +26,5 @@ export function loginErrorMessage(error: AppError): string {
   if (error.code === 'TOO_MANY_ATTEMPTS') {
     return `Zbyt wiele nieudanych prób. Spróbuj ponownie ${waitText(error.retryAfterSeconds)}.`;
   }
-  return error.message;
+  return error.fieldErrors[0]?.message ?? error.message;
 }

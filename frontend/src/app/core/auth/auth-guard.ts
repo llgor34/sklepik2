@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateChildFn, CanActivateFn, RedirectCommand, Router } from '@angular/router';
 import { PageData } from './page-data';
-import { returnUrlParams } from './return-url';
+import { returnUrlParams, safeReturnUrl } from './return-url';
 import { Session } from './session';
 
 export const FORBIDDEN_PATH = 'brak-dostepu';
@@ -21,9 +21,11 @@ export const authGuard: CanActivateChildFn = async (route, state) => {
   return true;
 };
 
-export const anonymousOnlyGuard: CanActivateFn = async () => {
+export const anonymousOnlyGuard: CanActivateFn = async (route) => {
   const session = inject(Session);
   const router = inject(Router);
   await session.whenKnown();
-  return session.user() ? router.createUrlTree(['/']) : true;
+  return session.user()
+    ? router.parseUrl(safeReturnUrl(route.queryParamMap.get('returnUrl')))
+    : true;
 };

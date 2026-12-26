@@ -5,9 +5,9 @@ import java.time.Clock;
 import java.time.Duration;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -24,7 +24,8 @@ class JwtConfig {
 
   private final SecretKey key;
 
-  JwtConfig(@Value("${BREAKPOINT_JWT_KEY:}") String configured) {
+  JwtConfig(ConfigurableEnvironment environment) {
+    String configured = RawSettings.get(environment, "BREAKPOINT_JWT_KEY");
     byte[] bytes = configured.getBytes(StandardCharsets.UTF_8);
     if (bytes.length < MIN_KEY_BYTES) {
       throw new IllegalStateException(

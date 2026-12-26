@@ -165,6 +165,60 @@ class RefreshAndLogoutTest extends AuthIntegrationTest {
         .isEqualTo(1);
   }
 
+  @Test
+  void shouldEndTheLoginOfTheCookie_whenSomebodyLogsInAgain() throws Exception {
+    Account account = account(Role.CASHIER);
+    Login old = signIn(account);
+    Login elsewhere = signIn(account);
+
+    Login.of(loginWithCookie(account(Role.MANAGER), PASSWORD, old.refreshToken()));
+
+    assertSessionExpired(refresh(old.refreshToken()));
+    assertThat(statusOfMe(old.accessToken())).isEqualTo(401);
+    Login.of(refresh(elsewhere.refreshToken()));
+  }
+
+  @Test
+  void shouldEndTheLogin_whenTheCookieSentAlongIsAlreadyUsed() throws Exception {
+    Account account = account(Role.CASHIER);
+    Login first = signIn(account);
+    Login second = Login.of(refresh(first.refreshToken()));
+
+    Login.of(loginWithCookie(account, PASSWORD, first.refreshToken()));
+
+    assertSessionExpired(refresh(second.refreshToken()));
+  }
+
+  @Test
+  void shouldEndNothing_whenThePasswordIsWrong() throws Exception {
+    Account account = account(Role.CASHIER);
+    Login old = signIn(account);
+
+    MvcResult result = loginWithCookie(account, "wrong", old.refreshToken());
+
+    assertThat(result.getResponse().getStatus()).isEqualTo(401);
+    assertThat(result.getResponse().getHeader(HttpHeaders.SET_COOKIE)).isNull();
+    assertThat(statusOfMe(old.accessToken())).isEqualTo(200);
+    Login.of(refresh(old.refreshToken()));
+  }
+
+  @Test
+  void shouldLogIn_whenTheCookieSentAlongIsUnknownOrExpired() throws Exception {
+    Account account = account(Role.CASHIER);
+    Login old = signIn(account);
+    clock.advance(Duration.ofHours(13));
+
+    Login.of(loginWithCookie(account, PASSWORD, old.refreshToken()));
+    Login.of(loginWithCookie(account, PASSWORD, "unknown"));
+  }
+
+  private MvcResult loginWithCookie(Account account, String password, String refreshToken)
+      throws Exception {
+    String body =
+        "{\"username\": \"%s\", \"password\": \"%s\"}".formatted(account.username(), password);
+    return mvc.perform(loginRequest(body, ADDRESS).cookie(cookie(refreshToken))).andReturn();
+  }
+
   private int count(String from) {
     return jdbc.queryForObject("SELECT COUNT(*) FROM " + from, Integer.class);
   }

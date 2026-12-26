@@ -26,7 +26,11 @@ class LoginService {
     this.dummyHash = passwords.encode(SecretTokens.random());
   }
 
-  SessionTokens login(String username, String password, String address) {
+  /**
+   * @param previousToken the refresh token the client still holds, or null. A correct password ends
+   *     its login, so that no older login stays open in that browser.
+   */
+  SessionTokens login(String username, String password, String address, String previousToken) {
     String name = Usernames.normalise(username);
     limiter
         .tryAcquire(name, address)
@@ -35,6 +39,10 @@ class LoginService {
         });
     Account account = check(name, password).orElseThrow(AuthExceptions.InvalidCredentials::new);
     limiter.clear(name, address);
+    // Separate transactions, so no locks are held from one step to the next.
+    if (previousToken != null) {
+      sessions.end(previousToken);
+    }
     sessions.deleteExpired();
     return sessions.open(account);
   }

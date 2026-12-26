@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
@@ -28,18 +29,28 @@ class EndpointMarkTest extends AuthIntegrationTest {
   private RequestMappingHandlerMapping mappings;
 
   @Test
-  void shouldHaveExactlyOneMark_whenAnEndpointBelongsToTheApplication() {
-    List<Method> endpoints = endpoints().map(e -> e.getValue().getMethod()).toList();
+  void shouldHaveExactlyOneGuardedMark_whenAnEndpointBelongsToTheApplication() {
+    List<Endpoint> endpoints =
+        endpoints()
+            .map(e -> new Endpoint(e.getValue().getBeanType(), e.getValue().getMethod()))
+            .toList();
 
     assertThat(endpoints).hasSizeGreaterThanOrEqualTo(5);
     assertThat(wronglyMarked(endpoints)).isEmpty();
   }
 
   @Test
-  void shouldReportTheEndpoint_whenItHasNoMark() {
-    List<Method> fixture = Arrays.asList(Fixture.class.getDeclaredMethods());
+  void shouldReportTheEndpoint_whenItHasNoMarkOrTheProxyWouldSkipIt() {
+    assertThat(wronglyMarked(endpointsOf(Fixture.class)))
+        .extracting(endpoint -> endpoint.method().getName())
+        .containsExactlyInAnyOrder("unmarked", "privateOne", "finalOne", "staticOne");
+  }
 
-    assertThat(wronglyMarked(fixture)).extracting(Method::getName).containsExactly("unmarked");
+  @Test
+  void shouldReportTheEndpoint_whenTheControllerIsFinal() {
+    assertThat(wronglyMarked(endpointsOf(FinalFixture.class)))
+        .extracting(endpoint -> endpoint.method().getName())
+        .containsExactly("inFinalClass");
   }
 
   @Test
@@ -72,14 +83,31 @@ class EndpointMarkTest extends AuthIntegrationTest {
             || !type.getEnclosingClass().getName().endsWith("Test"));
   }
 
-  private static List<Method> wronglyMarked(List<Method> endpoints) {
-    return endpoints.stream()
-        .filter(method ->
-            Stream.of(RequiresPermission.class, AnyLoggedInUser.class, PublicEndpoint.class)
-                    .filter(mark -> isMarked(method, mark))
-                    .count()
-                != 1)
+  private static List<Endpoint> endpointsOf(Class<?> controller) {
+    return Arrays.stream(controller.getDeclaredMethods())
+        .map(method -> new Endpoint(controller, method))
         .toList();
+  }
+
+  private static List<Endpoint> wronglyMarked(List<Endpoint> endpoints) {
+    return endpoints.stream()
+        .filter(endpoint -> marks(endpoint.method()) != 1 || escapesTheProxy(endpoint))
+        .toList();
+  }
+
+  private static long marks(Method method) {
+    return Stream.of(RequiresPermission.class, AnyLoggedInUser.class, PublicEndpoint.class)
+        .filter(mark -> isMarked(method, mark))
+        .count();
+  }
+
+  // The permission check is done by a subclass, which cannot override these.
+  private static boolean escapesTheProxy(Endpoint endpoint) {
+    int method = endpoint.method().getModifiers();
+    return Modifier.isPrivate(method)
+        || Modifier.isFinal(method)
+        || Modifier.isStatic(method)
+        || Modifier.isFinal(endpoint.controller().getModifiers());
   }
 
   private static boolean isMarked(
@@ -104,5 +132,26 @@ class EndpointMarkTest extends AuthIntegrationTest {
     @RequiresPermission(Permission.ORDER_VIEW)
     @GetMapping("/fixture/guarded")
     void guarded() {}
+
+    @AnyLoggedInUser
+    @GetMapping("/fixture/private")
+    private void privateOne() {}
+
+    @AnyLoggedInUser
+    @GetMapping("/fixture/final")
+    final void finalOne() {}
+
+    @AnyLoggedInUser
+    @GetMapping("/fixture/static")
+    static void staticOne() {}
   }
+
+  static final class FinalFixture {
+
+    @AnyLoggedInUser
+    @GetMapping("/fixture/in-final-class")
+    void inFinalClass() {}
+  }
+
+  private record Endpoint(Class<?> controller, Method method) {}
 }

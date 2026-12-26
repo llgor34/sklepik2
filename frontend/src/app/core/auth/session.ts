@@ -7,6 +7,8 @@ import { AuthApi } from './auth-api';
 import { AuthChannel, AuthMessage } from './auth-channel';
 import { AuthLock } from './auth-lock';
 import { AuthResponse, Credentials, Permission, User } from './auth-models';
+import { clearLogoutPending, isLogoutPending, markLogoutPending } from './logout-pending';
+import { REUSE_RETRY_MS } from './reuse-retry-delay';
 import { returnUrlParams } from './return-url';
 
 /** `unknown`: the session is being restored; `unavailable`: the server could not be asked. */
@@ -19,8 +21,8 @@ export interface SentCredentials {
   readonly login: number;
 }
 
-// Without a lock shared by tabs, another tab may have used the same cookie a moment ago.
-export const REUSE_RETRY_MS = 500;
+// The cookie may have been used a moment ago, by another tab or by this one just before a reload.
+const REFRESH_ATTEMPTS = 2;
 
 /** The login of this tab. The access token lives only here, in memory. */
 @Injectable({ providedIn: 'root' })
@@ -29,6 +31,7 @@ export class Session {
   private readonly lock = inject(AuthLock);
   private readonly channel = inject(AuthChannel);
   private readonly router = inject(Router);
+  private readonly retryDelay = inject(REUSE_RETRY_MS);
 
   private accessToken: string | null = null;
   private login = 0;
@@ -84,6 +87,7 @@ export class Session {
     this.currentNotice.set(null);
     return this.lock.run(async () => {
       const response = await firstValueFrom(this.api.login(credentials));
+      clearLogoutPending();
       this.login++;
       this.apply(response);
       this.channel.send({ type: 'session', session: response });
@@ -93,13 +97,15 @@ export class Session {
   signOut(): void {
     this.end();
     const login = this.login;
+    // Stored before asking, so that a reload cannot restore a session the server has not ended.
+    markLogoutPending();
     this.channel.send({ type: 'logout' });
     void this.router.navigateByUrl('/login');
     // Queued after a running refresh, so that the newest cookie is the one that gets ended.
-    this.lock
-      .run(() => firstValueFrom(this.api.logout()))
-      .catch(() => {
-        if (login === this.login) {
+    void this.lock
+      .run(() => this.sendLogout())
+      .then((confirmed) => {
+        if (!confirmed && login === this.login) {
           this.currentNotice.set('logout-unconfirmed');
         }
       });
@@ -153,11 +159,14 @@ export class Session {
       if (outdated()) {
         return;
       }
-      const response = await this.requestRefresh(outdated);
+      const response = isLogoutPending() ? null : await this.requestRefresh(outdated);
       if (outdated()) {
         return;
       }
-      if (response) {
+      // Checked again, as another tab may have logged out while the server was answering.
+      if (isLogoutPending()) {
+        await this.finishLogout();
+      } else if (response) {
         this.apply(response);
         this.channel.send({ type: 'session', session: response });
       } else {
@@ -166,9 +175,32 @@ export class Session {
     });
   }
 
+  private async sendLogout(): Promise<boolean> {
+    try {
+      await firstValueFrom(this.api.logout());
+    } catch {
+      return false;
+    }
+    clearLogoutPending();
+    return true;
+  }
+
+  /** Completes a logout that the server has not confirmed; never refreshes. */
+  private async finishLogout(): Promise<void> {
+    if (this.status() === 'authenticated') {
+      this.end();
+      void this.router.navigateByUrl('/login');
+    }
+    const confirmed = await this.sendLogout();
+    // At start-up the session stays unknown until here, so the login page opens with the notice.
+    this.end();
+    if (!confirmed) {
+      this.currentNotice.set('logout-unconfirmed');
+    }
+  }
+
   /** `null` means that the server ended the session; other failures are thrown. */
   private async requestRefresh(outdated: () => boolean): Promise<AuthResponse | null> {
-    const attempts = this.lock.sharedByTabs ? 1 : 2;
     for (let attempt = 1; ; attempt++) {
       try {
         return await firstValueFrom(this.api.refresh());
@@ -176,10 +208,10 @@ export class Session {
         if (toAppError(error).status !== 401) {
           throw error;
         }
-        if (attempt === attempts) {
+        if (attempt === REFRESH_ATTEMPTS) {
           return null;
         }
-        await new Promise((resolve) => setTimeout(resolve, REUSE_RETRY_MS));
+        await new Promise((resolve) => setTimeout(resolve, this.retryDelay));
         if (outdated()) {
           return null;
         }
@@ -227,7 +259,7 @@ export class Session {
       if (loggedIn) {
         void this.router.navigateByUrl('/login');
       }
-    } else if (loggedIn) {
+    } else if (loggedIn && !isLogoutPending()) {
       // The cookie is shared, so this tab now works for whoever the other tab works for.
       this.apply(message.session);
     }

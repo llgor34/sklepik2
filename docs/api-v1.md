@@ -25,6 +25,7 @@ Response `200`, sets the cookie:
 }
 ```
 - `expiresIn`: seconds. `role`: `ADMIN`, `MANAGER`, `CASHIER`, `KITCHEN`. `permissions`: names as in the backend enum.
+- After a correct password, the login belonging to a `breakpoint_refresh` cookie sent with the request is ended, also when that token was already used. A refused login ends nothing; an unknown or expired cookie is ignored.
 - Errors: 400 `BAD_REQUEST` with `errors`, 401 `INVALID_CREDENTIALS`, 429 `TOO_MANY_ATTEMPTS` with a `Retry-After` header in seconds.
 
 ### `POST /api/v1/auth/refresh`
@@ -61,7 +62,8 @@ RFC 9457 Problem Details, `Content-Type: application/problem+json`:
 - `title`, `status`, `instance` always present; `detail` is a Polish message safe to show (no stack traces, no personal data).
 - `code`: stable UPPER_SNAKE identifier the frontend may switch on; `errors`: only for validation failures (400), else omitted.
 - Every endpoint may return 401 `UNAUTHENTICATED` (no, wrong or expired access token, or inactive account) and 403 `FORBIDDEN` (permission missing).
+- A request body may be at most 64 KB (65 536 bytes); a larger one gets 413 `PAYLOAD_TOO_LARGE`.
 
 ## Change log
-- 1.1 (2026-12-26): login, refresh, logout, me, error codes 401, 403 and 429; `hello` needs a login.
+- 1.1 (2026-12-26): login, refresh, logout, me, error codes 401, 403, 413 and 429; `hello` needs a login.
 - 1.0 (2026-12-23): hello endpoint, error format, transport.

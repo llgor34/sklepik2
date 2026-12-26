@@ -55,6 +55,14 @@ While there is no account at all, the start creates an Admin from `BREAKPOINT_AD
 most 50 characters) and `BREAKPOINT_ADMIN_PASSWORD` (at least 12 characters, at most 72 bytes) and
 fails without them. Later starts ignore both, so remove the password from the environment.
 
+### Request size
+
+A request body may have at most 64 KB (413 `PAYLOAD_TOO_LARGE`), with or without `Content-Length`
+(`foundation/web/BodyLimitFilter`). Multipart is off; an upload endpoint has to turn it on and get
+its own limit there.
+
+The three secrets are taken exactly as written: `${...}` and `#{...}` in them mean nothing.
+
 ### Attempt limit
 
 Five wrong passwords for one username from one address within 5 minutes block that pair for

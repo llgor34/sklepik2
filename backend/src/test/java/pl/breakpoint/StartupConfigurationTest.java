@@ -3,8 +3,16 @@ package pl.breakpoint;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -117,6 +125,43 @@ class StartupConfigurationTest {
     assertThatThrownBy(() -> start(complete("--BREAKPOINT_JWT_KEY=" + shortKey)))
         .hasStackTraceContaining("BREAKPOINT_JWT_KEY must be set and have at least 32 bytes.")
         .satisfies(error -> assertThat(trace(error)).doesNotContain(shortKey));
+  }
+
+  // A generated password may well contain these; they are data, not expressions.
+  @ParameterizedTest
+  @ValueSource(strings = {"${x}", "#{1+1}", "${MARIADB_USER}"})
+  void shouldTakeTheSecretsLiterally_whenTheyLookLikeExpressions(String expression)
+      throws Exception {
+    String password = TestSecrets.random(12) + expression;
+    String key = TestSecrets.random(32) + expression;
+    PrintStream console = System.out;
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+    System.setOut(new PrintStream(output, true, StandardCharsets.UTF_8));
+
+    try (ConfigurableApplicationContext context =
+        start(complete("--BREAKPOINT_ADMIN_PASSWORD=" + password, "--BREAKPOINT_JWT_KEY=" + key))) {
+      assertThat(loginStatus(context, password)).isEqualTo(200);
+    } finally {
+      System.setOut(console);
+    }
+
+    assertThat(output.toString(StandardCharsets.UTF_8)).doesNotContain(password, key);
+  }
+
+  private static int loginStatus(ConfigurableApplicationContext context, String password)
+      throws IOException, InterruptedException {
+    String port = context.getEnvironment().getProperty("local.server.port");
+    String body =
+        "{\"username\": \"%s\", \"password\": \"%s\"}"
+            .formatted(TestSecrets.ADMIN_USERNAME, password);
+    HttpRequest request =
+        HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/auth/login"))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body))
+            .build();
+    try (HttpClient client = HttpClient.newBuilder().proxy(HttpClient.Builder.NO_PROXY).build()) {
+      return client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+    }
   }
 
   /** Everything the dev profile needs; a later argument replaces an earlier one. */
