@@ -7,5 +7,7 @@ Must fix: none | Waiting for user: merge
 ## Plan
 Approved by the user on 2026-12-26: remove `docs/decisions/` and `reviews/`, keep the API contract and the reasons still needed. What changed is in `docs/CHANGELOG.md`.
 
+The user also asked for the spec to match the current code; planned features stay and are marked as planned.
+
 ## Backlog
 None.
