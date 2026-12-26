@@ -1,4 +1,4 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { AppError, ERROR_MESSAGES } from '@core/errors/app-error';
 import { toAppError } from '@core/errors/to-app-error';
 
@@ -109,4 +109,26 @@ describe('toAppError without problem details', () => {
     expect(error.kind).toBe('unexpected');
     expect(error.message).toBe(ERROR_MESSAGES.unexpected);
   });
+});
+
+describe('toAppError with Retry-After', () => {
+  const tooMany = (headers: Record<string, string>) =>
+    toAppError(
+      new HttpErrorResponse({
+        status: 429,
+        error: problem({ status: 429 }),
+        headers: new HttpHeaders(headers),
+      }),
+    );
+
+  it('shouldKeepSeconds_whenHeaderIsANumber', () => {
+    expect(tooMany({ 'Retry-After': '300' }).retryAfterSeconds).toBe(300);
+  });
+
+  it.each<Record<string, string>>([{}, { 'Retry-After': 'soon' }, { 'Retry-After': '-1' }])(
+    'shouldHaveNoWait_whenHeadersAre %o',
+    (headers) => {
+      expect(tooMany(headers).retryAfterSeconds).toBeNull();
+    },
+  );
 });

@@ -2,6 +2,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { toAppError } from '@core/errors/to-app-error';
 import { DateTimePipe } from '@shared/date-time/date-time-pipe';
+import { ButtonDirective } from 'primeng/button';
 import { HelloApi, HelloResponse } from './hello-api';
 
 type ViewState =
@@ -10,7 +11,7 @@ type ViewState =
   | { readonly status: 'success'; readonly hello: HelloResponse };
 
 @Component({
-  imports: [DateTimePipe],
+  imports: [ButtonDirective, DateTimePipe],
   selector: 'app-home',
   styleUrl: './home.css',
   templateUrl: './home.html',
