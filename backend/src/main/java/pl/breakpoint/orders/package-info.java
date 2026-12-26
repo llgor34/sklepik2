@@ -1,5 +1,5 @@
 /** Orders and Displays (module D). */
-@ApplicationModule
+@ApplicationModule(allowedDependencies = "foundation")
 package pl.breakpoint.orders;
 
 import org.springframework.modulith.ApplicationModule;

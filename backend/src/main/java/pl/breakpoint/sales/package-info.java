@@ -1,5 +1,5 @@
 /** Sales and Customers (module B). */
-@ApplicationModule
+@ApplicationModule(allowedDependencies = "foundation")
 package pl.breakpoint.sales;
 
 import org.springframework.modulith.ApplicationModule;
