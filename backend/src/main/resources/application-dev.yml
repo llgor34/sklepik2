@@ -1,0 +1,6 @@
+# Local development. Environment variables override these non-secret defaults.
+# The password has no default: set MARIADB_PASSWORD.
+MARIADB_HOST: localhost
+MARIADB_PORT: 3306
+MARIADB_DATABASE: breakpoint
+MARIADB_USER: breakpoint
