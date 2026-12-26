@@ -34,3 +34,6 @@ npm run test:ci  # one test run
 - `src/environments/`: one file per environment, chosen by the build configuration.
 
 Show dates with `appDateTime` (Europe/Warsaw), not Angular's `DatePipe`.
+
+PrimeNG stays on 21.x (MIT) and Angular on 21.x with it: PrimeNG 22 and `-lts` versions need a paid or
+registered licence ([ADR-004](../docs/decisions/ADR-004-primeng-21.md)).

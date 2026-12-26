@@ -26,4 +26,5 @@ Agent roles and rules: [AGENTS.md](../AGENTS.md).
 | Why MariaDB runs in Docker | [decisions/ADR-001-mariadb-in-docker.md](decisions/ADR-001-mariadb-in-docker.md) |
 | Rules on GitHub `main` (PR, checks, bypass) | [decisions/ADR-003-main-ruleset.md](decisions/ADR-003-main-ruleset.md) |
 | Why DB collation is `polish_as_ci` | [decisions/ADR-002-collation-polish-as-ci.md](decisions/ADR-002-collation-polish-as-ci.md) |
+| Why PrimeNG and Angular stay on 21 | [decisions/ADR-004-primeng-21.md](decisions/ADR-004-primeng-21.md) |
 | What changed recently | [CHANGELOG.md](CHANGELOG.md) |
