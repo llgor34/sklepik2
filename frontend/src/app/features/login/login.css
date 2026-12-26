@@ -1,0 +1,102 @@
+/* Phones: the form fills the screen. */
+.login {
+  min-height: 100dvh;
+  padding: calc(3rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right))
+    calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+h1 .pi {
+  color: var(--bp-accent);
+  font-size: 1.5rem;
+}
+
+.lead {
+  margin: 0.5rem 0 1.5rem;
+  color: var(--bp-muted);
+}
+
+p-message {
+  display: block;
+  margin-top: 1rem;
+}
+
+.card > p-message {
+  margin: 0 0 1rem;
+}
+
+label {
+  display: block;
+  margin: 1rem 0 0.25rem;
+  color: var(--bp-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+form > label:first-child {
+  margin-top: 0;
+}
+
+input {
+  width: 100%;
+}
+
+.password {
+  position: relative;
+}
+
+.password input {
+  padding-inline-end: 3.5rem;
+}
+
+.reveal {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 3rem;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--bp-muted);
+  background: none;
+  cursor: pointer;
+}
+
+.reveal:focus-visible {
+  outline-offset: -4px;
+}
+
+.field-error {
+  margin: 0.25rem 0 0;
+  color: var(--bp-danger);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.submit {
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
+/* Tablets and computers: a panel in the middle. */
+@media (min-width: 37.5rem) {
+  .login {
+    display: grid;
+    place-content: center;
+    padding-block: 1rem;
+  }
+
+  .card {
+    width: 25rem;
+    padding: 2rem;
+    border-radius: 6px;
+    background: var(--bp-panel);
+  }
+}
