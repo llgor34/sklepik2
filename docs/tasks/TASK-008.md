@@ -1,7 +1,7 @@
 # TASK-008 | foundation: login with roles
 
 Branch: task/008-login | Owner: llgor34 | Module: L
-Step: 2 build | Reviewed: – | Re-check: no | Paused: no
+Step: 3 review | Reviewed: cc356b0 | Re-check: no | Paused: no
 Must fix: none | Waiting for user: none (plan, design, libraries and models approved 2026-12-26)
 
 ## Plan
