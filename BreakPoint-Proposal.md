@@ -313,7 +313,7 @@ docs/
   MAP.md              always read first · ≤ 60 lines
   areas/<area>.md     one doc per module: behaviour, interfaces, flow · ≤ 150 lines
   uml/<mod>.puml      diagrams per member
-  decisions/          ADR-NNN, CR-NNN (change requests), contracts/
+  api-v1.md           API contract backend ↔ frontend
   CHANGELOG.md        one entry per task, newest first
   tasks/TASK-NNN.md   one file per task: plan, status, backlog
 AGENTS.md             agent roles and rules
@@ -353,7 +353,7 @@ The main session and two agents. The Reviewer never changes code; the Implemente
 |---|---|---|
 | Main session (rules in `CLAUDE.md`) | Plans tasks, starts agents, sorts findings, asks the user, updates docs, commits; does small tasks itself | `docs/`, small fixes |
 | Implementer | Full-stack: migration, backend, frontend and tests for the whole task; accepted fixes | all application code the task needs, dependency files after approval |
-| Reviewer | Bugs, security, spec, tests and quality in one full review; then re-checks the fixes | `reviews/review-NNN.md`, `reviews/security-NNN.md` |
+| Reviewer | Bugs, security, spec, tests and quality in one full review; then re-checks the fixes | Nothing; findings are its report |
 
 ### Push and merge rule
 
@@ -487,7 +487,7 @@ Log in → add a product → sell it → see the order on the kitchen board.
 | D | Order with a daily number from each sale; board with New → In progress → Done, live | Breaks, TV, grouping |
 | C | Today's revenue and number of sales, from the same event | Reports, PDF, dashboard |
 
-Order: L first; then A and B agree the product and `SaleCompleted` shapes in `docs/decisions/contracts/`; then A–D work in parallel. In this phase the board shows every sale; from the MVP on, only sales with articles create orders (§03).
+Order: L first; then A and B agree the product and `SaleCompleted` shapes in `docs/`; then A–D work in parallel. In this phase the board shows every sale; from the MVP on, only sales with articles create orders (§03).
 
 ### MVP and stretch
 

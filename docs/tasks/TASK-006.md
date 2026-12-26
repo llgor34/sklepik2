@@ -1,7 +1,7 @@
 # TASK-006 | foundation: frontend skeleton
 
 Branch: task/006-frontend-skeleton (on top of TASK-005) | Owner: llgor34 | Module: L
-Step: 4 merge (after TASK-005) | Reviewed: 5fad2af (reviews/review-006.md) | Re-check: not needed (no must-fix) | Paused: no
+Step: 4 merge (after TASK-005) | Reviewed: 5fad2af | Re-check: not needed (no must-fix) | Paused: no
 Must fix: none | Waiting for user: none
 
 ## Plan
@@ -12,7 +12,7 @@ Code:
 - Locale pl, currency PLN, dates shown in Europe/Warsaw; environment files dev, test, prod; dev proxy `/api` → `localhost:8080`.
 - Start page calling `GET /api/v1/hello` with loading, error (with retry) and success states; unknown address → Polish "not found" page.
 - Interceptor turning API errors into Polish messages.
-- PrimeNG 21 with the Aura theme (light) and Polish texts; Angular 21 because of it ([ADR-004](../decisions/ADR-004-primeng-21.md)).
+- PrimeNG 21 with the Aura theme (light) and Polish texts; Angular 21 because of it (see `frontend/README.md`).
 - Scripts `lint`, `test:ci`, `build` (used by CI).
 
 Last part (done 2026-12-26, 64 tests): Vitest tests for the above, `npm ci`, lint, build, check in a browser on desktop, tablet and phone widths.
@@ -28,4 +28,4 @@ Models: implementer = Sonnet, reviewer = Opus.
 - Guard bug (needs user approval, skill `guard-maintenance`): `scripts/guards/lib/glob.mjs:20` crashes on some bracketed text in commands ("Range out of order in character class") and so blocks harmless commands.
 - REV-002 (medium): no message when a page file cannot be loaded (network off, new deployment); fix with the layout task.
 - REV-005 (low): no PrimeNG component or theme colour used yet; fix with the login or layout task.
-- REV-008 (low): advisories in build tools, none in the shipped app. The user approved updating `tar` and `glob`, but the fixed versions are majors that the Angular 21 tools do not accept (ADR-004).
+- REV-008 (low): advisories in build tools, none in the shipped app. The user approved updating `tar` and `glob`, but the fixed versions are majors that the Angular 21 tools do not accept.

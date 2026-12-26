@@ -14,10 +14,9 @@ Java 25 LTS, Node 26 LTS (npm 12), Maven. Developers use Windows.
 - Port is bound to 127.0.0.1 only.
 
 ## Settings code MUST respect
-- Collation `utf8mb4_uca1400_polish_as_ci` for server, database and connections
-  ([ADR-002](../decisions/ADR-002-collation-polish-as-ci.md)): Polish sorting, accent-sensitive
+- Collation `utf8mb4_uca1400_polish_as_ci` for server, database and connections: Polish sorting, accent-sensitive
   (`'Łukasz' ≠ 'Lukasz'`), case-insensitive (`'ola' = 'Ola'`, also in UNIQUE keys).
-  A column that must be case-sensitive sets `utf8mb4_bin` in its Flyway migration.
+  A column that must be case-sensitive sets `utf8mb4_bin` in its Flyway migration. Searching "lukasz" does not find "Łukasz".
 - Session time zone is UTC (`+00:00`): `NOW()` = `UTC_TIMESTAMP()`. The container clock
   (Europe/Warsaw, spec §08 Docker) only affects log timestamps. Backend MUST also pin UTC
   (`hibernate.jdbc.time_zone: UTC`) and take "now" from the `Clock` bean; Warsaw time only for display.
@@ -36,5 +35,3 @@ Java 25 LTS, Node 26 LTS (npm 12), Maven. Developers use Windows.
 - `localhost` is the sandbox itself. The developer's DB is at `host.docker.internal:3306`
   (needs firewall approval for `localhost:3306`, already granted for sandbox `sklepik-init`).
 - Do not start a second DB container in the sandbox when the host DB is reachable.
-
-Key decisions: [ADR-001](../decisions/ADR-001-mariadb-in-docker.md)
