@@ -14,3 +14,7 @@ The stack in spec §07 is pre-approved as a list of libraries; each concrete ver
 | Spring Modulith | 2.2.0 | module boundaries, events (§07) | approved, not built yet | llgor34 (user) | 2026-12-26 |
 | spotless-maven-plugin / google-java-format | 3.12.0 / 1.37.0 | Java formatting (§07) | approved, not built yet | llgor34 (user) | 2026-12-26 |
 | maven-checkstyle-plugin / checkstyle | 3.6.0 / 14.5.0 | size limits (§07, §16) | approved, not built yet | llgor34 (user) | 2026-12-26 |
+| Angular (`@angular/*`; cli and build 22.3.2) | 22.3.4 | frontend framework (§07) | proposed, not built yet | – | – |
+| rxjs / tslib / typescript | 7.8.2 / ^2.3.0 / 6.0.3 | required by Angular | proposed, not built yet | – | – |
+| eslint / angular-eslint / typescript-eslint / prettier | 10.17.0 / 22.9.0 / 8.77.0 / 3.10.3 | code quality (§07) | proposed, not built yet | – | – |
+| vitest / jsdom | 5.1.2 / 31.3.0 | frontend tests (§07) | proposed, not built yet | – | – |
