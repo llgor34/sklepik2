@@ -2,7 +2,7 @@
 
 Branch: task/005-backend-skeleton | Owner: llgor34 | Module: L
 Step: 2 build (code written; not compiled, no tests yet) | Reviewed: – | Re-check: no | Paused: no
-Must fix: none | Waiting for user: dependency versions (DEPENDENCIES.md), start of the test part
+Must fix: none | Waiting for user: start of the test part
 
 ## Plan
 On 2026-12-26 the user asked for code only, with testing and the database left as the last thing. No written plan was approved before the code.
