@@ -10,3 +10,7 @@ The stack in spec §07 is pre-approved as a list of libraries; each concrete ver
 | actions/setup-java | v6.3.0 | CI: Java 25 for the backend build (build workflow) | approved | llgor34 (user) | 2026-12-23 |
 | Maven wrapper (maven-wrapper-plugin) | 3.3.4, script-only | backend build: `./mvnw` | approved | llgor34 (user) | 2026-12-23 |
 | Apache Maven (via wrapper) | 3.9.16 | backend build tool | approved | llgor34 (user) | 2026-12-23 |
+| Spring Boot (parent; manages Flyway, Hibernate, MariaDB driver, test libraries) | 4.2.1 | backend framework (§07) | proposed, not built yet | – | – |
+| Spring Modulith | 2.2.0 | module boundaries, events (§07) | proposed, not built yet | – | – |
+| spotless-maven-plugin / google-java-format | 3.12.0 / 1.37.0 | Java formatting (§07) | proposed, not built yet | – | – |
+| maven-checkstyle-plugin / checkstyle | 3.6.0 / 14.5.0 | size limits (§07, §16) | proposed, not built yet | – | – |

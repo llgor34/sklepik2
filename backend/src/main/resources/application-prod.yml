@@ -1,0 +1,4 @@
+# Production. Every datasource variable is required.
+logging:
+  level:
+    root: info
