@@ -17,7 +17,7 @@
 
 .retry {
   min-height: 48px;
-  border: 1px solid var(--bp-outline);
+  border: 1px solid var(--bp-accent);
   border-radius: 6px;
   color: var(--bp-accent);
   background: none;

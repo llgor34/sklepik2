@@ -40,11 +40,17 @@ npm run test:ci  # one test run
   cookie. Tabs share refreshes (Web Locks, BroadcastChannel) and log out together.
 - A logout the server has not confirmed is marked in `localStorage` and sent again before anything else.
 - A new page goes into `PAGES` in `app.routes.ts` and then needs a login. Its route data (`PageData`)
-  gives the breadcrumb and, optionally, the permission. A menu entry goes into `core/layout/menu.ts`.
-- Give the root element of a page the class `page` (text inset on phones).
+  gives the breadcrumb and, optionally, the permission. A menu entry goes into `core/layout/menu.ts`,
+  with its group, `Sklep` or `Zarządzanie`; a group without entries for the user is not shown.
+- A page is `<div class="page">`, its `h1`, then the content in `<div class="panel">`.
+- The top bar has the user's name and logout on every size. From 1024 px wide there is a sidebar,
+  which the menu button hides, and breadcrumbs; below that, a menu at the bottom.
 - Dark theme only. Colours are written in `src/styles.css`; `core/theme/breakpoint-preset.ts` maps
   PrimeNG to them. Do not write colours in components.
-- Sidebar from 1024 px wide, bottom menu below.
+- Colours have a meaning, the same everywhere, and always come with an icon and a text: blue is the
+  main action and the current page (`primary`), green success, available or ready (`success`), orange
+  a warning or work in progress (`warn`), red an error, sold out or delete (`danger`), light blue
+  something new (`info`), grey done or cancel (`secondary`). Buttons are outlined or text ones.
 
 Show dates with `appDateTime` (Europe/Warsaw), not Angular's `DatePipe`.
 

@@ -1,86 +1,65 @@
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 
-// Only maps PrimeNG's tokens to the colour variables of styles.css.
-const focusRing = { width: '2px', style: 'solid', color: 'var(--bp-focus)', offset: '2px' };
-const plain = { hoverBackground: 'var(--bp-selected)', activeBackground: 'var(--bp-selected)' };
-const field = {
-  background: 'var(--bp-panel)',
-  disabledBackground: 'var(--bp-panel)',
-  filledBackground: 'var(--bp-panel)',
-  filledHoverBackground: 'var(--bp-panel)',
-  filledFocusBackground: 'var(--bp-panel)',
-  borderColor: 'var(--bp-field-border)',
-  hoverBorderColor: 'var(--bp-outline)',
-  focusBorderColor: 'var(--bp-focus)',
-  invalidBorderColor: 'var(--bp-danger)',
-  color: 'var(--bp-text)',
-  disabledColor: 'var(--bp-muted)',
-  placeholderColor: 'var(--bp-muted)',
-  invalidPlaceholderColor: 'var(--bp-danger)',
-  floatLabelColor: 'var(--bp-muted)',
-  floatLabelFocusColor: 'var(--bp-accent)',
-  floatLabelActiveColor: 'var(--bp-muted)',
-  floatLabelInvalidColor: 'var(--bp-danger)',
-  iconColor: 'var(--bp-muted)',
-  shadow: 'none',
+// Only maps PrimeNG's tokens to the colour variables of styles.css and to its own palette.
+const primary = Object.fromEntries(
+  [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((step) => [step, `{blue.${step}}`]),
+);
+
+// Aura builds fields, text, panels, dialogs and the secondary severity from these.
+const surface = {
+  0: 'var(--bp-text)',
+  50: 'var(--bp-text)',
+  100: 'var(--bp-text)',
+  200: 'var(--bp-text)',
+  300: 'var(--bp-muted)',
+  400: 'var(--bp-muted)',
+  500: 'var(--bp-muted)',
+  600: 'var(--bp-field-border)',
+  700: 'var(--bp-line)',
+  800: 'var(--bp-selected)',
+  900: 'var(--bp-panel)',
+  950: 'var(--bp-bg)',
 };
-const overlay = {
-  background: 'var(--bp-dialog)',
-  borderColor: 'var(--bp-dialog-border)',
-  color: 'var(--bp-text)',
-};
+
 const dark = {
-  primary: {
-    color: 'var(--bp-accent)',
-    contrastColor: 'var(--bp-bg)',
-    hoverColor: 'var(--bp-accent)',
-    activeColor: 'var(--bp-accent)',
-  },
+  surface,
   highlight: {
     background: 'var(--bp-selected)',
     focusBackground: 'var(--bp-selected)',
     color: 'var(--bp-text)',
     focusColor: 'var(--bp-text)',
   },
-  formField: field,
-  text: {
-    color: 'var(--bp-text)',
-    hoverColor: 'var(--bp-text)',
-    mutedColor: 'var(--bp-muted)',
-    hoverMutedColor: 'var(--bp-text)',
-  },
-  content: {
-    background: 'var(--bp-bg)',
-    hoverBackground: 'var(--bp-selected)',
-    borderColor: 'var(--bp-line)',
-    color: 'var(--bp-text)',
-    hoverColor: 'var(--bp-text)',
-  },
-  overlay: { select: overlay, popover: overlay, modal: overlay },
+  formField: { invalidBorderColor: 'var(--bp-danger)', shadow: 'none' },
+};
+
+// Aura's hover on outlined and text buttons is too faint to be seen on a panel.
+const tint = (color: string) => ({
+  hoverBackground: `color-mix(in srgb, ${color}, transparent 88%)`,
+  activeBackground: `color-mix(in srgb, ${color}, transparent 82%)`,
+});
+const hover = {
+  primary: tint('{primary.color}'),
+  secondary: tint('{surface.400}'),
+  success: tint('{green.400}'),
+  info: tint('{sky.400}'),
+  warn: tint('{orange.400}'),
+  danger: tint('{red.400}'),
 };
 
 const button = {
-  colorScheme: {
-    dark: {
-      outlined: {
-        primary: { ...plain, borderColor: 'var(--bp-outline)', color: 'var(--bp-accent)' },
-      },
-      text: {
-        primary: { ...plain, color: 'var(--bp-accent)' },
-        secondary: { ...plain, color: 'var(--bp-muted)' },
-        danger: { ...plain, color: 'var(--bp-danger)' },
-      },
-    },
-  },
+  colorScheme: { dark: { outlined: hover, text: hover } },
   root: { paddingX: '1.5rem' },
 };
 
+// Aura's messages are yellow for a warning and blue for information; the statuses are not.
 const message = {
   colorScheme: {
     dark: {
-      error: { simple: { color: 'var(--bp-danger)' } },
+      success: { simple: { color: 'var(--bp-success)' } },
+      info: { simple: { color: '{sky.400}' } },
       warn: { simple: { color: 'var(--bp-warning)' } },
+      error: { simple: { color: 'var(--bp-danger)' } },
     },
   },
   text: { fontWeight: '600' },
@@ -88,7 +67,8 @@ const message = {
 
 export const BreakPointPreset = definePreset(Aura, {
   semantic: {
-    focusRing,
+    primary,
+    focusRing: { width: '2px', style: 'solid', color: 'var(--bp-accent)', offset: '2px' },
     formField: { paddingX: '1rem', paddingY: '0.6875rem', borderRadius: '6px' },
     colorScheme: { dark },
   },

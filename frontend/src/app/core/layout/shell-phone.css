@@ -1,39 +1,23 @@
 /* Phones and upright tablets: full width, the menu at the bottom. */
 @media (max-width: 63.99rem) {
-  :host {
-    flex-direction: column;
-  }
-
-  main {
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-  }
-
+  .toggle,
   .sidebar,
-  .crumbs {
+  .crumbs,
+  .role {
     display: none;
   }
 
-  .bottom {
-    position: sticky;
-    bottom: 0;
-    display: block;
-    border-top: 1px solid var(--bp-line);
-    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: var(--bp-panel);
-  }
-
-  .more {
-    padding: 0.5rem 0 0;
-    border-bottom: 1px solid var(--bp-line);
-  }
-
-  .more .item {
-    border-radius: 0;
+  main {
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
   }
 
   .tabs {
-    flex-direction: row;
-    gap: 0;
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border-top: 1px solid var(--bp-line);
+    background: var(--bp-panel);
   }
 
   .tab {
@@ -44,13 +28,10 @@
     justify-content: center;
     gap: 0.25rem;
     min-height: 4rem;
-    border: 0;
     color: var(--bp-muted);
-    background: none;
     font-size: 0.875rem;
     line-height: 1.25rem;
     text-decoration: none;
-    cursor: pointer;
   }
 
   .tab .pi {

@@ -1,7 +1,7 @@
 # TASK-008 | foundation: login with roles
 
 Branch: task/008-login | Owner: llgor34 | Module: L
-Step: 2 build of the Sakai look (login itself is done and reviewed) | Reviewed: cc356b0 | Re-check: done (8e97a7c, all fixed) | Paused: no
+Step: 3 review of the Sakai look (login itself is done and reviewed) | Reviewed: cc356b0 | Re-check: done (8e97a7c, all fixed) | Paused: no
 Must fix: none | Waiting for user: do not merge before the Sakai look is reviewed
 
 ## Plan
@@ -106,3 +106,4 @@ Fixed as well: SEC-003/REV-004 failed logout, SEC-004 marks on private or final 
 - SEC-007: another website can log a user out, because the answer deletes the cookie even when none was sent. No access is gained; needs a small contract change.
 - `MARIADB_PASSWORD` is read through a placeholder like the secrets in SEC-002; check values with `${`.
 - REV-002, rest: if the answer to a refresh is really lost on the network, the user must log in again. Changing the 10 s rule is a security trade-off.
+- "Więcej" in the bottom menu: build it together with the fifth menu entry.

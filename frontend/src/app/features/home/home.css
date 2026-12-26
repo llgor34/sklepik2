@@ -2,11 +2,17 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  margin-top: 0;
   font-weight: 700;
 }
 
+/* The live regions wrap the text, so the panel cannot trim these margins itself. */
+.panel p:last-child {
+  margin-bottom: 0;
+}
+
 .success {
-  color: var(--bp-accent);
+  color: var(--bp-success);
 }
 
 .error {

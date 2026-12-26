@@ -78,13 +78,23 @@ describe('Login form', () => {
 describe('Login form in use', () => {
   it('shouldShowAndHidePassword_whenButtonPressed', async () => {
     const reveal = page.querySelector('.reveal') as HTMLButtonElement;
+    const icon = () => reveal.querySelector('[aria-hidden=true]')?.classList;
     expect(input('password').type).toBe('password');
+    expect(reveal.getAttribute('aria-label')).toBe('Pokaż hasło');
+    expect(icon()).toContain('pi-eye');
 
     reveal.click();
     await settled();
 
     expect(input('password').type).toBe('text');
     expect(reveal.getAttribute('aria-label')).toBe('Ukryj hasło');
+    expect(icon()).toContain('pi-eye-slash');
+
+    reveal.click();
+    await settled();
+
+    expect(input('password').type).toBe('password');
+    expect(reveal.getAttribute('aria-label')).toBe('Pokaż hasło');
   });
 
   it('shouldSendOnceAndBlockButton_whileWaiting', async () => {
