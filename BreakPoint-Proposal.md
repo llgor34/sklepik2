@@ -1,7 +1,7 @@
 ---
 title: BreakPoint – Project Proposal
 type: project-specification
-version: 2026-12-26 (matches the code after TASK-007)
+version: 2026-12-26 (matches the code after TASK-010)
 language_of_document: English
 language_of_ui: Polish
 team: 4 members (A, B, C, D) + Lead role (one of A–D)
@@ -122,20 +122,22 @@ Ola is a regular with a "Coffee 20/month" subscription. It is the 1st break.
 
 ## §05 Modules and design patterns
 
-### Built so far (TASK-008)
+### Built so far (TASK-010)
 
 | Part | State |
 |---|---|
 | Project setup | Done: Spring Boot and Angular skeletons, Flyway (accounts and logins), formatters, linters, CI, MariaDB in Docker |
 | API | Done: `GET /api/v1/hello`, login, refresh, logout, me, `GET /actuator/health`, one error format |
-| Shared backend code | Done: `Clock` bean, shop time zone, global error handler, module boundary test |
+| Shared backend code | Done: `Clock` bean, shop time zone, `BaseEntity`, global error handler, request size limit, permission marks on endpoints, module boundary test |
 | Shared frontend code | Done: error interceptor with Polish messages, Warsaw date pipe, start page, "not found" page, PrimeNG theme and Polish texts |
 | Login, roles, permissions | Done; staff management (create, edit, deactivate accounts) is next (TASK-009) |
 | Layout and navigation | Done: top bar, sidebar with groups, breadcrumbs, bottom menu on phones, dark navy theme with status colours |
-| `Money`, live updates, list framework, example feature | Not started |
+| `Money`, live updates, list framework, example feature | Not started; divided among the four groups in `docs/TEAM-TASKS.md` |
 | Modules A, B, C, D | Empty backend packages only |
 
-### L – Foundation (Lead, used by every module)
+### L – Foundation (used by every module)
+
+The Lead built the start (login, layout). What is left is divided among the four groups (`docs/TEAM-TASKS.md`).
 
 Built in two parts. **First path (§16) needs only:** project setup, login with roles, `Money`, error handler, one simple list page, basic layout and one live-update channel. Everything else below is added when a module first needs it.
 
@@ -334,6 +336,7 @@ docs/
   MAP.md              always read first · ≤ 60 lines
   areas/<area>.md     one doc per module: behaviour, interfaces, flow · ≤ 150 lines
   uml/<mod>.puml      diagrams per member (none yet)
+  TEAM-TASKS.md       what is left, one group per person
   api-v1.md           API contract backend ↔ frontend
   CHANGELOG.md        one entry per task, newest first
   tasks/TASK-NNN.md   one file per task: plan, status, backlog
@@ -502,13 +505,13 @@ Log in → add a product → sell it → see the order on the kitchen board.
 
 | Member | Builds | Not yet |
 |---|---|---|
-| L | Project setup, login, roles, basic layout (**done**), `Money`, live-update channel | Offline app, printing, theme, list framework |
+| L | Project setup, login, roles, layout, theme (**done**); `Money` (group 1), live-update channel (group 4), staff accounts (group 3) | Offline app, printing, full list framework |
 | A | Products: list, add, edit; stock goes down after a sale | Articles, portions, options, thresholds |
 | B | Sell screen: pick products, total, cash payment, change; `SaleCompleted` event | Scanner, customers, subscriptions, discounts |
 | D | Order with a daily number from each sale; board with New → In progress → Done, live | Breaks, TV, grouping |
 | C | Today's revenue and number of sales, from the same event | Reports, PDF, dashboard |
 
-Order: L first; then A and B agree the product and `SaleCompleted` shapes in `docs/`; then A–D work in parallel. In this phase the board shows every sale; from the MVP on, only sales with articles create orders (§03).
+Tasks, order and dependencies per person: `docs/TEAM-TASKS.md`. The product and `SaleCompleted` shapes are agreed first. In this phase the board shows every sale; from the MVP on, only sales with articles create orders (§03).
 
 ### MVP and stretch
 

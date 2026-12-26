@@ -21,8 +21,7 @@ Last part (done 2026-12-26, 41 tests):
 Models: implementer = Sonnet, reviewer = Opus.
 
 ## Backlog
-Later tasks: login, `Money`, WebSocket, list framework, example feature, MapStruct, springdoc.
+Later tasks (login: done in TASK-008): `Money`, WebSocket, list framework, example feature, MapStruct, springdoc.
 Mixed nesting deeper than 3 levels is not caught by Checkstyle; errors raised outside Spring MVC do not use the contract shape yet.
 - A missing `MARIADB_PASSWORD` stops the start with "Access denied" instead of naming the variable.
-- REV-005 (low): the Hibernate UTC test only reads the setting; replace it with a stored timestamp once the first entity exists.
 - REV-007 (low): Tomcat logs unmatched paths with Polish letters under a POSIX locale; solve with the Docker image (UTF-8) or by switching off static resources.

@@ -1,4 +1,4 @@
-# MAP   (updated: TASK-008)
+# MAP   (updated: TASK-011)
 
 Start here. Open deeper files only when your task needs them.
 Full specification: [BreakPoint-Proposal.md](../BreakPoint-Proposal.md) (sections §01–§17).
@@ -17,6 +17,7 @@ Agent roles and rules: [AGENTS.md](../AGENTS.md).
 ## Need… → Read
 | Need… | Read |
 |---|---|
+| What is left to build, who does what | [TEAM-TASKS.md](TEAM-TASKS.md) |
 | Who may write what, workflow, handoff | [../AGENTS.md](../AGENTS.md) |
 | Task plan, status, backlog | `tasks/TASK-NNN.md` ([template](tasks/TEMPLATE.md)) |
 | A guard blocked me / changing guards / rules on `main` | [areas/guards.md](areas/guards.md) |

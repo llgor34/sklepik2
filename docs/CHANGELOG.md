@@ -1,5 +1,9 @@
 # Changelog
 
+## TASK-011 · remaining work in four groups
+- Plan: `docs/TEAM-TASKS.md` splits everything left into one group per person, with the order and what blocks what. The remaining Foundation work is divided among the groups.
+- Docs: spec §05, §10 and §16, MAP.md; finished points removed from the backlogs of TASK-005 and TASK-006.
+
 ## TASK-010 · secrets guard no longer crashes on brackets
 - Behaviour: a command containing a reversed range in brackets, such as a list with `'tablet-login'`, crashed the secrets guard and was blocked. It is now checked normally; a file pattern with such a range still counts as a possible secret file.
 

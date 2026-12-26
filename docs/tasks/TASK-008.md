@@ -1,8 +1,8 @@
 # TASK-008 | foundation: login with roles
 
 Branch: task/008-login | Owner: llgor34 | Module: L
-Step: 4 merge | Reviewed: cc356b0 (login), f0032a1 (Sakai look) | Re-check: done for the login (8e97a7c), not needed for the look | Paused: no
-Must fix: none | Waiting for user: merge the pull request
+Step: done (merged, PR #8) | Reviewed: cc356b0 (login), f0032a1 (Sakai look) | Re-check: done for the login (8e97a7c), not needed for the look | Paused: no
+Must fix: none | Waiting for user: none
 
 ## Plan
 Goal: staff log in; everything except login itself and the health check needs a logged-in user (spec §05 L, §07 Security).
