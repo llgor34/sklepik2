@@ -1,6 +1,21 @@
-<header>
-  <a class="brand" routerLink="/">BreakPoint</a>
-</header>
-<main>
+@if (session.status() === 'unknown') {
+  <p class="start" role="status">Ładowanie…</p>
+} @else if (session.status() === 'unavailable') {
+  <main class="start">
+    <h1>BreakPoint</h1>
+    <div role="alert">
+      <p class="problem">
+        <span class="pi pi-times-circle" aria-hidden="true"></span> Nie udało się połączyć z
+        serwerem
+      </p>
+      <p>{{ session.problem() }}</p>
+    </div>
+    <!-- Not a PrimeNG button: that would grow the bundle loaded before anything is shown. -->
+    <button type="button" class="retry" (click)="session.retryRestore()">Spróbuj ponownie</button>
+  </main>
+}
+
+<!-- Always present, so that the router can finish the first navigation. -->
+<div [hidden]="!session.known()">
   <router-outlet />
-</main>
+</div>

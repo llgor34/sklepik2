@@ -13,19 +13,25 @@ export function toAppError(error: unknown): AppError {
     return new AppError('network', ERROR_MESSAGES.network, { status: 0 });
   }
   if (isProblemDetails(error.error)) {
-    return fromProblem(error.status, error.error);
+    return fromProblem(error, error.error);
   }
   return fromUnknownBody(error.status);
 }
 
-function fromProblem(status: number, problem: UncheckedProblemDetails): AppError {
+function fromProblem(response: HttpErrorResponse, problem: UncheckedProblemDetails): AppError {
+  const { status, headers } = response;
   const { detail, code, errors } = problem;
   const message = typeof detail === 'string' && detail ? detail : ERROR_MESSAGES.unexpected;
   return new AppError('api', message, {
     status,
     code: typeof code === 'string' ? code : undefined,
     fieldErrors: Array.isArray(errors) ? errors.filter(isFieldError) : [],
+    retryAfterSeconds: toSeconds(headers.get('Retry-After')),
   });
+}
+
+function toSeconds(header: string | null): number | undefined {
+  return header && /^\d+$/.test(header) ? Number(header) : undefined;
 }
 
 function fromUnknownBody(status: number): AppError {

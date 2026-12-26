@@ -11,6 +11,9 @@ class ProblemsTest {
   @ParameterizedTest
   @CsvSource({
     "400, BAD_REQUEST",
+    "401, UNAUTHENTICATED",
+    "403, FORBIDDEN",
+    "429, TOO_MANY_ATTEMPTS",
     "404, NOT_FOUND",
     "405, METHOD_NOT_ALLOWED",
     "406, NOT_ACCEPTABLE",

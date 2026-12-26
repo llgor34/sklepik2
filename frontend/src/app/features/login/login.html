@@ -1,0 +1,80 @@
+<main class="login">
+  <h1>BreakPoint</h1>
+
+  @if (notice() === 'expired') {
+    <p-message severity="warn" variant="simple" icon="pi pi-info-circle">
+      Sesja wygasła. Zaloguj się ponownie.
+    </p-message>
+  } @else if (notice() === 'logout-unconfirmed') {
+    <p-message severity="warn" variant="simple" icon="pi pi-exclamation-triangle">
+      Wylogowano na tym urządzeniu, ale serwer tego nie potwierdził. Gdy wróci połączenie, zaloguj
+      się i wyloguj ponownie.
+    </p-message>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label for="username">Nazwa użytkownika</label>
+    <input
+      #username
+      pInputText
+      id="username"
+      name="username"
+      formControlName="username"
+      autocomplete="username"
+      autocapitalize="none"
+      spellcheck="false"
+      maxlength="50"
+      required
+      [attr.aria-invalid]="missing('username')"
+      [attr.aria-describedby]="missing('username') ? 'username-error' : null"
+    />
+    @if (missing('username')) {
+      <p class="field-error" id="username-error">
+        <span class="pi pi-times-circle" aria-hidden="true"></span> Wpisz nazwę użytkownika.
+      </p>
+    }
+
+    <label for="password">Hasło</label>
+    <div class="password">
+      <input
+        #password
+        pInputText
+        id="password"
+        name="password"
+        formControlName="password"
+        autocomplete="current-password"
+        autocapitalize="none"
+        spellcheck="false"
+        maxlength="72"
+        required
+        [type]="revealed() ? 'text' : 'password'"
+        [attr.aria-invalid]="missing('password')"
+        [attr.aria-describedby]="missing('password') ? 'password-error' : null"
+      />
+      <button
+        type="button"
+        class="reveal"
+        aria-controls="password"
+        [attr.aria-label]="revealed() ? 'Ukryj hasło' : 'Pokaż hasło'"
+        (click)="revealed.set(!revealed())"
+      >
+        {{ revealed() ? 'Ukryj' : 'Pokaż' }}
+      </button>
+    </div>
+    @if (missing('password')) {
+      <p class="field-error" id="password-error">
+        <span class="pi pi-times-circle" aria-hidden="true"></span> Wpisz hasło.
+      </p>
+    }
+
+    @if (error()) {
+      <p-message severity="error" variant="simple" icon="pi pi-times-circle">
+        {{ error() }}
+      </p-message>
+    }
+
+    <button pButton type="submit" class="submit" [outlined]="true" [disabled]="pending()">
+      {{ pending() ? 'Logowanie…' : 'Zaloguj się' }}
+    </button>
+  </form>
+</main>

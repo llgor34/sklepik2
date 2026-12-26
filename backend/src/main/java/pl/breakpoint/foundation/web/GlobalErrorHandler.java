@@ -9,12 +9,16 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import pl.breakpoint.foundation.ApiException;
 
 @RestControllerAdvice
 class GlobalErrorHandler extends ResponseEntityExceptionHandler {
@@ -35,6 +39,50 @@ class GlobalErrorHandler extends ResponseEntityExceptionHandler {
     return super.handleExceptionInternal(ex, problem, problemHeaders, status, request);
   }
 
+  @Override
+  protected ResponseEntity<Object> handleMethodArgumentNotValid(
+      MethodArgumentNotValidException ex,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    String path = ((ServletWebRequest) request).getRequest().getRequestURI();
+    ProblemDetail problem = Problems.of(status, path);
+    // Never the rejected value: it may be a password.
+    problem.setProperty(
+        "errors",
+        ex.getBindingResult().getFieldErrors().stream()
+            .map(error -> new InvalidField(error.getField(), error.getDefaultMessage()))
+            .toList());
+    return ResponseEntity.status(status)
+        .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+        .body(problem);
+  }
+
+  @ExceptionHandler(ApiException.class)
+  ResponseEntity<ProblemDetail> handleDomain(ApiException ex, HttpServletRequest request) {
+    return ResponseEntity.status(ex.status())
+        .headers(ex.headers())
+        .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+        .body(Problems.of(ex, request.getRequestURI()));
+  }
+
+  @ExceptionHandler(AuthenticationException.class)
+  ResponseEntity<ProblemDetail> handleUnauthenticated(HttpServletRequest request) {
+    HttpStatus status = HttpStatus.UNAUTHORIZED;
+    return ResponseEntity.status(status)
+        .header(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
+        .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+        .body(Problems.of(status, request.getRequestURI()));
+  }
+
+  @ExceptionHandler(AccessDeniedException.class)
+  ResponseEntity<ProblemDetail> handleForbidden(HttpServletRequest request) {
+    HttpStatus status = HttpStatus.FORBIDDEN;
+    return ResponseEntity.status(status)
+        .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+        .body(Problems.of(status, request.getRequestURI()));
+  }
+
   @ExceptionHandler(Exception.class)
   ResponseEntity<ProblemDetail> handleUnexpected(Exception ex, HttpServletRequest request) {
     log(ex, request);
@@ -43,6 +91,8 @@ class GlobalErrorHandler extends ResponseEntityExceptionHandler {
         .contentType(MediaType.APPLICATION_PROBLEM_JSON)
         .body(Problems.of(status, request.getRequestURI()));
   }
+
+  private record InvalidField(String field, String message) {}
 
   // The route template and a message-free trace keep personal data out of the logs.
   private static void log(Exception ex, HttpServletRequest request) {

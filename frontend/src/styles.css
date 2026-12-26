@@ -1,12 +1,22 @@
+/* The only place where colours are written; the PrimeNG preset refers to these. */
 :root {
-  --color-text: #1b1f24;
-  --color-background: #ffffff;
-  --color-muted: #4d5662;
-  --color-accent: #0b57d0;
-  --color-success: #146c2e;
-  --color-error: #b3261e;
-  color-scheme: light;
-  font-family: system-ui, sans-serif;
+  --bp-bg: #111c30;
+  --bp-panel: #18263f;
+  --bp-dialog: #1c2c49;
+  --bp-line: #2e4060;
+  --bp-field-border: #3d5174;
+  --bp-dialog-border: #33476b;
+  --bp-text: #c9d3e3;
+  --bp-muted: #93a3be;
+  --bp-accent: #8fb0e6;
+  --bp-outline: #4f6fa5;
+  --bp-focus: #7f9fd4;
+  --bp-selected: #22365a;
+  --bp-warning: #d6b970;
+  --bp-danger: #d39a9f;
+  color-scheme: dark;
+  font-family: 'Open Sans Variable', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
 }
 
@@ -16,33 +26,76 @@
   box-sizing: border-box;
 }
 
+/* Keeps a focused element clear of the bottom menu. */
+html {
+  scroll-padding-bottom: 5rem;
+}
+
 body {
   margin: 0;
-  color: var(--color-text);
-  background: var(--color-background);
+  color: var(--bp-text);
+  background: var(--bp-bg);
   overflow-wrap: anywhere;
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 2px;
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  line-height: 2rem;
 }
 
 a {
-  color: var(--color-accent);
+  color: var(--bp-accent);
 }
 
-.action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0 1rem;
-  border: 2px solid var(--color-accent);
-  border-radius: 0.5rem;
-  color: var(--color-accent);
-  background: var(--color-background);
+button,
+input {
   font: inherit;
-  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 2px;
+}
+
+/* A field changes its border and thickens it, as soft borders alone are hard to see. */
+.p-inputtext:focus-visible {
+  outline: 1px solid var(--bp-focus);
+  outline-offset: 0;
+}
+
+.p-button,
+.p-inputtext {
+  min-height: 48px;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+/* Also for text written straight into the button, which the theme's label weight misses. */
+.p-button {
+  font-weight: 600;
+}
+
+a.p-button {
+  text-decoration: none;
+}
+
+/* Inset of a page's text; on computers the frame provides it. */
+.page {
+  padding: 1rem;
+}
+
+@media (min-width: 64rem) {
+  .page {
+    padding: 0;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

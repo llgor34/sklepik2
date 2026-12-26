@@ -1,6 +1,7 @@
 package pl.breakpoint;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -18,6 +19,8 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -42,12 +45,18 @@ class DatabaseErrorLoggingTest {
 
   @Autowired private MockMvc mvc;
 
+  @DynamicPropertySource
+  static void secrets(DynamicPropertyRegistry registry) {
+    TestSecrets.register(registry);
+  }
+
   @Test
   void shouldLogErrorTypeWithoutValue_whenUniqueColumnGetsADuplicate(CapturedOutput output)
       throws Exception {
-    mvc.perform(post("/test/duplicate")).andExpect(status().isOk());
+    mvc.perform(post("/test/duplicate").with(user("test"))).andExpect(status().isOk());
 
-    mvc.perform(post("/test/duplicate")).andExpect(status().isInternalServerError());
+    mvc.perform(post("/test/duplicate").with(user("test")))
+        .andExpect(status().isInternalServerError());
 
     assertThat(output)
         .contains("Unexpected error on POST /test/duplicate")
@@ -56,7 +65,7 @@ class DatabaseErrorLoggingTest {
   }
 
   @TestConfiguration(proxyBeanMethods = false)
-  @EntityScan(basePackageClasses = UniqueRow.class)
+  @EntityScan(basePackageClasses = {UniqueRow.class, BreakPointApplication.class})
   @RestController
   static class DuplicateController {
 

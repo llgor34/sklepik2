@@ -1,28 +1,26 @@
-:host {
+.start {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
-}
-
-header {
-  padding: 0 1rem;
-  border-bottom: 1px solid #d5d9e0;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-main {
-  flex: 1;
+  justify-content: center;
   width: 100%;
-  max-width: 40rem;
+  max-width: 24rem;
+  min-height: 100dvh;
   margin: 0 auto;
   padding: 1rem;
+  text-align: center;
+}
+
+.problem {
+  color: var(--bp-danger);
+  font-weight: 700;
+}
+
+.retry {
+  min-height: 48px;
+  border: 1px solid var(--bp-outline);
+  border-radius: 6px;
+  color: var(--bp-accent);
+  background: none;
+  font-weight: 600;
+  cursor: pointer;
 }
