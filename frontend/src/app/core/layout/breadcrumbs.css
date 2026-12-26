@@ -12,6 +12,7 @@ ol {
 
 li {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
 }
 
@@ -22,5 +23,4 @@ a {
 
 [aria-current] {
   color: var(--bp-text);
-  font-weight: 600;
 }

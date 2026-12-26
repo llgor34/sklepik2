@@ -25,7 +25,7 @@ const START: Crumb = { path: '/', label: 'Start' };
               <span aria-current="page">{{ crumb.label }}</span>
             } @else {
               <a [routerLink]="crumb.path">{{ crumb.label }}</a>
-              <span aria-hidden="true">/</span>
+              <span class="pi pi-angle-right" aria-hidden="true"></span>
             }
           </li>
         }

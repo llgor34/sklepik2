@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { Permission } from '@core/auth/auth-models';
+import { Permission, User } from '@core/auth/auth-models';
 import { answer, nextRequest, settle, userNamed } from '@core/auth/auth-testing';
 import { Session } from '@core/auth/session';
 import {
@@ -13,7 +13,7 @@ import {
   REFRESH,
   removeWebLocks,
 } from '@core/auth/session-testing';
-import { MENU } from './menu';
+import { MENU, MenuItem } from './menu';
 import { Shell } from './shell';
 import { SIDEBAR_KEY } from './sidebar-preference';
 
@@ -46,12 +46,16 @@ const routes: Routes = [
 let harness: RouterTestingHarness;
 let page: HTMLElement;
 
-async function render(url = '/', permissions: Permission[] = []): Promise<void> {
+async function render(
+  url = '/',
+  permissions: Permission[] = [],
+  user: Partial<User> = {},
+): Promise<void> {
   TestBed.configureTestingModule({ providers: [...httpProviders, provideRouter(routes)] });
   const session = TestBed.inject(Session);
   session.restore();
   (await nextRequest(REFRESH)).flush(
-    answer('jwt-one', userNamed('anna.nowak', 'KITCHEN', permissions)),
+    answer('jwt-one', { ...userNamed('anna.nowak', 'KITCHEN', permissions), ...user }),
   );
   await session.whenKnown();
   harness = await RouterTestingHarness.create(url);
@@ -86,69 +90,111 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Shell menus', () => {
+const entry = (
+  path: string,
+  label: string,
+  group: MenuItem['group'],
+  permission?: Permission,
+): MenuItem => ({ path, label, group, permission, icon: 'pi pi-file' });
+
+const useMenu = (...items: MenuItem[]) => TestBed.overrideProvider(MENU, { useValue: items });
+
+describe('Shell top bar', () => {
   it('shouldShowNameAndPolishRole_whenLoggedIn', async () => {
     await render();
 
-    expect(texts('.sidebar .who span')).toEqual(['Anna Nowak', 'Kuchnia']);
+    expect(texts('header .who span')).toEqual(['Anna Nowak', 'Kuchnia']);
+    expect(texts('header .brand')).toEqual(['BreakPoint']);
+    expect(find('header .brand').getAttribute('href')).toBe('/');
   });
 
+  it('shouldLogOut_whenTheIconButtonIsPressed', async () => {
+    await render();
+    const button = find('header .sign-out');
+    expect(button.getAttribute('aria-label')).toBe('Wyloguj');
+    expect(button.getAttribute('title')).toBe('Wyloguj');
+
+    await click('header .sign-out');
+
+    expect(TestBed.inject(Session).status()).toBe('anonymous');
+    expect(TestBed.inject(Router).url).toBe('/login');
+    expect(page.querySelector('header')).toBeNull();
+    (await nextRequest(LOGOUT)).flush(null);
+  });
+
+  // jsdom has no layout: that the button stays on screen was checked in a browser.
+  it('shouldKeepTheLogoutButton_whenTheNameIsVeryLong', async () => {
+    const lastName = 'Brzęczyszczykiewicz-'.repeat(5);
+
+    await render('/', [], { lastName });
+
+    expect(find('header .name').textContent).toContain(lastName);
+    expect(find('header .sign-out').getAttribute('aria-label')).toBe('Wyloguj');
+  });
+});
+
+describe('Shell menus', () => {
   it('shouldListOnlyExistingPages_inBothMenus', async () => {
     await render();
 
     expect(texts('.sidebar nav a')).toEqual(['Start']);
-    expect(texts('.tabs .tab')).toEqual(['Start', 'Więcej']);
+    expect(texts('.tabs a')).toEqual(['Start']);
+    expect(page.querySelector('.tabs button')).toBeNull();
     expect(find('.sidebar nav a').getAttribute('aria-current')).toBe('page');
   });
 
-  it('shouldKeepNamesAndRemember_whenCollapsed', async () => {
+  it('shouldNotShowAGroup_whenItHasNoEntries', async () => {
     await render();
+
+    expect(texts('.sidebar .group')).toEqual(['Sklep']);
+  });
+
+  it('shouldPutEntriesUnderTheirGroups_inTheOrderOfTheGroups', async () => {
+    useMenu(entry('/raporty', 'Raporty', 'Zarządzanie'), entry('/', 'Start', 'Sklep'));
+
+    await render();
+
+    expect(texts('.sidebar .group')).toEqual(['Sklep', 'Zarządzanie']);
+    const [shop, management] = [...page.querySelectorAll('.sidebar ul')];
+    expect(shop.textContent?.trim()).toBe('Start');
+    expect(management.textContent?.trim()).toBe('Raporty');
+    expect(management.getAttribute('aria-labelledby')).toBe('menu-group-1');
+  });
+});
+
+describe('Shell sidebar button', () => {
+  it('shouldHideTheSidebarAndRemember_whenPressed', async () => {
+    await render();
+    const toggle = find('.toggle');
+    expect(toggle.getAttribute('aria-label')).toBe('Menu');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(find(`#${toggle.getAttribute('aria-controls')}`)).toBe(find('.sidebar'));
 
     await click('.toggle');
 
-    expect(find('.sidebar').classList).toContain('collapsed');
-    expect(find('.toggle').getAttribute('aria-label')).toBe('Rozwiń menu');
-    expect(texts('.sidebar nav a')).toEqual(['Start']);
-    expect(find('.sidebar nav a').getAttribute('title')).toBe('Start');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(localStorage.getItem(SIDEBAR_KEY)).toBe('true');
+    // `hidden` takes the links out of the keyboard order.
+    expect(find('.sidebar nav a').closest('[hidden]')).toBe(find('.sidebar'));
   });
 
-  it('shouldStartCollapsed_whenRemembered', async () => {
+  it('shouldShowTheSidebarAgain_whenPressedTwice', async () => {
+    await render();
+
+    await click('.toggle');
+    await click('.toggle');
+
+    expect(find('.sidebar').hidden).toBe(false);
+    expect(localStorage.getItem(SIDEBAR_KEY)).toBe('false');
+  });
+
+  it('shouldStartHidden_whenRemembered', async () => {
     localStorage.setItem(SIDEBAR_KEY, 'true');
 
     await render();
 
-    expect(find('.sidebar').classList).toContain('collapsed');
-  });
-});
-
-describe('Shell phone menu', () => {
-  it('shouldOfferLogoutUnderMore_onPhones', async () => {
-    await render();
-    expect(page.querySelector('.more')).toBeNull();
-
-    await click('.tabs button');
-    expect(find('.tabs button').getAttribute('aria-expanded')).toBe('true');
-    await click('.more button');
-
-    expect(TestBed.inject(Session).status()).toBe('anonymous');
-    expect(TestBed.inject(Router).url).toBe('/login');
-    (await nextRequest(LOGOUT)).flush(null);
-  });
-
-  it('shouldCloseMoreAndReturnFocus_whenEscapePressed', async () => {
-    await render();
-    await click('.tabs button');
-    const spy = vi.spyOn(find('.tabs button'), 'focus');
-
-    find('.more button').dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-    );
-    await settled();
-
-    // jsdom ignores media queries, so the phone menu cannot really take the focus here.
-    expect(page.querySelector('.more')).toBeNull();
-    expect(spy).toHaveBeenCalled();
+    expect(find('.sidebar').hidden).toBe(true);
+    expect(find('.toggle').getAttribute('aria-expanded')).toBe('false');
   });
 });
 
@@ -162,7 +208,8 @@ describe('Breadcrumbs', () => {
   it('shouldShowTheWay_onADeeperPage', async () => {
     await render('/raporty/dzien');
 
-    expect(texts('app-breadcrumbs li')).toEqual(['Start/', 'Raporty/', 'Dzień']);
+    expect(texts('app-breadcrumbs li')).toEqual(['Start', 'Raporty', 'Dzień']);
+    expect(page.querySelectorAll('app-breadcrumbs .pi-angle-right[aria-hidden]')).toHaveLength(2);
     expect(find('[aria-current=page]').textContent).toBe('Dzień');
   });
 });
@@ -174,7 +221,7 @@ describe('Shell after logout (REV-003)', () => {
     await render();
     loginLoads = false;
 
-    await click('.sidebar .sign-out');
+    await click('header .sign-out');
 
     expect(TestBed.inject(Router).url).toBe('/');
     expect(find('h1').closest('[hidden]')).not.toBeNull();
@@ -184,17 +231,16 @@ describe('Shell after logout (REV-003)', () => {
 
 describe('Shell menu permissions (REV-006)', () => {
   it('shouldHideEntries_whenUserLacksThePermission', async () => {
-    TestBed.overrideProvider(MENU, {
-      useValue: [
-        { path: '/', label: 'Start', icon: 'pi pi-home' },
-        { path: '/raporty', label: 'Raporty', icon: 'pi pi-file', permission: 'REPORT_VIEW' },
-        { path: '/raporty/dzien', label: 'Dzień', icon: 'pi pi-file', permission: 'ORDER_VIEW' },
-      ],
-    });
+    useMenu(
+      entry('/', 'Start', 'Sklep'),
+      entry('/raporty', 'Raporty', 'Zarządzanie', 'REPORT_VIEW'),
+      entry('/raporty/dzien', 'Dzień', 'Sklep', 'ORDER_VIEW'),
+    );
 
     await render('/', ['ORDER_VIEW']);
 
     expect(texts('.sidebar nav a')).toEqual(['Start', 'Dzień']);
     expect(texts('.tabs a')).toEqual(['Start', 'Dzień']);
+    expect(texts('.sidebar .group')).toEqual(['Sklep']);
   });
 });
