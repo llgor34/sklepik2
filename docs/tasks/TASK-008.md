@@ -1,8 +1,8 @@
 # TASK-008 | foundation: login with roles
 
 Branch: task/008-login | Owner: llgor34 | Module: L
-Step: 3 review | Reviewed: cc356b0 | Re-check: no | Paused: no
-Must fix: none | Waiting for user: none (plan, design, libraries and models approved 2026-12-26)
+Step: 3 review | Reviewed: cc356b0 | Re-check: open | Paused: no
+Must fix: SEC-001, SEC-002, REV-001 | Waiting for user: none (plan, design, libraries and models approved 2026-12-26)
 
 ## Plan
 Goal: staff log in; everything except login itself and the health check needs a logged-in user (spec §05 L, §07 Security).
@@ -80,5 +80,13 @@ implementer = Sonnet, reviewer = Opus, security review = Opus (in parallel, requ
 - Staff management (create, edit and deactivate accounts, change password): TASK-009, right after this one. Until then only the first Admin exists.
 - Permissions changed per person, WebSocket login, the sell screen shown in the design pictures.
 
+## Review findings (two Opus reviews of cc356b0)
+Must fix: SEC-001 login body without size limit, SEC-002 `@Value` interprets and logs secrets, REV-001 frontend tests did not compile.
+Fixed as well: SEC-003/REV-004 failed logout, SEC-004 marks on private or final methods, SEC-008/REV-005 database error in the filter, REV-002 reload during refresh, REV-003 login page not loadable, REV-006 missing tests, REV-007, REV-008, REV-009.
+
 ## Backlog
-None yet.
+- **nginx/Docker task, blocking** (SEC-005, REV-010): the attempt limit sees the proxy's address for everybody, so anyone could block a cashier on every till. Accept forwarded headers only from the proxy's exact address; the proxy overwrites them.
+- **TASK-009, at the latest** (SEC-006, SEC-010): add a second, higher limit per address, against one password tried on many usernames.
+- SEC-007: another website can log a user out, because the answer deletes the cookie even when none was sent. No access is gained; needs a small contract change.
+- `MARIADB_PASSWORD` is read through a placeholder like the secrets in SEC-002; check values with `${`.
+- REV-002, rest: if the answer to a refresh is really lost on the network, the user must log in again. Changing the 10 s rule is a security trade-off.

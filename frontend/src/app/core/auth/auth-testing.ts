@@ -4,7 +4,7 @@ import { AuthResponse, Permission, Role, User } from './auth-models';
 
 // Invented test data only.
 /** New on every run, so that no password is written down. */
-export const typedPassword = crypto.randomUUID();
+export const typedPassword: string = crypto.randomUUID();
 
 export function userNamed(
   username: string,
