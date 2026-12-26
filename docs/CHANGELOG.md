@@ -1,5 +1,8 @@
 # Changelog
 
+## TASK-010 · secrets guard no longer crashes on brackets
+- Behaviour: a command containing a reversed range in brackets, such as a list with `'tablet-login'`, crashed the secrets guard and was blocked. It is now checked normally; a file pattern with such a range still counts as a possible secret file.
+
 ## TASK-007 · fewer documents
 - Behaviour: `docs/decisions/` and `reviews/` removed. Dependency versions live only in `pom.xml` and `package.json`; the user approves new ones in the task's plan. The reviewer returns its findings instead of writing a file; what is not fixed goes to the task's backlog.
 - Interfaces: the API contract moved to `docs/api-v1.md`.
