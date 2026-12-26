@@ -1,10 +1,10 @@
 import { CurrencyPipe, formatNumber } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { FetchBackend, HttpBackend, HttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { DEFAULT_CURRENCY_CODE, LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AppError } from '@core/errors/app-error';
-import Aura from '@primeuix/themes/aura';
+import { BreakPointPreset } from '@core/theme/breakpoint-preset';
 import { PrimeNG } from 'primeng/config';
 import { firstValueFrom } from 'rxjs';
 import { appConfig } from './app.config';
@@ -44,8 +44,24 @@ describe('appConfig', () => {
 
     await expect(response).rejects.toBeInstanceOf(AppError);
   });
+});
 
-  it('shouldUseAuraTheme_whenPrimeNgStarts', () => {
-    expect(TestBed.inject(PrimeNG).theme()).toMatchObject({ preset: Aura });
+describe('appConfig transport', () => {
+  // `keepalive`, which keeps a refresh alive across a reload, works only with fetch.
+  it('shouldUseFetch_whenSendingRequests', () => {
+    TestBed.configureTestingModule({ providers: [...appConfig.providers] });
+
+    expect(TestBed.inject(HttpBackend)).toBeInstanceOf(FetchBackend);
+  });
+});
+
+describe('appConfig theme', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [...appConfig.providers] }));
+
+  it('shouldUseDarkBreakPointTheme_whenPrimeNgStarts', () => {
+    expect(TestBed.inject(PrimeNG).theme()).toMatchObject({
+      preset: BreakPointPreset,
+      options: { darkModeSelector: '.app-dark' },
+    });
   });
 });

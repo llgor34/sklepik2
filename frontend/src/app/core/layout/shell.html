@@ -1,0 +1,85 @@
+@if (user(); as current) {
+  <header class="topbar">
+    <button
+      type="button"
+      class="icon-button toggle"
+      aria-label="Menu"
+      aria-controls="sidebar"
+      [attr.aria-expanded]="!collapsed()"
+      (click)="toggleSidebar()"
+    >
+      <span class="pi pi-bars" aria-hidden="true"></span>
+    </button>
+    <a class="brand" routerLink="/">
+      <span class="pi pi-shop" aria-hidden="true"></span>
+      BreakPoint
+    </a>
+    <p class="who">
+      <span class="name">{{ current.firstName }} {{ current.lastName }}</span>
+      <span class="role">{{ roleName() }}</span>
+    </p>
+    <button
+      type="button"
+      class="icon-button sign-out"
+      aria-label="Wyloguj"
+      title="Wyloguj"
+      (click)="signOut()"
+    >
+      <span class="pi pi-sign-out" aria-hidden="true"></span>
+    </button>
+  </header>
+}
+
+<div class="body">
+  @if (user()) {
+    <aside class="sidebar" id="sidebar" [hidden]="collapsed()">
+      <nav aria-label="Menu">
+        @for (group of groups(); track group.title) {
+          <p class="group" [id]="'menu-group-' + $index">{{ group.title }}</p>
+          <ul [attr.aria-labelledby]="'menu-group-' + $index">
+            @for (item of group.items; track item.path) {
+              <li>
+                <a
+                  class="item"
+                  [routerLink]="item.path"
+                  routerLinkActive="selected"
+                  ariaCurrentWhenActive="page"
+                  [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+                >
+                  <span class="icon" [class]="item.icon" aria-hidden="true"></span>
+                  {{ item.label }}
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </nav>
+    </aside>
+  }
+
+  <main>
+    @if (user()) {
+      <app-breadcrumbs class="crumbs" />
+    }
+    <div [hidden]="!user() && page.isActivated && page.activatedRouteData['needsLogin']">
+      <router-outlet #page="outlet" />
+    </div>
+  </main>
+</div>
+
+@if (user()) {
+  <nav class="tabs" aria-label="Menu dolne">
+    @for (item of menu(); track item.path) {
+      <a
+        class="tab"
+        [routerLink]="item.path"
+        routerLinkActive="selected"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+      >
+        <span [class]="item.icon" aria-hidden="true"></span>
+        {{ item.label }}
+      </a>
+    }
+  </nav>
+}
