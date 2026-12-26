@@ -5,6 +5,7 @@ import java.time.format.DateTimeFormatter;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import pl.breakpoint.foundation.AnyLoggedInUser;
 import pl.breakpoint.foundation.ShopTime;
 
 @RestController
@@ -20,6 +21,7 @@ class HelloController {
     this.clock = clock;
   }
 
+  @AnyLoggedInUser
   @GetMapping
   HelloResponse hello() {
     String serverTime = SERVER_TIME.format(clock.instant().atZone(ShopTime.ZONE));

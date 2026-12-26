@@ -1,33 +1,19 @@
 package pl.breakpoint.foundation.web;
 
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
-import java.time.Clock;
-import java.time.Instant;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.HttpHeaders;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** CORS stays closed outside dev; each subclass picks one such profile. */
-@WebMvcTest(HelloController.class)
-abstract class AbstractClosedCorsTest {
+abstract class AbstractClosedCorsTest extends AbstractCorsTest {
 
   @Autowired private MockMvc mvc;
-
-  @MockitoBean private Clock clock;
-
-  @BeforeEach
-  void fixTime() {
-    when(clock.instant()).thenReturn(Instant.parse("2026-01-15T13:05:00Z"));
-  }
 
   @Test
   void shouldNotAllowPreflight_whenProfileIsNotDev() throws Exception {

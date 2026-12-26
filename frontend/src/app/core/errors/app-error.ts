@@ -13,6 +13,7 @@ export interface AppErrorDetails {
   readonly status?: number;
   readonly code?: string;
   readonly fieldErrors?: readonly FieldError[];
+  readonly retryAfterSeconds?: number;
 }
 
 /** The one error type the application handles; `message` is Polish and safe to show. */
@@ -21,6 +22,8 @@ export class AppError extends Error {
   readonly status: number | null;
   readonly code: string | null;
   readonly fieldErrors: readonly FieldError[];
+  /** From the `Retry-After` header; `null` when the server sent none. */
+  readonly retryAfterSeconds: number | null;
 
   constructor(
     readonly kind: AppErrorKind,
@@ -31,5 +34,6 @@ export class AppError extends Error {
     this.status = details.status ?? null;
     this.code = details.code ?? null;
     this.fieldErrors = details.fieldErrors ?? [];
+    this.retryAfterSeconds = details.retryAfterSeconds ?? null;
   }
 }

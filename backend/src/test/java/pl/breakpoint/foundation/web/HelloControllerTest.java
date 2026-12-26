@@ -9,13 +9,16 @@ import java.time.Clock;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 
+// Without the security filters; who may call is tested with the whole application.
 @WebMvcTest(HelloController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class HelloControllerTest {
 
   @Autowired private MockMvc mvc;

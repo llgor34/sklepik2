@@ -1,0 +1,102 @@
+@if (user(); as current) {
+  <aside class="sidebar" [class.collapsed]="collapsed()">
+    <div class="top">
+      <span class="brand">BreakPoint</span>
+      <button
+        type="button"
+        class="item toggle"
+        [attr.aria-label]="collapsed() ? 'Rozwiń menu' : 'Zwiń menu'"
+        [attr.title]="collapsed() ? 'Rozwiń menu' : 'Zwiń menu'"
+        (click)="toggleSidebar()"
+      >
+        <span
+          [class]="collapsed() ? 'pi pi-angle-double-right' : 'pi pi-angle-double-left'"
+          aria-hidden="true"
+        ></span>
+      </button>
+    </div>
+
+    <nav aria-label="Menu">
+      @for (item of menu(); track item.path) {
+        <a
+          class="item"
+          [routerLink]="item.path"
+          routerLinkActive="selected"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+          [attr.title]="collapsed() ? item.label : null"
+        >
+          <span class="icon" [class]="item.icon" aria-hidden="true"></span>
+          <span class="label">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="account">
+      <p class="who">
+        <span class="name">{{ current.firstName }} {{ current.lastName }}</span>
+        <span class="role">{{ roleName() }}</span>
+      </p>
+      <button
+        type="button"
+        class="item sign-out"
+        [attr.title]="collapsed() ? 'Wyloguj' : null"
+        (click)="signOut()"
+      >
+        <span class="icon pi pi-sign-out" aria-hidden="true"></span>
+        <span class="label">Wyloguj</span>
+      </button>
+    </div>
+  </aside>
+}
+
+<main>
+  @if (user()) {
+    <app-breadcrumbs class="crumbs" />
+  }
+  <div [hidden]="!user() && page.isActivated && page.activatedRouteData['needsLogin']">
+    <router-outlet #page="outlet" />
+  </div>
+</main>
+
+@if (user(); as current) {
+  <div class="bottom">
+    @if (moreOpen()) {
+      <div class="more" id="more">
+        <p class="who">
+          <span class="name">{{ current.firstName }} {{ current.lastName }}</span>
+          <span class="role">{{ roleName() }}</span>
+        </p>
+        <button type="button" class="item sign-out" (click)="signOut()">
+          <span class="pi pi-sign-out" aria-hidden="true"></span> Wyloguj
+        </button>
+      </div>
+    }
+    <nav class="tabs" aria-label="Menu dolne">
+      @for (item of menu(); track item.path) {
+        <a
+          class="tab"
+          [routerLink]="item.path"
+          routerLinkActive="selected"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+        >
+          <span [class]="item.icon" aria-hidden="true"></span>
+          {{ item.label }}
+        </a>
+      }
+      <button
+        #more
+        type="button"
+        class="tab"
+        aria-controls="more"
+        [class.selected]="moreOpen()"
+        [attr.aria-expanded]="moreOpen()"
+        (click)="moreOpen.set(!moreOpen())"
+      >
+        <span class="pi pi-bars" aria-hidden="true"></span>
+        Więcej
+      </button>
+    </nav>
+  </div>
+}

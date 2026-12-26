@@ -115,3 +115,15 @@ describe('Home retry', () => {
     expect(document.activeElement?.contains(retryButton())).toBe(true);
   });
 });
+
+describe('Home typography (REV-009)', () => {
+  beforeEach(render);
+  afterEach(() => page.remove());
+
+  it('shouldUseLineHeightOfTheScale_forTheServerMessage', async () => {
+    await succeed();
+
+    const message = page.querySelector('.message') as HTMLElement;
+    expect(getComputedStyle(message).lineHeight).toBe('32px');
+  });
+});

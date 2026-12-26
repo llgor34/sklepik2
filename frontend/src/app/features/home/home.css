@@ -6,21 +6,22 @@
 }
 
 .success {
-  color: var(--color-success);
+  color: var(--bp-accent);
 }
 
 .error {
-  color: var(--color-error);
+  color: var(--bp-danger);
 }
 
 .message {
   font-size: 1.5rem;
+  line-height: 2rem;
 }
 
 .spinner {
   width: 1.25rem;
   height: 1.25rem;
-  border: 3px solid var(--color-muted);
+  border: 3px solid var(--bp-muted);
   border-top-color: transparent;
   border-radius: 50%;
   animation: spin 1s linear infinite;

@@ -1,0 +1,150 @@
+/* Computers. Phones and upright tablets are in shell-phone.css. */
+:host {
+  display: flex;
+  min-height: 100dvh;
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: calc(13rem + env(safe-area-inset-left));
+  height: 100dvh;
+  overflow-y: auto;
+  padding: calc(0.5rem + env(safe-area-inset-top)) 0.5rem calc(0.5rem + env(safe-area-inset-bottom))
+    calc(0.5rem + env(safe-area-inset-left));
+  border-right: 1px solid var(--bp-line);
+  background: var(--bp-panel);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.brand {
+  padding-left: 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.75rem;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 6px;
+  color: var(--bp-text);
+  background: none;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.item:hover,
+.item.selected {
+  background: var(--bp-selected);
+}
+
+.item.selected {
+  font-weight: 600;
+}
+
+.toggle {
+  justify-content: center;
+  width: 3rem;
+  padding: 0;
+  color: var(--bp-muted);
+}
+
+.account {
+  margin-top: auto;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 0.5rem;
+  padding: 0 1rem;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.role {
+  color: var(--bp-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* Icons only when collapsed; the names stay for screen readers. */
+.icon {
+  display: none;
+}
+
+.collapsed {
+  width: calc(4rem + env(safe-area-inset-left));
+}
+
+.collapsed .icon {
+  display: block;
+}
+
+.collapsed .item {
+  justify-content: center;
+  width: 3rem;
+  padding: 0;
+}
+
+.collapsed .top {
+  justify-content: flex-start;
+}
+
+.collapsed .brand,
+.collapsed .label,
+.collapsed .who {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bottom {
+  display: none;
+}
+
+.crumbs {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 64rem) {
+  main {
+    padding: calc(1.5rem + env(safe-area-inset-top)) calc(2rem + env(safe-area-inset-right))
+      calc(1.5rem + env(safe-area-inset-bottom)) 2rem;
+  }
+}
