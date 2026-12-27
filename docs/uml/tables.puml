@@ -1,0 +1,149 @@
+@startuml tables
+' All tables and their owners (TASK-012). "planned" = created by the owner's first task that needs it;
+' the owner may change planned columns. Every entity table also has id, version, created_at, updated_at.
+' Solid line = foreign key. Dashed = only an id, never a foreign key between modules.
+hide circle
+hide methods
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "Foundation (L, staff: C)" #EEF1F6 {
+  entity account {
+    username <<unique>>
+    first_name, last_name
+    password_hash, role, active
+  }
+  entity login_session {
+    account_id, expires_at, ended_at
+  }
+  entity refresh_token {
+    session_id, token_hash <<unique>>, used_at
+  }
+  entity setting {
+    name <<unique>>, value
+  }
+  entity event_publication {
+    stored sale events
+    until every receiver is done
+  }
+}
+
+package "Catalog and stock (A)" #E3F3EF {
+  entity "catalog_category\n(TASK-013)" as category {
+    name <<unique>>
+  }
+  entity "catalog_product\n(TASK-013)" as product {
+    name, code <<unique>>, category_id
+    unit, price, cost, tax_rate
+    stock, low_stock_limit, active
+  }
+  entity "catalog_article (planned)" as article {
+    name, code, category_id
+    price, tax_rate, active
+  }
+  entity "catalog_article_portion (planned)" as portion {
+    article_id, product_id, quantity
+  }
+  entity "catalog_option_group (planned)" as optgroup {
+    article_id, name
+    min, max, repeats_allowed
+  }
+  entity "catalog_option (planned)" as option {
+    group_id, name, price_change
+    product_id, quantity
+  }
+  entity "catalog_handled_sale (planned)" as handled {
+    sale_id, revision <<unique together>>
+  }
+  entity "catalog_discount (planned)" as discount {
+    code <<unique>>, kind, value, scope
+    valid_from, valid_to
+  }
+}
+
+package "Sales and customers (B)" #E6EDFB {
+  entity "sales_sale (planned)" as sale {
+    revision, sold_at, seller_id, customer_id
+    payment_method, received, change, total
+    discount_code, discount_amount
+    break_id, pickup_break_id
+  }
+  entity "sales_sale_line (planned)" as line {
+    sale_id, revision, kind, item_id
+    snapshot: name, category, quantity,
+    options, price, tax_rate, cost, portions
+  }
+  entity "sales_customer (planned)" as customer {
+    first_name, last_name, card_code <<unique>>
+  }
+  entity "sales_service (planned)" as service {
+    name, price, tax_rate, quota, duration
+  }
+  entity "sales_service_item (planned)" as serviceitem {
+    service_id, covered item_id
+  }
+  entity "sales_subscription (planned)" as subscription {
+    customer_id, service_id, valid_from, valid_to
+  }
+  entity "sales_subscription_use (planned)" as use {
+    subscription_id, month, sale_id, quantity
+  }
+}
+
+package "Analytics (C)" #EFE9F8 {
+  entity "analytics_sale (planned)" as asale {
+    sale_id <<unique>>, revision
+    copy of the snapshot
+  }
+  entity "analytics_sale_line (planned)" as aline {
+    analytics_sale_id
+    copy of the line
+  }
+  entity "analytics_report_version (planned)" as report {
+    kind, period, number
+    author_id, created_at, file
+  }
+}
+
+package "Orders and displays (D)" #FDF0DD {
+  entity "orders_break (planned)" as brk {
+    name, starts_at, ends_at, active
+  }
+  entity "orders_order (planned)" as order {
+    day, number <<unique together>>
+    sale_id <<unique>>, sale_revision
+    break_id, status, a time per status
+  }
+  entity "orders_order_line (planned)" as orderline {
+    order_id, article name, options, quantity
+  }
+}
+
+account ||--o{ login_session
+login_session ||--o{ refresh_token
+category ||--o{ product
+category ||--o{ article
+article ||--o{ portion
+product ||--o{ portion
+article ||--o{ optgroup
+optgroup ||--o{ option
+product ||--o{ option
+sale ||--o{ line
+customer ||--o{ sale
+customer ||--o{ subscription
+service ||--o{ serviceitem
+service ||--o{ subscription
+subscription ||--o{ use
+asale ||--o{ aline
+brk ||--o{ order
+order ||--o{ orderline
+
+sale ..> account : seller_id
+line ..> product : item_id
+line ..> article : item_id
+sale ..> brk : break_id
+handled ..> sale : sale_id
+asale ..> sale : sale_id
+order ..> sale : sale_id
+report ..> account : author_id
+@enduml

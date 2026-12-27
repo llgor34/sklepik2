@@ -1,0 +1,222 @@
+package pl.breakpoint.foundation.events;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+
+import java.time.Duration;
+import java.time.Instant;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.config.ScheduledTaskHolder;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.mariadb.MariaDBContainer;
+import pl.breakpoint.MariaDbContainer;
+import pl.breakpoint.TestSecrets;
+import pl.breakpoint.foundation.auth.MutableClock;
+import pl.breakpoint.foundation.contracts.SaleCompleted;
+import pl.breakpoint.foundation.contracts.SaleCorrected;
+
+@SpringBootTest
+@ActiveProfiles("test")
+@Testcontainers
+// Closed with its database still up; a cached context would wait for it when the JVM ends.
+@DirtiesContext
+@ExtendWith(OutputCaptureExtension.class)
+@Import({Receivers.Healthy.class, Receivers.Fragile.class, EventDeliveryTest.TestTime.class})
+class EventDeliveryTest {
+
+  private static final Instant START = Instant.parse("2026-01-15T08:00:00Z");
+  private static final Duration OVER_A_MINUTE = Duration.ofSeconds(61);
+
+  @Container @ServiceConnection static final MariaDBContainer DATABASE = MariaDbContainer.create();
+
+  @Autowired private ApplicationEventPublisher events;
+  @Autowired private TransactionTemplate transaction;
+  @Autowired private JdbcTemplate jdbc;
+  @Autowired private MutableClock clock;
+  @Autowired private EventResender resender;
+  @Autowired private Receivers.Healthy healthy;
+  @Autowired private Receivers.Fragile fragile;
+  @Autowired private ScheduledTaskHolder scheduled;
+
+  @DynamicPropertySource
+  static void secrets(DynamicPropertyRegistry registry) {
+    TestSecrets.register(registry);
+  }
+
+  @BeforeEach
+  void reset() {
+    clock.set(START);
+    Receivers.reset(Receivers.Mode.WORK);
+    jdbc.update("DELETE FROM event_publication");
+    healthy.received().clear();
+    fragile.attempts().clear();
+    fragile.handled().clear();
+  }
+
+  @AfterEach
+  void releaseHangingReceivers() {
+    Receivers.release.countDown();
+  }
+
+  @Test
+  void shouldSendNothing_whenTheSaleTransactionRollsBack() {
+    transaction.executeWithoutResult(status -> {
+      events.publishEvent(new SaleCompleted(SampleEvents.sale(1, 1, 1)));
+      status.setRollbackOnly();
+    });
+    publish(new SaleCompleted(SampleEvents.sale(2, 1, 1)));
+
+    await().atMost(Duration.ofSeconds(10)).until(() -> unfinished() == 0);
+
+    assertThat(healthy.received()).extracting(e -> e.sale().sale().saleId()).containsExactly(2L);
+    assertThat(fragile.attempts()).hasSize(1);
+  }
+
+  @Test
+  void shouldBlockNeitherTheSaleNorOtherReceivers_whenOneReceiverFails(CapturedOutput output) {
+    Receivers.mode = Receivers.Mode.FAIL;
+
+    publish(new SaleCompleted(SampleEvents.sale(3, 1, 1)));
+
+    awaitOneFailed();
+    await().atMost(Duration.ofSeconds(10)).until(() -> healthy.received().size() == 1);
+    assertThat(unfinished()).isEqualTo(1);
+    await()
+        .atMost(Duration.ofSeconds(10))
+        .untilAsserted(() -> assertThat(output).contains("Background work failed"));
+    assertThat(output)
+        .contains(IllegalStateException.class.getName())
+        .doesNotContain(Receivers.PERSONAL_DATA, SampleEvents.CATEGORY, "RABAT10");
+  }
+
+  @Test
+  void shouldSendTheSameEventAgain_whenItFailedAndIsAMinuteOld(CapturedOutput output) {
+    Receivers.mode = Receivers.Mode.FAIL;
+    SaleCompleted sent = new SaleCompleted(SampleEvents.sale(4, 1, 100));
+    publish(sent);
+    awaitOneFailed();
+
+    resender.resend();
+    assertThat(column("completion_attempts")).isEqualTo("1");
+
+    Receivers.mode = Receivers.Mode.WORK;
+    clock.set(START.plus(OVER_A_MINUTE));
+    resender.resend();
+
+    await().atMost(Duration.ofSeconds(10)).until(() -> unfinished() == 0);
+    assertThat(fragile.handled()).containsExactly(sent);
+    assertThat(healthy.received()).hasSize(1);
+    assertThat(output).doesNotContain(Receivers.PERSONAL_DATA, SampleEvents.CATEGORY);
+  }
+
+  @Test
+  void shouldKeepBothSnapshotsExactly_whenACorrectionIsSentAgain() {
+    Receivers.mode = Receivers.Mode.FAIL;
+    SaleCorrected sent =
+        new SaleCorrected(SampleEvents.sale(5, 1, 100), SampleEvents.sale(5, 2, 100));
+    publish(sent);
+    awaitOneFailed();
+
+    Receivers.mode = Receivers.Mode.WORK;
+    clock.set(START.plus(OVER_A_MINUTE));
+    resender.resend();
+
+    await().atMost(Duration.ofSeconds(10)).until(() -> fragile.handled().size() == 1);
+    assertThat(fragile.handled()).containsExactly(sent);
+  }
+
+  @Test
+  void shouldNotRunItTwice_whenAReceiverIsStillBusyAfterAMinute() {
+    Receivers.mode = Receivers.Mode.HANG;
+    publish(new SaleCompleted(SampleEvents.sale(6, 1, 1)));
+    await().atMost(Duration.ofSeconds(10)).until(() -> fragile.attempts().size() == 1);
+
+    clock.set(START.plus(OVER_A_MINUTE));
+    resender.resend();
+
+    // A resubmission would be counted in the row at once, before the receiver is called.
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT MAX(completion_attempts) FROM event_publication", Integer.class))
+        .isEqualTo(1);
+    Receivers.release.countDown();
+    await().atMost(Duration.ofSeconds(10)).until(() -> unfinished() == 0);
+    assertThat(fragile.attempts()).hasSize(1);
+  }
+
+  @Test
+  void shouldBeCountedOnce_whenTheSameEventArrivesTwice() {
+    SaleCompleted event = new SaleCompleted(SampleEvents.sale(7, 1, 1));
+
+    publish(event);
+    publish(event);
+
+    await().atMost(Duration.ofSeconds(10)).until(() -> fragile.handled().size() == 2);
+    assertThat(fragile.counted()).containsExactly("7/1");
+  }
+
+  @Test
+  void shouldResendEveryMinute_whenTheApplicationRuns() {
+    assertThat(scheduled.getScheduledTasks())
+        .anySatisfy(task -> {
+          assertThat(task.toString()).contains(EventResender.class.getName() + ".resend");
+          assertThat(task.getTask())
+              .isInstanceOfSatisfying(
+                  org.springframework.scheduling.config.FixedDelayTask.class,
+                  delay ->
+                      assertThat(delay.getIntervalDuration()).isEqualTo(Duration.ofMinutes(1)));
+        });
+  }
+
+  private void publish(Object event) {
+    transaction.executeWithoutResult(status -> events.publishEvent(event));
+  }
+
+  private void awaitOneFailed() {
+    await()
+        .atMost(Duration.ofSeconds(10))
+        .until(() ->
+            jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM event_publication WHERE status = 'FAILED'", Long.class)
+                == 1);
+  }
+
+  private long unfinished() {
+    return jdbc.queryForObject("SELECT COUNT(*) FROM event_publication", Long.class);
+  }
+
+  private String column(String name) {
+    return jdbc.queryForObject(
+        "SELECT " + name + " FROM event_publication WHERE status = 'FAILED'", String.class);
+  }
+
+  @TestConfiguration(proxyBeanMethods = false)
+  static class TestTime {
+
+    @Bean
+    @Primary
+    MutableClock testClock() {
+      return new MutableClock(START);
+    }
+  }
+}

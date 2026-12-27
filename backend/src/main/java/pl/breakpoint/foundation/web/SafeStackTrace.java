@@ -1,13 +1,13 @@
 package pl.breakpoint.foundation.web;
 
 /** Stack trace without exception messages, which may contain personal data. */
-final class SafeStackTrace {
+public final class SafeStackTrace {
 
   private static final int MAX_CAUSES = 10;
 
   private SafeStackTrace() {}
 
-  static String of(Throwable error) {
+  public static String of(Throwable error) {
     StringBuilder trace = new StringBuilder();
     Throwable cause = error;
     for (int depth = 0; cause != null && depth < MAX_CAUSES; depth++) {

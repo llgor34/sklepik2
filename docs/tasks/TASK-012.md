@@ -1,11 +1,8 @@
 # TASK-012 | foundation: independent modules and their contracts
 
-Branch: claude/practical-cray-tigl7x (spec and plans only; the build gets its own branch after the merge) | Owner: llgor34 | Module: L
-Step: 1 plan | Reviewed: – | Re-check: no | Paused: no
-Must fix: none | Waiting for user: approval of the plan below
-
-## Done
-Spec and team tasks changed to four independent groups (split approved by the user).
+Branch: claude/practical-cray-tigl7x (plans merged in PR #11, build on the same branch) | Owner: llgor34 | Module: L
+Step: 3 review | Reviewed: – | Re-check: no | Paused: no
+Must fix: none | Waiting for user: none (plan approved 2026-12-27)
 
 ## Plan
 Goal: after this task every module can be built against `foundation` alone (spec §06). Backend only, no screens.
