@@ -1,4 +1,4 @@
-# MAP   (updated: TASK-011)
+# MAP   (updated: TASK-012)
 
 Start here. Open deeper files only when your task needs them.
 Full specification: [BreakPoint-Proposal.md](../BreakPoint-Proposal.md) (sections §01–§17).
@@ -23,5 +23,6 @@ Agent roles and rules: [AGENTS.md](../AGENTS.md).
 | A guard blocked me / changing guards / rules on `main` | [areas/guards.md](areas/guards.md) |
 | Login, permissions, errors, clock, dates, app frame, module rules | [areas/foundation.md](areas/foundation.md) |
 | Run the database, credentials, DB settings | [areas/dev-environment.md](areas/dev-environment.md) |
+| How modules get each other's data | [spec](../BreakPoint-Proposal.md) §06 |
 | API contract backend ↔ frontend | [api-v1.md](api-v1.md) |
 | What changed recently | [CHANGELOG.md](CHANGELOG.md) |
