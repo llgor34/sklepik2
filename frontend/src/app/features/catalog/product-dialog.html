@@ -3,8 +3,11 @@
   [form]="form"
   [saving]="saving()"
   [error]="error()"
+  [loading]="loading()"
+  [loadError]="loadError()"
+  (retry)="load()"
   (save)="submit()"
-  (closed)="closed.emit()"
+  (closed)="close()"
 >
   <app-field #name label="Nazwa" fieldId="product-name" [control]="form.controls.name">
     <input
@@ -167,7 +170,13 @@
   </app-field>
   @if (conflict()) {
     <div errorActions>
-      <button pButton type="button" [outlined]="true" [disabled]="saving()" (click)="loadCurrent()">
+      <button
+        pButton
+        type="button"
+        [outlined]="true"
+        [attr.aria-disabled]="saving()"
+        (click)="loadCurrent()"
+      >
         <span class="pi pi-refresh" aria-hidden="true"></span> Wczytaj aktualną wersję
       </button>
       <p class="note">Zastąpi to Twoje niezapisane zmiany.</p>

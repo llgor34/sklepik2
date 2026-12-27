@@ -1,6 +1,8 @@
 package pl.breakpoint.foundation.lists;
 
 import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.From;
+import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -9,7 +11,8 @@ import org.springframework.data.jpa.domain.Specification;
 
 /**
  * The usual filters. A field is an attribute of the entity; {@code category.id} reaches into an
- * association. Upper and lower case are equal through the column collation.
+ * association, with a left join: a row with an empty association can still match another field.
+ * Upper and lower case are equal through the column collation.
  */
 public final class Filters {
 
@@ -72,10 +75,21 @@ public final class Filters {
 
   private static <Y> Path<Y> path(Root<?> root, String field) {
     String[] steps = field.split("\\.");
-    Path<?> path = root;
+    From<?, ?> from = root;
     for (int i = 0; i < steps.length - 1; i++) {
-      path = path.get(steps[i]);
+      from = leftJoin(from, steps[i]);
     }
-    return path.get(steps[steps.length - 1]);
+    return from.get(steps[steps.length - 1]);
+  }
+
+  // One join for each association, however many conditions of a query reach into it.
+  private static From<?, ?> leftJoin(From<?, ?> from, String association) {
+    for (var join : from.getJoins()) {
+      if (join.getJoinType() == JoinType.LEFT
+          && join.getAttribute().getName().equals(association)) {
+        return join;
+      }
+    }
+    return from.join(association, JoinType.LEFT);
   }
 }

@@ -42,8 +42,18 @@ export class Products {
     this.list.reload();
   }
 
+  protected closed(outdated: boolean): void {
+    this.editing.set(null);
+    if (outdated) {
+      this.list.reload();
+    }
+  }
+
   /** No question beforehand; "Cofnij" in the message activates the product again. */
   protected toggle(product: Product): void {
+    if (this.busy().has(product.id)) {
+      return;
+    }
     const active = !product.active;
     this.change(product.id, active, () => {
       if (active) {
@@ -67,6 +77,7 @@ export class Products {
       error: (failure: unknown) => {
         this.setBusy(id, false);
         this.messages.error(toAppError(failure).message);
+        this.list.reload();
       },
     });
   }

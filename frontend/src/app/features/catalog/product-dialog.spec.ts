@@ -10,6 +10,7 @@ import {
   field,
   http,
   listRequest,
+  openForm,
   openWith,
   page,
   pageOf,
@@ -145,7 +146,7 @@ describe('a new category while adding a product', () => {
 describe('changing a product', () => {
   const edit = async () => {
     await openWith([product({ lowStockLimit: 2.5 })]);
-    await click('Edytuj Ser');
+    await openForm(product({ lowStockLimit: 2.5 }));
   };
   const put = () => http().expectOne({ method: 'PUT', url: `${PRODUCTS}/1` });
 
@@ -191,7 +192,7 @@ const press = async () => {
 describe('losing changes', () => {
   it('shouldCloseAtOnce_whenNothingWasChanged', async () => {
     await openWith([product()]);
-    await click('Edytuj Ser');
+    await openForm();
 
     await click('Anuluj');
 
@@ -200,7 +201,7 @@ describe('losing changes', () => {
 
   it('shouldAskFirst_andStayOrCloseAsAnswered', async () => {
     await openWith([product()]);
-    await click('Edytuj Ser');
+    await openForm();
     await type('product-name', 'x');
 
     await press();
@@ -217,7 +218,7 @@ describe('losing changes', () => {
 describe('losing changes by leaving', () => {
   it('shouldAskBeforeAnotherPageOpens_andBeforeAReload', async () => {
     await openWith([product()]);
-    await click('Edytuj Ser');
+    await openForm();
     await type('product-name', 'x');
     const reload = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(reload);

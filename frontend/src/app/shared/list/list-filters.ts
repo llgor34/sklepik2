@@ -18,6 +18,7 @@ export interface SortChoice {
 }
 
 export const SEARCH_DELAY_MS = 300;
+const ALL = { value: '', label: 'Wszystkie' };
 
 /**
  * The search field and the other filters. On small screens the others, and the sorting, are in a
@@ -37,7 +38,12 @@ export class ListFilters<T> {
   protected readonly compact = injectCompact();
   protected readonly open = signal(false);
   protected readonly searches = computed(() => this.controls().filter((c) => c.kind === 'search'));
-  protected readonly selects = computed(() => this.controls().filter((c) => c.kind === 'select'));
+  // "Wszystkie" is an option of its own: a clear icon is too small to touch.
+  protected readonly selects = computed(() =>
+    this.controls()
+      .filter((c) => c.kind === 'select')
+      .map((c) => ({ ...c, options: [ALL, ...(c.options ?? [])] })),
+  );
   protected readonly values = computed<Partial<Record<string, string>>>(
     () => this.list().query().filters,
   );
@@ -51,7 +57,7 @@ export class ListFilters<T> {
   constructor() {
     this.typed
       .pipe(debounceTime(SEARCH_DELAY_MS), takeUntilDestroyed())
-      .subscribe(({ name, value }) => this.list().setFilter(name, value));
+      .subscribe(({ name, value }) => this.list().setFilter(name, value, true));
   }
 
   protected type(name: string, event: Event): void {

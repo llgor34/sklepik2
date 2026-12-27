@@ -1,9 +1,11 @@
+import { splitNumber } from '@shared/number/number-text';
+
 // Money is whole grosze (spec §08). Text and grosze are converted with whole numbers only, never
 // with fractions of a złoty, so nothing is rounded.
 
 const ZLOTY = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 });
 // Up to 9 999 999,99 zł, the largest amount the backend takes.
-const AMOUNT = /^(\d{1,7})(?:[,.](\d{1,2}))?(?:zł)?$/;
+const MAX_ZLOTY_DIGITS = 7;
 
 function parts(grosze: number) {
   const value = Math.abs(grosze);
@@ -29,10 +31,9 @@ export function moneyText(grosze: number): string {
 
 /** What somebody typed, such as `12,5` → `1250`; `null` if it is not an amount from 0. */
 export function parseMoney(text: string): number | null {
-  const match = AMOUNT.exec(text.replace(/\s/g, ''));
-  if (!match) {
+  const amount = splitNumber(text.trim().replace(/\s*zł$/, ''));
+  if (!amount || amount.whole.length > MAX_ZLOTY_DIGITS || amount.fraction.length > 2) {
     return null;
   }
-  const [, zloty, grosze = ''] = match;
-  return Number(zloty) * 100 + Number(grosze.padEnd(2, '0'));
+  return Number(amount.whole) * 100 + Number(amount.fraction.padEnd(2, '0'));
 }

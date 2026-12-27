@@ -30,7 +30,8 @@ export interface ListState<T> {
   readonly loading: Signal<boolean>;
   readonly error: Signal<string | null>;
   reload(): void;
-  setFilter(name: string, value: string | null): void;
+  /** A `typed` value replaces the entry in the browser's history, a chosen one adds one. */
+  setFilter(name: string, value: string | null, typed?: boolean): void;
   clearFilters(): void;
   setSort(sort: Sort): void;
   setPage(page: number): void;
@@ -81,7 +82,10 @@ function injectPages<T>(
 
   combineLatest([toObservable(query), reloads.pipe(startWith(undefined))])
     .pipe(
-      tap(() => loading.set(true)),
+      tap(() => {
+        loading.set(true);
+        error.set(null);
+      }),
       switchMap(([asked]) => answer(asked, load)),
       takeUntilDestroyed(),
     )
@@ -111,14 +115,13 @@ function answer<T>(asked: ListQuery, load: Load<T>) {
 // Every change but the page starts again at the first page.
 function changes(query: Signal<ListQuery>, go: Go) {
   return {
-    setFilter: (name: string, value: string | null) => {
+    setFilter: (name: string, value: string | null, typed = false) => {
       const filters = { ...query().filters };
       delete filters[name];
       if (value?.trim()) {
         filters[name] = value;
       }
-      // Typing replaces the entry in the history, choosing adds one.
-      go({ ...query(), filters, page: 0 }, name === 'search');
+      go({ ...query(), filters, page: 0 }, typed);
     },
     clearFilters: () => go({ ...query(), filters: {}, page: 0 }),
     setSort: (sort: Sort) => go({ ...query(), sort, page: 0 }),

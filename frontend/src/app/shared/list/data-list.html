@@ -5,7 +5,7 @@
 <!-- The live region stays in the page so that screen readers announce every change. -->
 <div role="status" class="state">
   @if (list().error()) {
-  } @else if (!result) {
+  } @else if (!result || list().loading()) {
     <p><span class="pi pi-spin pi-spinner" aria-hidden="true"></span> Ładowanie…</p>
   } @else if (result.items.length === 0) {
     <p>
@@ -124,19 +124,25 @@
       type="button"
       severity="secondary"
       [text]="true"
-      [disabled]="list().query().page === 0"
-      (click)="list().setPage(list().query().page - 1)"
+      [disabled]="result.page === 0"
+      (click)="turn(result.page - 1)"
     >
       <span class="pi pi-angle-left" aria-hidden="true"></span> Poprzednia
     </button>
-    <span>Strona {{ list().query().page + 1 }} z {{ pages() }} ({{ result.total }})</span>
+    <span>
+      <!-- The pages are pressed here, far below the sign above the list. -->
+      @if (list().loading()) {
+        <span class="pi pi-spin pi-spinner" aria-hidden="true"></span>
+      }
+      Strona {{ result.page + 1 }} z {{ pages() }} ({{ result.total }})
+    </span>
     <button
       pButton
       type="button"
       severity="secondary"
       [text]="true"
-      [disabled]="list().query().page + 1 >= pages()"
-      (click)="list().setPage(list().query().page + 1)"
+      [disabled]="result.page + 1 >= pages()"
+      (click)="turn(result.page + 1)"
     >
       Następna <span class="pi pi-angle-right" aria-hidden="true"></span>
     </button>

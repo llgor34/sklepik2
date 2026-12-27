@@ -9,6 +9,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import pl.breakpoint.foundation.ApiException;
 import pl.breakpoint.foundation.contracts.ChosenItem;
 import pl.breakpoint.foundation.contracts.InvalidOptionsException;
 import pl.breakpoint.foundation.contracts.ItemDetails;
@@ -24,9 +25,12 @@ import pl.breakpoint.foundation.contracts.StockUse;
 import pl.breakpoint.foundation.values.Money;
 import pl.breakpoint.foundation.values.Quantity;
 
-/** Replaces the stand-in: the other modules see the real products through this. */
+/**
+ * Replaces the stand-in: the other modules see the real products through this. A refusal is an
+ * answer, not a failure: a caller that handles it may still commit its own transaction.
+ */
 @Component
-@Transactional(readOnly = true)
+@Transactional(readOnly = true, noRollbackFor = ApiException.class)
 class CatalogProductLookup implements ProductLookup {
 
   private final ProductRepository products;
