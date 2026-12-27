@@ -6,6 +6,7 @@ import static org.awaitility.Awaitility.await;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -271,6 +272,17 @@ class EventDeliveryTest {
     resender.resend();
     await().atMost(Duration.ofSeconds(10)).until(() -> unfinished() == 0);
     assertThat(fragile.handled()).containsExactly(sent);
+  }
+
+  @Test
+  void shouldNotWaitForASaleBeingSaved_whenItLooksForLostEvents() {
+    BrokenRows.insertLost(jdbc, serializer, 20);
+    transaction.executeWithoutResult(status -> {
+      // Written at once, unlike Modulith's own row, which is written with the commit.
+      BrokenRows.insertLost(jdbc, serializer, 1);
+      assertThat(CompletableFuture.runAsync(resender::resend))
+          .succeedsWithin(Duration.ofSeconds(10));
+    });
   }
 
   @Test

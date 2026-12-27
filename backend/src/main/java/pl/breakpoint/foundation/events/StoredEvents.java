@@ -21,9 +21,13 @@ class StoredEvents {
 
   private static final Logger LOG = LoggerFactory.getLogger(StoredEvents.class);
 
-  private static final String FAIL_UNFINISHED =
-      "UPDATE event_publication SET status = 'FAILED' WHERE completion_date IS NULL"
+  private static final String UNFINISHED =
+      " WHERE completion_date IS NULL"
           + " AND (status IS NULL OR status IN ('PUBLISHED', 'PROCESSING', 'RESUBMITTED'))";
+  private static final String FAIL_UNFINISHED =
+      "UPDATE event_publication SET status = 'FAILED'" + UNFINISHED;
+  private static final String SELECT_UNFINISHED = "SELECT id FROM event_publication" + UNFINISHED;
+  private static final String OLDER = " AND COALESCE(last_resubmission_date, publication_date) < ?";
 
   private final JdbcTemplate jdbc;
   private final TransactionTemplate transaction;
@@ -41,11 +45,14 @@ class StoredEvents {
     jdbc.update(FAIL_UNFINISHED);
   }
 
-  /** Only for when no receiver is running or waiting. */
+  /**
+   * Only for when no receiver is running or waiting. Looks first, without locks: an update that
+   * searches would lock rows a sale is just storing, and one of the two would be rolled back.
+   */
   void failUnfinishedOlderThan(Instant limit) {
-    jdbc.update(
-        FAIL_UNFINISHED + " AND COALESCE(last_resubmission_date, publication_date) < ?",
-        LocalDateTime.ofInstant(limit, ZoneOffset.UTC));
+    LocalDateTime before = LocalDateTime.ofInstant(limit, ZoneOffset.UTC);
+    jdbc.queryForList(SELECT_UNFINISHED + OLDER, String.class, before)
+        .forEach(id -> jdbc.update(FAIL_UNFINISHED + OLDER + " AND id = ?", before, id));
   }
 
   /** Moves failed events that cannot be read out of the way; nothing is deleted. */
