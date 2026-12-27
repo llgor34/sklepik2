@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -27,6 +28,8 @@ import org.testcontainers.mariadb.MariaDBContainer;
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
+// Closed with its database still up; a cached context would wait for it when the JVM ends.
+@DirtiesContext
 class ApplicationStartTest {
 
   private static final String COLLATION = "utf8mb4_uca1400_polish_as_ci";
@@ -45,9 +48,8 @@ class ApplicationStartTest {
 
   @Test
   void shouldApplyTheMigrations_whenApplicationStarts() {
-    assertThat(flyway.info().applied())
-        .extracting(migration -> migration.getVersion().toString())
-        .containsExactly("1");
+    assertThat(flyway.info().applied()).isNotEmpty();
+    assertThat(flyway.info().pending()).isEmpty();
     assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
   }
 

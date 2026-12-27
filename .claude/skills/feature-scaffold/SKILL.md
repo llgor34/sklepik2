@@ -14,7 +14,7 @@ description: "Feature from migration to screen, like the Foundation example. Use
   5. Frontend: API service like the existing ones, build screens with `ui-screen`, state in signals and a module service.
   6. Write the handoff note: done, files changed, open questions, next agent.
 - Rules:
-  - Copy the Foundation example's structure (products, from TASK-013; until then the login's code); follow existing conventions.
+  - Copy the Foundation example's structure (products; step by step in `docs/areas/catalog.md`); follow existing conventions.
   - Money as grosze, quantities as decimals, times in UTC.
   - Tests alongside the code (`spec-tests`).
   - Migrations are named as in `backend/src/main/resources/db/migration/README.md`; MUST NOT edit applied ones. Tables start with the module's name; no foreign keys to another module's tables.

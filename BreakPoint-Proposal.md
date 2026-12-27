@@ -1,7 +1,7 @@
 ---
 title: BreakPoint – Project Proposal
 type: project-specification
-version: 2026-12-27 (code as after TASK-010, plan as in TASK-012)
+version: 2026-12-27 (matches the code after TASK-013)
 language_of_document: English
 language_of_ui: Polish
 team: 4 members (A, B, C, D) + Lead role (one of A–D)
@@ -75,12 +75,12 @@ How to read this document (for AI agents):
 | Entity | Definition |
 |---|---|
 | User | Staff account with a role (Admin, Manager, Cashier, Kitchen) and per-action permissions |
-| Product | Scannable item: category, unit (pcs/g/ml), cost, price, tax rate, stock, optional low-stock threshold |
+| Product | Item with category, unit, cost, tax rate, stock, optional low-stock threshold. Counted in pieces: scannable, sold directly, with a price. In g or ml: only an ingredient of articles, no price, cost per 100 g or 100 ml |
 | Article | Composed item (e.g. hot dog) built from product **portions**. Own price; cost is **estimated** from portions; stock is **derived** from ingredient stock |
 | Option group / option | Article customisation, e.g. "Sauce: min 0, max 2, repeats allowed". Each option has a price change and a product portion |
 | Customer | Optional regular with a unique Code128 barcode and printable card (name, surname, logo, barcode) |
 | Service | Subscription plan, e.g. "Coffee 20/month": covered items, quota per period, price, duration. Assigned automatically when sold |
-| Sale | Lines (products, customised articles, services), optional customer, optional discount code, payment method, amount received, change. Each line stores a **snapshot** of name, category, price, tax rate, estimated cost and used portions. A manager may correct a sale; the earlier version is kept |
+| Sale | Lines (products, customised articles, services), optional customer, optional discount code, payment method, amount received, change. Each line stores a **snapshot** of name, category, price, tax rate, estimated cost and used portions. A manager may correct a sale; the earlier version is kept, at least one line stays, so a whole sale cannot be cancelled |
 | Order | Created from article lines of a sale. Daily number (printable), optional break ("now" if none), status New → In progress → Done with a timestamp per change |
 | Break | Configurable time slot, e.g. "3rd break 10:35–10:50" |
 | Discount | Code; percentage or fixed; scope product/article/service; optionally time-limited |
@@ -122,19 +122,20 @@ Ola is a regular with a "Coffee 20/month" subscription. It is the 1st break.
 
 ## §05 Modules and design patterns
 
-### Built so far (TASK-010)
+### Built so far (TASK-013)
 
 | Part | State |
 |---|---|
-| Project setup | Done: Spring Boot and Angular skeletons, Flyway (accounts and logins), formatters, linters, CI, MariaDB in Docker |
-| API | Done: `GET /api/v1/hello`, login, refresh, logout, me, `GET /actuator/health`, one error format |
+| Project setup | Done: Spring Boot and Angular skeletons, Flyway (accounts, settings, stored events, products), formatters, linters, CI, MariaDB in Docker |
+| API | Done: login, refresh, logout, me, products, categories, `GET /api/v1/hello`, `GET /actuator/health`, one list format, one error format |
 | Shared backend code | Done: `Clock` bean, shop time zone, `BaseEntity`, global error handler, request size limit, permission marks on endpoints, module boundary test |
 | Shared frontend code | Done: error interceptor with Polish messages, Warsaw date pipe, start page, "not found" page, PrimeNG theme and Polish texts |
 | Login, roles, permissions | Done; staff management (create, edit, deactivate accounts) is C's first task (TASK-009) |
 | Layout and navigation | Done: top bar, sidebar with groups, breadcrumbs, bottom menu on phones, dark navy theme with status colours |
-| `Money`, contracts between modules, settings, shared list, example feature | Foundation stage, next (TASK-012, TASK-013) |
+| `Money`, contracts between modules with stand-ins, stored sale events, settings | Done |
+| Shared list, form dialog, messages, products as the example feature | Done |
 | Live updates | Not started (D) |
-| Modules A, B, C, D | Empty backend packages only |
+| Modules A, B, C, D | A: products; B, C, D: empty backend packages, routes and menu files |
 
 ### L – Foundation (used by every module)
 
@@ -192,7 +193,7 @@ B (Sales) saves the sale, records subscription use, publishes SaleCompleted (sna
 ```
 
 - **The sale is saved first.** Receivers react afterwards, each in its own transaction, so an error in one never blocks the till or the others. The order number therefore appears a moment after the payment.
-- Events are stored and sent again until handled. They can arrive twice or out of order, so every receiver MUST count each sale revision once.
+- Events are stored and sent again until handled. They can arrive twice or out of order. A receiver that applies differences (stock) MUST count every revision exactly once and never skip an older one; a receiver that keeps the current state (orders, statistics) MUST apply only a higher revision than the stored one.
 - Events contain ids, never names of customers or staff.
 - Prices are always looked up in the backend, never taken from the browser.
 - **Stand-ins:** until a module exists, its contract answers with sample data in dev and tests and with nothing in production. Dev can also send a test sale. The real module replaces the stand-in without changes elsewhere.
@@ -231,7 +232,7 @@ Exact versions are in `backend/pom.xml` and `frontend/package.json`. Libraries m
 
 | Layer | Choice |
 |---|---|
-| Backend | Java 25 (LTS), Spring Boot 4, Maven, Spring Modulith with stored events*, MapStruct* |
+| Backend | Java 25 (LTS), Spring Boot 4, Maven, Spring Modulith with stored events, MapStruct* |
 | Database | MariaDB 12.3 (LTS), Spring Data JPA (Hibernate), Flyway, daily backups (keep last 14)* |
 | Security | Spring Security, JWT (access token in memory, refresh token in httpOnly cookie), roles, per-action permissions |
 | Real-time* | WebSocket + STOMP, one topic per screen (`/topic/orders`, `/topic/stock`…), JWT checked on connect |
@@ -285,7 +286,7 @@ Items marked * are planned, not configured yet.
 - YAML config: shared `application.yml` + `application-dev.yml`, `application-test.yml`, `application-prod.yml`.
 - Database settings and secrets from environment variables (`backend/README.md`); `.env` MUST NOT be committed.
 - Hibernate in UTC; schema only through Flyway (`ddl-auto: validate`).
-- CORS for `http://localhost:4200` in dev only; access token 15 min, login 12 h; page size 20 (max 100)*.
+- CORS for `http://localhost:4200` in dev only; access token 15 min, login 12 h; page size 20 (max 100).
 - No profile is active by default; it is chosen per environment with `SPRING_PROFILES_ACTIVE`. WebSocket at `/ws`, topics under `/topic`*.
 - Health endpoint for Docker, `{"status":"UP"}` without details; no other actuator endpoint is exposed.
 - Logs MUST NOT contain personal data: exception and database messages are not logged, only their types and stack traces.
@@ -352,7 +353,7 @@ Agents read a small map first and open deeper files only when needed, to keep th
 docs/
   MAP.md              always read first · ≤ 60 lines
   areas/<area>.md     one doc per module: behaviour, interfaces, flow · ≤ 150 lines
-  uml/                diagrams per member, table diagram (none yet)
+  uml/                table diagram; diagrams per member (none yet)
   TEAM-TASKS.md       what is left: foundation, then one group per person
   api-v1.md           API contract backend ↔ frontend
   CHANGELOG.md        one entry per task, newest first
@@ -481,7 +482,7 @@ Agents define who does what; skills define how recurring jobs are done. A skill 
 
 | Skill | Used by | Purpose |
 |---|---|---|
-| `feature-scaffold` | Implementer | Feature from migration to screen, like the Foundation example (products, not built yet) |
+| `feature-scaffold` | Implementer | Feature from migration to screen, like the Foundation example (products) |
 | `spec-tests` | Implementer | Tests written alongside the code, from the spec |
 | `finding-report` | Reviewer | Finding format, severity scale, re-check format |
 | `pipeline-control` | Main session | The four steps, sorting findings, task file |
@@ -511,8 +512,8 @@ Agents define who does what; skills define how recurring jobs are done. A skill 
 
 | Phase | Work |
 |---|---|
-| 1 Foundation (**now**) | Contracts with stand-ins, shared screens, products as the example |
-| 2 MVP | A–D build their modules in parallel, independent of each other |
+| 1 Foundation (**done**) | Contracts with stand-ins, shared screens, products as the example |
+| 2 MVP (**now**) | A–D build their modules in parallel, independent of each other |
 | 3 Connect | Every stand-in switched off, the scenario in §04 played from start to end |
 | 4 Stretch | Only when the connected MVP works |
 | Final stage | Unification: code, UI/UX and entities aligned; then presentation |

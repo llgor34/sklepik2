@@ -14,7 +14,9 @@ import { Home } from '@features/home/home';
 import { Login } from '@features/login/login';
 import { NotFound } from '@features/not-found/not-found';
 import { App } from './app';
-import { routes } from './app.routes';
+import { MENU } from '@core/layout/menu';
+import { Route } from '@angular/router';
+import { MODULE_ROUTES, routes } from './app.routes';
 
 async function open(url: string) {
   TestBed.configureTestingModule({ providers: [provideRouter(routes), ...httpProviders] });
@@ -99,5 +101,54 @@ describe('App start', () => {
     expect(page.textContent).not.toContain('Sesja wygasła');
     page.querySelector('button')?.click();
     await nextRequest(REFRESH);
+  });
+});
+
+/** The pages of the modules that do not say who may open them. */
+function undeclared(pages: Route[]): string[] {
+  return pages.flatMap((page) => [
+    ...(page.data && 'permission' in page.data && page.data['permission'] !== undefined
+      ? []
+      : [page.path ?? '']),
+    ...undeclared(page.children ?? []),
+  ]);
+}
+
+describe('module pages', () => {
+  it('shouldNoticeAPage_whenItDeclaresNoPermission', () => {
+    const pages: Route[] = [
+      { path: 'bez-danych' },
+      { path: 'bez', data: { breadcrumb: 'Bez' } },
+      { path: 'dla-wszystkich', data: { breadcrumb: 'x', permission: null } },
+      {
+        path: 'z',
+        data: { breadcrumb: 'x', permission: 'CATALOG_MANAGE' },
+        children: [{ path: 'dziecko' }],
+      },
+    ];
+
+    expect(undeclared(pages)).toEqual(['bez-danych', 'bez', 'dziecko']);
+  });
+
+  it('shouldDeclareWhoMayOpenIt_forEveryPageOfAModule', () => {
+    expect(undeclared(MODULE_ROUTES)).toEqual([]);
+  });
+
+  it('shouldShowEachMenuEntryExactlyToThoseWhoMayOpenItsPage', () => {
+    const entries = TestBed.inject(MENU).filter((entry) => entry.path !== '/');
+
+    expect(entries.map((entry) => entry.path)).toContain('/produkty');
+    for (const entry of entries) {
+      const page = MODULE_ROUTES.find((route) => `/${route.path}` === entry.path);
+      expect(page?.data.permission ?? undefined).toBe(entry.permission);
+    }
+  });
+
+  it('shouldBeProtectedLikeEveryOtherPage', () => {
+    const shell = routes.find((route) => route.path === '');
+    const pages = shell?.children?.[0];
+
+    expect(pages?.canActivateChild).toHaveLength(1);
+    expect(pages?.children).toEqual(expect.arrayContaining(MODULE_ROUTES));
   });
 });
