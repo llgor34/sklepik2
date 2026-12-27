@@ -28,12 +28,9 @@ spring:
     events:
       # Nothing is kept once every receiver has finished.
       completion-mode: delete
-      republish-outstanding-events-on-restart: true
-      # Left unfinished this long (a crash, a hung receiver): failed, and sent again.
-      staleness:
-        published: 2m
-        resubmitted: 2m
-        processing: 10m
+      # Modulith would load every stored event at start, and one that cannot be read would stop the
+      # application. EventResender sends them again instead.
+      republish-outstanding-events-on-restart: false
 
 # Hibernate logs the database message itself, which quotes values such as a duplicate email
 # (spec §08). GlobalErrorHandler still logs the exception types of the failed request.
@@ -44,6 +41,8 @@ logging:
     # receiver is logged by AsyncFailures, without them.
     org.springframework.modulith.events.core: warn
     org.springframework.modulith.events.support: warn
+    # A failing destroy method is logged with its message; Modulith's reads stored events there.
+    org.springframework.beans.factory.support.DisposableBeanAdapter: error
 
 breakpoint:
   auth:

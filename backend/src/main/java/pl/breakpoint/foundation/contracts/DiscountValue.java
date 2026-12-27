@@ -14,6 +14,7 @@ public sealed interface DiscountValue {
     }
   }
 
+  /** Applies once per sale. */
   record FixedAmount(Money amount) implements DiscountValue {
     public FixedAmount {
       Objects.requireNonNull(amount, "amount");

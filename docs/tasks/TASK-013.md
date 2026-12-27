@@ -8,8 +8,8 @@ Must fix: none | Waiting for user: approval of the plan below
 Goal: one feature from database to screen that everybody copies, made of parts everybody uses.
 
 ### Behaviours to build and test
-1. **Products, backend:** categories and products (`catalog_category`, `catalog_product`): name, unique code, category, unit, price, cost, tax rate, stock, optional low-stock limit, active or not. List, add, edit, deactivate with `CATALOG_MANAGE`. Two people editing one product: the second gets 409 with a clear message. A repeated code is a named error on that field.
-2. **`ProductLookup`** gets its real implementation. Inactive products are not found.
+1. **Products, backend:** categories and products (`catalog_category`, `catalog_product`): name, unique code, category, unit, price, cost, tax rate, stock, optional low-stock limit, active or not. Only products in pieces have a price; the cost of g and ml products is per 100 g or 100 ml, and the form shows and asks for exactly that. List, add, edit, deactivate with `CATALOG_MANAGE`. Two people editing one product: the second gets 409 with a clear message. A repeated code is a named error on that field.
+2. **`ProductLookup`** gets its real implementation. By code and name only active products are found, by id all. In dev an empty catalog is filled with the sample products (same codes as the stand-in), so sample articles and test sales fit real products.
 3. **Shared list, backend:** pages of 20 (at most 100), sorting and filters only by fields the module allows; an unknown field is a 400.
 4. **Shared list, frontend:** table with sorting, filters and pages, cards on phones; loading, empty, error and success states. The address keeps page, sorting and filters.
 5. **Shared form dialog:** one field per row, errors of the backend next to their field, full screen on phones, warning before losing changes.

@@ -2,6 +2,7 @@ package pl.breakpoint.foundation.standins;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 import java.time.Instant;
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import pl.breakpoint.foundation.contracts.ArticleLookup;
@@ -17,14 +19,19 @@ import pl.breakpoint.foundation.contracts.ChosenItem;
 import pl.breakpoint.foundation.contracts.ChosenOption;
 import pl.breakpoint.foundation.contracts.DiscountCheck;
 import pl.breakpoint.foundation.contracts.DiscountLookup;
+import pl.breakpoint.foundation.contracts.ItemDetails;
+import pl.breakpoint.foundation.contracts.ItemKind;
 import pl.breakpoint.foundation.contracts.ItemNotFoundException;
 import pl.breakpoint.foundation.contracts.LiveUpdates;
 import pl.breakpoint.foundation.contracts.PricedItem;
+import pl.breakpoint.foundation.contracts.ProductInfo;
 import pl.breakpoint.foundation.contracts.ProductLookup;
+import pl.breakpoint.foundation.contracts.ProductNotSellableException;
 import pl.breakpoint.foundation.contracts.ProductPortion;
 import pl.breakpoint.foundation.contracts.ShopBreak;
 import pl.breakpoint.foundation.values.Money;
 import pl.breakpoint.foundation.values.Quantity;
+import pl.breakpoint.foundation.values.Unit;
 
 class StandInsTest {
 
@@ -108,7 +115,7 @@ class StandInsTest {
 
           assertThat(priced.pricing().unitPrice()).isEqualTo(Money.of(700));
           assertThat(priced.pricing().listPrice()).isEqualTo(Money.of(1400));
-          // Two buns (60), two sausages (120) and 80 g of ketchup (1 each).
+          // Two buns (60), two sausages (120) and 80 g of ketchup (1,00 zł per 100 g).
           assertThat(priced.pricing().estimatedCost()).isEqualTo(Money.of(440));
           assertThat(priced.options()).singleElement().extracting("count").isEqualTo(2);
           assertThat(priced.stock().portions())
@@ -122,6 +129,45 @@ class StandInsTest {
   }
 
   @Test
+  void shouldFindAnItemById_whenItExists() {
+    with(
+        context -> {
+          ProductLookup products = context.getBean(ProductLookup.class);
+          ArticleLookup articles = context.getBean(ArticleLookup.class);
+
+          assertThat(products.findById(5)).map(p -> p.item().name()).contains("Cola 0,5 l");
+          assertThat(articles.findById(2)).map(a -> a.item().name()).contains("Zapiekanka");
+          assertThat(products.findById(999)).isEmpty();
+          assertThat(articles.findById(999)).isEmpty();
+        },
+        "test");
+    with(
+        context -> {
+          assertThat(context.getBean(ProductLookup.class).findById(5)).isEmpty();
+          assertThat(context.getBean(ArticleLookup.class).findById(2)).isEmpty();
+        },
+        "prod");
+  }
+
+  // As once the catalog exists and only the articles are still samples.
+  @Test
+  void shouldLeaveProductsOut_whenTheLookupDoesNotKnowTheSampleCodes() {
+    try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
+      context.getEnvironment().setActiveProfiles("test");
+      context.registerBean("real", ProductLookup.class, () -> mock(ProductLookup.class));
+      context.scan(StandInsTest.class.getPackageName());
+      context.refresh();
+      ArticleLookup articles = context.getBean(ArticleLookup.class);
+
+      PricedItem hotDog = articles.price(new ChosenItem(1, 2, List.of()));
+
+      assertThat(hotDog.stock().portions()).isEmpty();
+      assertThat(hotDog.pricing().listPrice()).isEqualTo(Money.of(1400));
+      assertThat(articles.findById(2)).get().extracting("optionGroups").asList().isEmpty();
+    }
+  }
+
+  @Test
   void shouldPriceAProduct_whenNoOptionsAreGiven() {
     with(
         context -> {
@@ -131,6 +177,54 @@ class StandInsTest {
           assertThat(cola.pricing().listPrice()).isEqualTo(Money.of(1350));
           assertThat(cola.stock().portions())
               .containsExactly(new ProductPortion(5, Quantity.of(3)));
+        },
+        "test");
+  }
+
+  // Mustard costs 4,99 zł per 100 g: 74.85 grosze for 15 g, 149.7 for 30 g.
+  @ParameterizedTest
+  @CsvSource({"1, 75", "2, 150"})
+  void shouldCountTheCostPer100Grams_whenAnIngredientIsMeasured(int pieces, long mustardCost) {
+    with(
+        context -> {
+          ArticleLookup articles = context.getBean(ArticleLookup.class);
+          Money plain =
+              articles.price(new ChosenItem(1, pieces, List.of())).pricing().estimatedCost();
+
+          PricedItem priced =
+              articles.price(new ChosenItem(1, pieces, List.of(new ChosenOption(2, 1))));
+
+          assertThat(priced.pricing().estimatedCost().minus(plain))
+              .isEqualTo(Money.of(mustardCost));
+        },
+        "test");
+  }
+
+  @ParameterizedTest
+  @CsvSource({"G, 15, 75", "G, 50, 250", "G, 0.001, 0", "ML, 100, 499", "PCS, 3, 1497"})
+  void shouldRoundHalfUp_whenTheCostOfAQuantityIsCounted(Unit unit, String quantity, long cost) {
+    Optional<Money> price = unit == Unit.PCS ? Optional.of(Money.of(1000)) : Optional.empty();
+    ItemDetails item = new ItemDetails(ItemKind.PRODUCT, 1, "p", "c");
+    ProductData product =
+        new ProductData(new ProductInfo(item, "1", price, unit), Money.of(499), Quantity.ZERO);
+
+    assertThat(product.costOf(Quantity.of(quantity))).isEqualTo(Money.of(cost));
+  }
+
+  @Test
+  void shouldFindButNotSellAnIngredient_whenItIsMeasuredInGrams() {
+    with(
+        context -> {
+          ProductLookup products = context.getBean(ProductLookup.class);
+          ProductInfo ketchup = products.findById(3).orElseThrow();
+
+          assertThat(ketchup.price()).isEmpty();
+          assertThat(products.findByCode(ketchup.code())).contains(ketchup);
+          assertThat(products.findByName("ketchup")).containsExactly(ketchup);
+          assertThatThrownBy(() -> products.price(new ChosenItem(3, 1, List.of())))
+              .isInstanceOfSatisfying(
+                  ProductNotSellableException.class,
+                  error -> assertThat(error.code()).isEqualTo("PRODUCT_NOT_SELLABLE"));
         },
         "test");
   }

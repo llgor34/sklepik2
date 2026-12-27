@@ -2,8 +2,10 @@ package pl.breakpoint.foundation.values;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -45,6 +47,19 @@ class MoneyTest {
     assertThatThrownBy(() -> most.times(2)).isInstanceOf(ArithmeticException.class);
     assertThatThrownBy(() -> most.times(new BigDecimal("1.5")))
         .isInstanceOf(ArithmeticException.class);
+  }
+
+  // Expanding such a number would take gigabytes of memory.
+  @Test
+  void shouldFailAtOnce_whenTheFactorHasAHugeExponent() {
+    assertTimeoutPreemptively(
+        Duration.ofSeconds(2),
+        () -> {
+          assertThatThrownBy(() -> Money.of(1).times(new BigDecimal("1e1000000000")))
+              .isInstanceOf(ArithmeticException.class);
+          assertThat(Money.of(Long.MAX_VALUE).times(new BigDecimal("1e-1000000000")))
+              .isEqualTo(Money.ZERO);
+        });
   }
 
   @Test

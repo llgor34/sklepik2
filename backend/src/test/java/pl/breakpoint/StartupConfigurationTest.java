@@ -39,9 +39,11 @@ class StartupConfigurationTest {
 
   @BeforeEach
   void emptyDatabase() throws SQLException {
-    execute(
-        "DROP TABLE IF EXISTS refresh_token, login_session, account, setting, event_publication,"
-            + " flyway_schema_history");
+    // The whole database, so that no table list has to follow the migrations.
+    try (Connection connection = connect()) {
+      connection.createStatement().execute("DROP DATABASE " + DATABASE.getDatabaseName());
+      connection.createStatement().execute("CREATE DATABASE " + DATABASE.getDatabaseName());
+    }
   }
 
   @Test
@@ -204,12 +206,6 @@ class StartupConfigurationTest {
         ResultSet rows = connection.createStatement().executeQuery(sql)) {
       rows.next();
       return rows.getString(1);
-    }
-  }
-
-  private static void execute(String sql) throws SQLException {
-    try (Connection connection = connect()) {
-      connection.createStatement().execute(sql);
     }
   }
 

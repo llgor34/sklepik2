@@ -4,7 +4,10 @@ import java.util.List;
 import java.util.Objects;
 import pl.breakpoint.foundation.values.Money;
 
-/** A sale line as it was sold. {@code portions} are for the whole quantity. */
+/**
+ * A sale line as it was sold. {@code portions} are for the whole quantity. A partly covered line is
+ * split into two lines.
+ */
 public record SaleLine(
     ItemDetails item,
     int quantity,

@@ -49,6 +49,11 @@ class EmptyLookups {
 
   private static class NoProducts implements ProductLookup {
     @Override
+    public Optional<ProductInfo> findById(long id) {
+      return Optional.empty();
+    }
+
+    @Override
     public Optional<ProductInfo> findByCode(String code) {
       return Optional.empty();
     }
@@ -65,6 +70,11 @@ class EmptyLookups {
   }
 
   private static class NoArticles implements ArticleLookup {
+    @Override
+    public Optional<ArticleInfo> findById(long id) {
+      return Optional.empty();
+    }
+
     @Override
     public Optional<ArticleInfo> findByCode(String code) {
       return Optional.empty();
