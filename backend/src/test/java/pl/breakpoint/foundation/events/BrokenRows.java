@@ -25,6 +25,15 @@ final class BrokenRows {
     };
   }
 
+  /** Rows whose receiver stopped without recording anything. */
+  static void insertLost(JdbcTemplate jdbc, EventSerializer serializer, int count) {
+    for (int i = 0; i < count; i++) {
+      SaleCompleted event = new SaleCompleted(SampleEvents.sale(100 + i, 1, 1));
+      String id = row(jdbc, SaleCompleted.class.getName(), (String) serializer.serialize(event));
+      jdbc.update("UPDATE event_publication SET status = 'PROCESSING' WHERE id = ?", id);
+    }
+  }
+
   private static String row(JdbcTemplate jdbc, String type, String payload) {
     String id = UUID.randomUUID().toString();
     jdbc.update(
