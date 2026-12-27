@@ -1,0 +1,37 @@
+# TASK-013 | foundation: products and shared screens
+
+Branch: not started (after TASK-012) | Owner: llgor34 | Module: L, then A
+Step: 1 plan | Reviewed: – | Re-check: no | Paused: no
+Must fix: none | Waiting for user: approval of the plan below
+
+## Plan
+Goal: one feature from database to screen that everybody copies, made of parts everybody uses.
+
+### Behaviours to build and test
+1. **Products, backend:** categories and products (`catalog_category`, `catalog_product`): name, unique code, category, unit, price, cost, tax rate, stock, optional low-stock limit, active or not. List, add, edit, deactivate with `CATALOG_MANAGE`. Two people editing one product: the second gets 409 with a clear message. A repeated code is a named error on that field.
+2. **`ProductLookup`** gets its real implementation. Inactive products are not found.
+3. **Shared list, backend:** pages of 20 (at most 100), sorting and filters only by fields the module allows; an unknown field is a 400.
+4. **Shared list, frontend:** table with sorting, filters and pages, cards on phones; loading, empty, error and success states. The address keeps page, sorting and filters.
+5. **Shared form dialog:** one field per row, errors of the backend next to their field, full screen on phones, warning before losing changes.
+6. **Shared messages:** success messages and "Cofnij" instead of a confirmation.
+7. **Money and quantities on screen:** `12,50 zł`; input with a comma, no rounding errors.
+8. **One route file and one menu file per module**, so that four people do not edit the same files; a place in the app frame for group 4's order panel; "Więcej" in the phone menu from the fifth entry on.
+9. **Product page** built from these parts, in Polish, checked in a browser on desktop, tablet and phone against the real backend.
+
+### Files
+`backend/…/foundation/web/` (lists), `backend/…/catalog/`, one migration, `frontend/src/app/shared/`, `core/layout/`, `app.routes.ts`, `features/{catalog,sales,analytics,orders}/`, tests, `docs/api-v1.md`, `docs/areas/catalog.md`, skill `feature-scaffold` (its steps name the example).
+
+### New dependencies
+None. DTOs and API services are written by hand like the login's; MapStruct and the generated OpenAPI client stay planned (spec §07).
+
+### API contract
+1.3: products, categories, list parameters, 409 `CONFLICT`.
+
+### Models
+implementer = Sonnet, reviewer = Opus.
+
+### Not in this task
+Stock changes after a sale, stock colours, articles (group 1).
+
+## Backlog
+–
