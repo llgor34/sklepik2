@@ -13,3 +13,6 @@ CREATE TABLE event_publication (
   INDEX ix_event_publication_completion_date (completion_date),
   INDEX ix_event_publication_status (status)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_polish_as_ci;
+
+-- Events that can no longer be read, kept for a person to look at.
+CREATE TABLE event_publication_unreadable LIKE event_publication;

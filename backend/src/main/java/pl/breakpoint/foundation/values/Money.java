@@ -13,6 +13,8 @@ public record Money(@JsonValue long grosze) implements Comparable<Money> {
 
   public static final Money ZERO = new Money(0);
 
+  private static final int MAX_DIGITS = 19;
+
   public static Money of(long grosze) {
     return new Money(grosze);
   }
@@ -37,6 +39,15 @@ public record Money(@JsonValue long grosze) implements Comparable<Money> {
 
   /** The only place that rounds money: halves go up (away from zero). */
   public Money times(BigDecimal factor) {
+    // Digits before the point. Checked first: rounding expands the exponent, however large.
+    long magnitude = (long) factor.precision() - factor.scale();
+    if (magnitude > MAX_DIGITS) {
+      throw new ArithmeticException("Money does not fit");
+    }
+    // Below this even the largest amount rounds to nothing.
+    if (magnitude < -MAX_DIGITS - 1) {
+      return ZERO;
+    }
     return new Money(
         BigDecimal.valueOf(grosze)
             .multiply(factor)

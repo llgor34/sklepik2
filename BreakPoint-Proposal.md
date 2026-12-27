@@ -75,12 +75,12 @@ How to read this document (for AI agents):
 | Entity | Definition |
 |---|---|
 | User | Staff account with a role (Admin, Manager, Cashier, Kitchen) and per-action permissions |
-| Product | Scannable item: category, unit (pcs/g/ml), cost, price, tax rate, stock, optional low-stock threshold |
+| Product | Item with category, unit, cost, tax rate, stock, optional low-stock threshold. Counted in pieces: scannable, sold directly, with a price. In g or ml: only an ingredient of articles, no price, cost per 100 g or 100 ml |
 | Article | Composed item (e.g. hot dog) built from product **portions**. Own price; cost is **estimated** from portions; stock is **derived** from ingredient stock |
 | Option group / option | Article customisation, e.g. "Sauce: min 0, max 2, repeats allowed". Each option has a price change and a product portion |
 | Customer | Optional regular with a unique Code128 barcode and printable card (name, surname, logo, barcode) |
 | Service | Subscription plan, e.g. "Coffee 20/month": covered items, quota per period, price, duration. Assigned automatically when sold |
-| Sale | Lines (products, customised articles, services), optional customer, optional discount code, payment method, amount received, change. Each line stores a **snapshot** of name, category, price, tax rate, estimated cost and used portions. A manager may correct a sale; the earlier version is kept |
+| Sale | Lines (products, customised articles, services), optional customer, optional discount code, payment method, amount received, change. Each line stores a **snapshot** of name, category, price, tax rate, estimated cost and used portions. A manager may correct a sale; the earlier version is kept, at least one line stays, so a whole sale cannot be cancelled |
 | Order | Created from article lines of a sale. Daily number (printable), optional break ("now" if none), status New → In progress → Done with a timestamp per change |
 | Break | Configurable time slot, e.g. "3rd break 10:35–10:50" |
 | Discount | Code; percentage or fixed; scope product/article/service; optionally time-limited |
@@ -192,7 +192,7 @@ B (Sales) saves the sale, records subscription use, publishes SaleCompleted (sna
 ```
 
 - **The sale is saved first.** Receivers react afterwards, each in its own transaction, so an error in one never blocks the till or the others. The order number therefore appears a moment after the payment.
-- Events are stored and sent again until handled. They can arrive twice or out of order, so every receiver MUST count each sale revision once.
+- Events are stored and sent again until handled. They can arrive twice or out of order. A receiver that applies differences (stock) MUST count every revision exactly once and never skip an older one; a receiver that keeps the current state (orders, statistics) MUST apply only a higher revision than the stored one.
 - Events contain ids, never names of customers or staff.
 - Prices are always looked up in the backend, never taken from the browser.
 - **Stand-ins:** until a module exists, its contract answers with sample data in dev and tests and with nothing in production. Dev can also send a test sale. The real module replaces the stand-in without changes elsewhere.

@@ -10,6 +10,9 @@ public record LineMoney(Money listPrice, Money paid, TaxRate taxRate, Money esti
   public LineMoney {
     Objects.requireNonNull(listPrice, "listPrice");
     Objects.requireNonNull(paid, "paid");
+    if (paid.isNegative()) {
+      throw new IllegalArgumentException("paid must not be negative");
+    }
     Objects.requireNonNull(taxRate, "taxRate");
     Objects.requireNonNull(estimatedCost, "estimatedCost");
   }

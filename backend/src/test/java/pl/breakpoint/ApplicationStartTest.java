@@ -48,9 +48,8 @@ class ApplicationStartTest {
 
   @Test
   void shouldApplyTheMigrations_whenApplicationStarts() {
-    assertThat(flyway.info().applied())
-        .extracting(migration -> migration.getVersion().toString())
-        .containsExactly("1", "202612271650", "202612271651");
+    assertThat(flyway.info().applied()).isNotEmpty();
+    assertThat(flyway.info().pending()).isEmpty();
     assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
   }
 

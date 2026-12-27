@@ -25,8 +25,12 @@ import org.testcontainers.mariadb.MariaDBContainer;
 import pl.breakpoint.BreakPointApplication;
 import pl.breakpoint.MariaDbContainer;
 import pl.breakpoint.TestSecrets;
+import pl.breakpoint.foundation.contracts.AppliedDiscount;
+import pl.breakpoint.foundation.contracts.ItemKind;
 import pl.breakpoint.foundation.contracts.SaleCompleted;
 import pl.breakpoint.foundation.contracts.SaleCorrected;
+import pl.breakpoint.foundation.contracts.SaleSnapshot;
+import pl.breakpoint.foundation.values.Money;
 import tools.jackson.databind.json.JsonMapper;
 
 @Testcontainers
@@ -54,7 +58,19 @@ class TestSaleEndpointTest {
               listener.received().stream().filter(SaleCorrected.class::isInstance).findAny().get();
       assertThat(listener.received()).contains(new SaleCompleted(correction.before()));
       assertThat(correction.after().sale().revision()).isEqualTo(2);
+      assertSample(correction.before());
     }
+  }
+
+  // A bun (the first sample product) and two hot dogs, with 10 % off the hot dogs.
+  private static void assertSample(SaleSnapshot sale) {
+    assertThat(sale.lines())
+        .extracting(line -> line.item().kind())
+        .containsExactly(ItemKind.PRODUCT, ItemKind.ARTICLE);
+    assertThat(sale.payment().discount()).isEqualTo(new AppliedDiscount("RABAT10", Money.of(140)));
+    assertThat(sale.payment().total()).isEqualTo(Money.of(150 + 1260));
+    assertThat(sale.breaks().sale()).isNotNull();
+    assertThat(sale.breaks().pickup()).isNotNull();
   }
 
   @Test

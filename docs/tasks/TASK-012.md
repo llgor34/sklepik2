@@ -1,8 +1,8 @@
 # TASK-012 | foundation: independent modules and their contracts
 
 Branch: claude/practical-cray-tigl7x (plans merged in PR #11, build on the same branch) | Owner: llgor34 | Module: L
-Step: 3 review | Reviewed: – | Re-check: no | Paused: no
-Must fix: none | Waiting for user: none (plan approved 2026-12-27)
+Step: 3 review | Reviewed: bbb0dc8 | Re-check: no | Paused: no
+Must fix: SEC-101, REV-101 (fixed, re-check open) | Waiting for user: none (plan approved 2026-12-27)
 
 ## Plan
 Goal: after this task every module can be built against `foundation` alone (spec §06). Backend only, no screens.
@@ -40,5 +40,12 @@ implementer = Sonnet, reviewer = Opus, security review = Opus (permissions chang
 ### Not in this task
 Any table of a module, screens, products (TASK-013), WebSocket (4.1).
 
+## Review findings (two Opus reviews of bbb0dc8)
+Must fix: SEC-101 one unreadable event stopped the start, REV-101 two different rules for repeated events.
+Fixed as well: SEC-102, SEC-104, SEC-105, REV-102, REV-103, REV-105 to REV-111.
+REV-104, decided by the user on 2026-12-27: products in g or ml are ingredients only, cost per 100 g or 100 ml. Also decided: no cancelling of a whole sale.
+
 ## Backlog
-–
+- SEC-103 (low): an event that always fails is tried and logged every minute without end. Proposal: longer and longer pauses, never dropped.
+- A receiver that never returns keeps one thread per sale; about 8 block all receivers until a restart.
+- Rows in `event_publication_unreadable` are only logged, not shown anywhere in the app.

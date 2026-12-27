@@ -26,6 +26,10 @@ package "Foundation (L, staff: C)" #EEF1F6 {
     stored sale events
     until every receiver is done
   }
+  entity event_publication_unreadable {
+    events set aside because a later
+    version cannot read them
+  }
 }
 
 package "Catalog and stock (A)" #E3F3EF {
@@ -34,8 +38,9 @@ package "Catalog and stock (A)" #E3F3EF {
   }
   entity "catalog_product\n(TASK-013)" as product {
     name, code <<unique>>, category_id
-    unit, price, cost, tax_rate
-    stock, low_stock_limit, active
+    unit, price (pieces only)
+    cost (per piece, 100 g or 100 ml)
+    tax_rate, stock, low_stock_limit, active
   }
   entity "catalog_article (planned)" as article {
     name, code, category_id
