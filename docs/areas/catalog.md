@@ -17,8 +17,8 @@ Backend
 6. An edit carries `version`: `StaleVersionException` when it is old.
 
 Frontend
-1. Page in `<module>.routes.ts` with its permission (`null` = every logged-in user) and `unsavedChangesGuard`; entry in `<module>.menu.ts`.
+1. Page in `<module>.routes.ts` with its permission (`null` = every logged-in user) and `...FORM_PAGE`, which asks before unsaved changes are lost; entry in `<module>.menu.ts`.
 2. API service like `product-api.ts`.
 3. List like `product-list.ts`: a `ListConfig`, columns, filters and `<app-data-list>`.
-4. Form like `product-form-model.ts` and `product-dialog.ts`: controls are named like the backend's fields, `applyServerErrors` puts its errors next to them.
-5. `Messages.success(text, undo)` instead of a confirmation; `shared/money` and `shared/quantity` for amounts, never `parseFloat`.
+4. Form like `product-form-model.ts` and `product-dialog.ts`: controls are named like the backend's fields, `applyServerErrors` puts its errors next to them. An edit form loads the record by id when it opens (never from the list row, its `version` may be old); `closed` says whether to reload the list.
+5. `Messages.success(text, undo)` instead of a confirmation; `shared/money` and `shared/quantity` for amounts, never `parseFloat`. A waiting button gets `aria-disabled` and ignores a second press; `disabled` would lose the keyboard focus.

@@ -4,6 +4,8 @@ import { MessageService } from 'primeng/api';
 export interface MessageData {
   /** Shown as "Cofnij". */
   readonly undo?: () => void;
+  /** Where the focus was when the message appeared; it goes back there from the message. */
+  readonly returnTo: Element | null;
 }
 
 const SHORT_MS = 5_000;
@@ -17,11 +19,12 @@ export class Messages {
 
   /** With `undo` in place of asking for confirmation beforehand. */
   success(text: string, undo?: () => void): void {
-    const data: MessageData = { undo };
+    const data: MessageData = { undo, returnTo: document.activeElement };
     this.source.add({ severity: 'success', summary: text, data, life: undo ? LONG_MS : SHORT_MS });
   }
 
   error(text: string): void {
-    this.source.add({ severity: 'error', summary: text, data: {}, life: LONG_MS });
+    const data: MessageData = { returnTo: document.activeElement };
+    this.source.add({ severity: 'error', summary: text, data, life: LONG_MS });
   }
 }

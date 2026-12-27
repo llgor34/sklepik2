@@ -1,7 +1,7 @@
 # TASK-013 | foundation: products and shared screens
 
 Branch: claude/practical-cray-tigl7x (after TASK-012) | Owner: llgor34 | Module: L, then A
-Step: 3 review | Reviewed: – | Re-check: no | Paused: no
+Step: 4 merge | Reviewed: 8573a40 | Re-check: not needed (no must-fix) | Paused: no
 Must fix: none | Waiting for user: none (plan approved 2026-12-27)
 
 ## Plan
@@ -33,6 +33,11 @@ implementer = Sonnet, reviewer = Opus.
 ### Not in this task
 Stock changes after a sale, stock colours, articles (group 1).
 
+## Review findings (one Opus review of 8573a40)
+No critical or high finding. REV-201 to REV-215 (eight medium, seven low) all fixed, because four people copy these parts; also fixed: a filter on an empty association dropped the row.
+
 ## Backlog
+- Requests have no time limit: while a form is saving it cannot be left, so a server that never answers holds it until the browser gives up. Solve it for all requests at once (also in the TASK-006 backlog).
+- On phones a message can cover the pager until it disappears; the browser's own "x" in the search field is small.
 - The first bundle is 664 kB, 14 kB over the warning limit (hard limit 1 MB; 151 kB transferred). Look at it before ECharts comes in (3.5).
 - `Duplicates` is private to catalog; move it to foundation when a second module needs it.

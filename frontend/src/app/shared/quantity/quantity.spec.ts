@@ -1,4 +1,4 @@
-import { formatQuantity, parseQuantity, quantityText } from './quantity';
+import { ambiguousQuantity, formatQuantity, parseQuantity, quantityText } from './quantity';
 
 describe('quantities', () => {
   it.each([
@@ -15,12 +15,42 @@ describe('quantities', () => {
     ['0', 0],
     ['1 000', 1000],
     ['999999999,999', 999999999.999],
+    ['1.5', 1.5],
+    ['1.25', 1.25],
+    ['1,000', 1],
+    ['1\u00a0000,5', 1000.5],
+    ['−2', -2],
   ])('shouldRead "%s" as %d', (text, value) => {
     expect(parseQuantity(text)).toBe(value);
     expect(parseQuantity(quantityText(value))).toBe(value);
   });
+});
 
-  it.each(['', 'a', '1,2345', '1000000000', '1,', '--1', '1e3'])('shouldRefuse "%s"', (text) => {
+describe('what parseQuantity refuses', () => {
+  it.each([
+    '',
+    'a',
+    '1,2345',
+    '1000000000',
+    '1,',
+    '--1',
+    '1e3',
+    '12 50',
+    '- 5',
+    '1.000',
+    '-12.500',
+  ])('shouldRefuse "%s"', (text) => {
     expect(parseQuantity(text)).toBeNull();
+  });
+
+  it.each([
+    ['1.000', true],
+    ['-12.500', true],
+    ['1 000.500', true],
+    ['1,000', false],
+    ['1.5', false],
+    ['a.000', false],
+  ])('shouldTellThat "%s" is ambiguous: %s', (text, ambiguous) => {
+    expect(ambiguousQuantity(text)).toBe(ambiguous);
   });
 });

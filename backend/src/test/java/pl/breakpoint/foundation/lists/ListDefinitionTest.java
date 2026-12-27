@@ -57,4 +57,19 @@ class ListDefinitionTest {
     assertThatThrownBy(() -> list.read(parameters("sort", "label,asc")))
         .isInstanceOf(InvalidFieldsException.class);
   }
+
+  @Test
+  void shouldIgnoreABlankPageSizeAndSort_likeABlankFilter() {
+    var blank = new LinkedMultiValueMap<String, String>();
+    blank.add("page", "");
+    blank.add("size", " ");
+    blank.add("sort", "");
+
+    var query = list.read(blank);
+
+    assertThat(query.page().getPageNumber()).isZero();
+    assertThat(query.page().getPageSize()).isEqualTo(20);
+    assertThat(query.page().getSort())
+        .containsExactly(Sort.Order.asc("label"), Sort.Order.asc("id"));
+  }
 }

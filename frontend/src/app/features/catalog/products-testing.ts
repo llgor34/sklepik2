@@ -1,11 +1,12 @@
 import { HttpTestingController, TestRequest } from '@angular/common/http/testing';
+import { provideLocationMocks } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, withRouterConfig } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { settle } from '@core/auth/auth-testing';
 import { httpProviders, loggedIn } from '@core/auth/session-testing';
-import { unsavedChangesGuard } from '@shared/form/unsaved-changes';
+import { FORM_PAGE } from '@shared/form/unsaved-changes';
 import { Messages } from '@shared/messages/messages';
 import { ToastMessageOptions } from 'primeng/api';
 import { Product } from './product-api';
@@ -53,10 +54,14 @@ export async function open(url = '/produkty'): Promise<void> {
   TestBed.configureTestingModule({
     providers: [
       ...httpProviders,
-      provideRouter([
-        { path: 'produkty', component: Products, canDeactivate: [unsavedChangesGuard] },
-        { path: 'inna', component: Products },
-      ]),
+      provideRouter(
+        [
+          { path: 'produkty', component: Products, ...FORM_PAGE },
+          { path: 'inna', component: Products },
+        ],
+        withRouterConfig({ canceledNavigationResolution: 'computed' }),
+      ),
+      provideLocationMocks(),
     ],
   });
   await loggedIn();
@@ -65,6 +70,7 @@ export async function open(url = '/produkty'): Promise<void> {
     shown.push(...[message].flat()),
   );
   harness = await RouterTestingHarness.create(url);
+  TestBed.inject(Router).setUpLocationChangeListener();
   document.body.appendChild(harness.fixture.nativeElement);
   await settled();
 }
@@ -118,3 +124,22 @@ export async function choose(name: 'categoryId' | 'unit' | 'taxRate', value: unk
   control.markAsDirty();
   await settled();
 }
+
+/** Opens the form of a listed product and answers the request for what is stored now. */
+export async function openForm(stored: Product = product()): Promise<void> {
+  await click('Edytuj Ser');
+  http().expectOne(`${PRODUCTS}/${stored.id}`).flush(stored);
+  await settled();
+}
+
+export async function pressEscape(on: Element): Promise<void> {
+  on.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+  );
+  await settled();
+}
+
+export const button = (label: string) =>
+  [...page().querySelectorAll('button')].find(
+    (b) => b.getAttribute('aria-label') === label || b.textContent?.trim() === label,
+  )!;

@@ -66,10 +66,16 @@ npm run test:ci  # one test run
 
 - `shared/list/`: `injectList` (page, sorting and filters, kept in the address) and `app-data-list`
   (filters, table or cards, pages, loading, empty and error states).
-- `shared/form/`: `app-form-dialog`, `app-field`, validators, `applyServerErrors`, and
-  `unsavedChangesGuard` for every route with a form dialog.
+- `shared/form/`: `app-form-dialog`, `app-field`, validators and `applyServerErrors`. Every route
+  with a form dialog takes `...FORM_PAGE`: it asks before changes are lost, and "back" closes the
+  form without changing the page under it.
+- A form that changes something stored fetches it when it opens (`loading`, `loadError` and `retry`
+  of `app-form-dialog`), so that it has the current version; a list row may be old.
+- A button that waits for an answer gets `aria-disabled`, not `disabled`, which drops the focus; its
+  click handler ignores a second press.
 - `shared/messages/`: `Messages.success(text, undo?)` and `.error(text)`.
-- `shared/money/` and `shared/quantity/`: show and read amounts; money stays whole grosze.
+- `shared/money/` and `shared/quantity/`: show and read amounts; money stays whole grosze. Spaces
+  only separate thousands, and `1.000` is refused as a quantity (write `1,000`).
 
 Show dates with `appDateTime` (Europe/Warsaw), not Angular's `DatePipe`.
 

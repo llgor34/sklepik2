@@ -44,6 +44,7 @@ describe('field validators', () => {
     [moneyAmount, '1,234', 'Wpisz kwotę, np. 12,50.'],
     [quantityAmount({ negative: true }), 'x', 'Wpisz liczbę, najwyżej 3 miejsca po przecinku.'],
     [quantityAmount({ negative: false }), '-1', 'Liczba nie może być ujemna.'],
+    [quantityAmount({ negative: true }), '1.000', 'Zamiast kropki wpisz przecinek, np. 1,5.'],
   ])('shouldExplainInPolish', (validator, value, message) => {
     expect(text(validator, value)).toBe(message);
   });
