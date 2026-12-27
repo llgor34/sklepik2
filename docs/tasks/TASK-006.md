@@ -23,7 +23,7 @@ Last part (done 2026-12-26, 64 tests): Vitest tests for the above, `npm ci`, lin
 Models: implementer = Sonnet, reviewer = Opus.
 
 ## Backlog
-- Later tasks: PWA, OpenAPI client, ECharts (login, layout and theme: done in TASK-008).
+- Later tasks: PWA (4.6 in [TEAM-TASKS](../TEAM-TASKS.md)), ECharts (3.5); the OpenAPI client has no task yet.
 - Hello request has no timeout.
 - REV-002 (medium): no message when a page file cannot be loaded (network off, new deployment); group 4, task 4.6.
 - REV-008 (low): advisories in build tools, none in the shipped app. The user approved updating `tar` and `glob`, but the fixed versions are majors that the Angular 21 tools do not accept.
