@@ -21,7 +21,7 @@ Last part (done 2026-12-26, 41 tests):
 Models: implementer = Sonnet, reviewer = Opus.
 
 ## Backlog
-Later tasks (login: done in TASK-008): `Money`, WebSocket, list framework, example feature, MapStruct, springdoc.
+Later tasks: `Money` (TASK-012), shared list and example feature (TASK-013), WebSocket (4.1 in [TEAM-TASKS](../TEAM-TASKS.md)); MapStruct and springdoc have no task yet.
 Mixed nesting deeper than 3 levels is not caught by Checkstyle; errors raised outside Spring MVC do not use the contract shape yet.
 - A missing `MARIADB_PASSWORD` stops the start with "Access denied" instead of naming the variable.
 - REV-007 (low): Tomcat logs unmatched paths with Polish letters under a POSIX locale; solve with the Docker image (UTF-8) or by switching off static resources.

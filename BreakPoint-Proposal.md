@@ -1,7 +1,7 @@
 ---
 title: BreakPoint – Project Proposal
 type: project-specification
-version: 2026-12-26 (matches the code after TASK-010)
+version: 2026-12-27 (code as after TASK-010, plan as in TASK-012)
 language_of_document: English
 language_of_ui: Polish
 team: 4 members (A, B, C, D) + Lead role (one of A–D)
@@ -60,11 +60,11 @@ How to read this document (for AI agents):
 
 | Screen | Device | Purpose |
 |---|---|---|
-| Sell | PC, mobile | Scan/type codes, customise articles, use subscriptions and discount codes, payment (cash/BLIK/card), amount received, change, create and print order numbers, live order panel with notifications |
+| Sell | PC, mobile | Scan/type codes, customise articles, use subscriptions and discount codes, payment (cash/BLIK/card), amount received, change. The order number and the live order panel appear in the app frame around it |
 | Orders board | Tablet, phone | Orders for the current break grouped by article; one-tap status change; live updates (≤ few seconds) |
 | TV display | TV | Order numbers for the current break in three columns: New, In progress, Done |
 | Management | PC, mobile | All entities with sorting, filtering, pagination; customer card printing |
-| Stock | PC | Quantities of products and articles; yellow below threshold, red at ≤ 0 |
+| Stock | PC | Quantities of products and articles; orange below threshold, red at ≤ 0 |
 | Statistics | PC | Dashboard (see §06) |
 | Reports | PC | Entity reports and monthly tax report as PDF, versioned |
 
@@ -75,12 +75,12 @@ How to read this document (for AI agents):
 | Entity | Definition |
 |---|---|
 | User | Staff account with a role (Admin, Manager, Cashier, Kitchen) and per-action permissions |
-| Product | Scannable item: unit (pcs/g/ml), cost, price, tax rate, stock, optional low-stock threshold |
+| Product | Scannable item: category, unit (pcs/g/ml), cost, price, tax rate, stock, optional low-stock threshold |
 | Article | Composed item (e.g. hot dog) built from product **portions**. Own price; cost is **estimated** from portions; stock is **derived** from ingredient stock |
 | Option group / option | Article customisation, e.g. "Sauce: min 0, max 2, repeats allowed". Each option has a price change and a product portion |
 | Customer | Optional regular with a unique Code128 barcode and printable card (name, surname, logo, barcode) |
 | Service | Subscription plan, e.g. "Coffee 20/month": covered items, quota per period, price, duration. Assigned automatically when sold |
-| Sale | Lines (products, customised articles, services), optional customer, optional discount code, payment method, amount received, change. Each line stores a **snapshot** of price, tax rate and estimated cost |
+| Sale | Lines (products, customised articles, services), optional customer, optional discount code, payment method, amount received, change. Each line stores a **snapshot** of name, category, price, tax rate, estimated cost and used portions. A manager may correct a sale; the earlier version is kept |
 | Order | Created from article lines of a sale. Daily number (printable), optional break ("now" if none), status New → In progress → Done with a timestamp per change |
 | Break | Configurable time slot, e.g. "3rd break 10:35–10:50" |
 | Discount | Code; percentage or fixed; scope product/article/service; optionally time-limited |
@@ -109,14 +109,14 @@ Ola is a regular with a "Coffee 20/month" subscription. It is the 1st break.
 |---|---|---|
 | 1 | B | Cashier scans Ola's card; screen shows "Coffee: 7 / 20 left" |
 | 2 | B | Coffee added; covered by subscription, 0 zł |
-| 3 | A | Juice scanned, 5.00 zł |
-| 4 | A | Hot dog with two sauces, ordered for the 3rd break |
-| 5 | B | Discount code: −10% on articles |
+| 3 | A, B | Juice scanned, 5.00 zł |
+| 4 | A, B, D | Hot dog with two sauces, ordered for the 3rd break |
+| 5 | A, B | Discount code: −10% on articles |
 | 6 | B | Cash payment: 20 zł received, change shown |
-| 7 | A, D | Sale completed: stock deducted, sauce turns yellow, order #27 created and printed |
+| 7 | A, D | Sale completed: stock deducted, sauce turns orange, order #27 created and printed |
 | 8 | D | Kitchen tablet shows #27; staff move it to In progress, then Done |
 | 9 | D | TV moves #27 to Done; Ola picks it up |
-| 10 | C | Month end: tax report generated, a sale corrected, report regenerated as v2 (v1 kept) |
+| 10 | B, C | Month end: tax report generated, a sale corrected, report regenerated as v2 (v1 kept) |
 
 ---
 
@@ -130,27 +130,27 @@ Ola is a regular with a "Coffee 20/month" subscription. It is the 1st break.
 | API | Done: `GET /api/v1/hello`, login, refresh, logout, me, `GET /actuator/health`, one error format |
 | Shared backend code | Done: `Clock` bean, shop time zone, `BaseEntity`, global error handler, request size limit, permission marks on endpoints, module boundary test |
 | Shared frontend code | Done: error interceptor with Polish messages, Warsaw date pipe, start page, "not found" page, PrimeNG theme and Polish texts |
-| Login, roles, permissions | Done; staff management (create, edit, deactivate accounts) is next (TASK-009) |
+| Login, roles, permissions | Done; staff management (create, edit, deactivate accounts) is C's first task (TASK-009) |
 | Layout and navigation | Done: top bar, sidebar with groups, breadcrumbs, bottom menu on phones, dark navy theme with status colours |
-| `Money`, live updates, list framework, example feature | Not started; divided among the four groups in `docs/TEAM-TASKS.md` |
+| `Money`, contracts between modules, settings, shared list, example feature | Foundation stage, next (TASK-012, TASK-013) |
+| Live updates | Not started (D) |
 | Modules A, B, C, D | Empty backend packages only |
 
 ### L – Foundation (used by every module)
 
-The Lead built the start (login, layout). What is left is divided among the four groups (`docs/TEAM-TASKS.md`).
-
-Built in two parts. **First path (§16) needs only:** project setup, login with roles, `Money`, error handler, one simple list page, basic layout and one live-update channel. Everything else below is added when a module first needs it.
+The Lead built the start (login, layout) and builds the **foundation stage** before the modules start: shared values, contracts with stand-ins (§06), settings, shared list and form, and products as the example feature. The rest is built by the group that needs it first (`docs/TEAM-TASKS.md`).
 
 Full contents:
 - Project setup: Spring Boot packages per module, Angular workspace (`core/`, `shared/`, `features/<module>/`), Flyway, Docker Compose, formatters, linters, CI.
-- Auth: Spring Security, JWT, roles, per-action permissions, Angular route guards, staff management.
+- Auth: Spring Security, JWT, roles, per-action permissions, Angular route guards, staff management (built by C).
 - Shared core: `BaseEntity` with audit fields, `Money`, domain exception hierarchy + global error handler, settings store.
 - Generic list framework: sort/filter/paginate (backend Specifications + one reusable table→mobile-card component).
-- Real-time base: WebSocket/STOMP config, domain event publisher, Angular notification service.
-- UI shell: layout, navigation, theme, PWA, full screen, wake lock, loading/empty/error states, print base.
+- Contracts between modules, their stand-ins and stored events (§06).
+- Real-time base: WebSocket/STOMP config, Angular notification service (built by D).
+- UI shell: layout, navigation, theme, PWA, full screen, wake lock (PWA, full screen and wake lock built by D), loading/empty/error states.
 - Shared configuration (see §08).
 - Documentation and agent files, guards (§14), skills (§15).
-- **Reusable base**: shared components and services (list page, form, dialogs, notifications, API and error handling) and a small **example feature built end to end** (entity, repository, service, controller, DTO, list screen, form, tests). Members copy its structure. The example MAY be removed once real modules are done.
+- **Reusable base**: shared components and services (list page, form, dialogs, notifications, API and error handling) and a small **example feature built end to end** (entity, repository, service, controller, DTO, list screen, form, tests). The example is **products**; members copy its structure, and A owns it afterwards.
 
 Patterns: Proxy, Specification, Template Method, Facade, Observer.
 
@@ -158,10 +158,10 @@ Patterns: Proxy, Specification, Template Method, Facade, Observer.
 
 | ID | Module | Owns | Patterns | How the pattern is used |
 |---|---|---|---|---|
-| A | Catalog & Stock | Products, articles and recipes, option groups, cost estimation, stock levels, thresholds | Composite, Builder | Article = tree of portions and options → recursive cost and stock deduction; Builder for a customised article line |
-| B | Sales & Customers | Sell flow, cart, payment methods, change, discount codes, customers, barcode cards, services, subscriptions | Strategy, Command, Chain of Responsibility, State | Payment methods and discount types as strategies; undoable cart commands; discount validity chain; subscription Active / Exhausted / Expired |
-| C | Analytics | Statistics dashboard, entity reports, monthly tax PDF, report versions, shared PDF builder (also used for customer cards) | Template Method, Builder, Adapter, Strategy | One report skeleton; PDF builder; adapters over PDF/chart libraries; time grouping day/week/month/break |
-| D | Orders & Displays | Orders from sales, daily numbering, breaks, status lifecycle, orders board, TV display, live order panel | State, Mediator, Factory Method, Observer | Order states with allowed transitions; mediator for the live panel; order-number factory; event consumers |
+| A | Catalog & Stock | Products, articles and recipes, option groups, cost estimation, stock levels, thresholds and stock figures, discount codes | Composite, Builder, Chain of Responsibility | Article = tree of portions and options → recursive cost and portions used; Builder for a priced article; discount validity chain |
+| B | Sales & Customers | Whole sell screen with article customisation, cart, payment methods, change, sale correction, customers, barcode cards, services, subscriptions and their figures | Strategy, Command, State | Payment methods and discount types as strategies; undoable cart commands; subscription Active / Exhausted / Expired |
+| C | Analytics | Sales statistics, entity reports, monthly tax PDF, report versions, PDF builder; also staff accounts, deployment, backups | Template Method, Builder, Adapter, Strategy | One report skeleton; PDF builder; adapters over PDF/chart libraries; time grouping day/week/month/break |
+| D | Orders & Displays | Orders from sales, daily numbering and printing, breaks, status lifecycle, orders board and its figures, TV display, live order panel; also live updates and the installable app | State, Mediator, Factory Method, Observer | Order states with allowed transitions; mediator for the live panel; order-number factory; event consumers |
 
 ### Unification (final stage, whole team, coordinated by the Lead)
 
@@ -173,34 +173,51 @@ After A–D are done, align naming, code structure, UI components, entities, DTO
 
 ### Module communication
 
-Modules MUST NOT call each other. They communicate through domain events (Spring Modulith). A feature module may use `foundation` only, enforced by a test; when events arrive, the publishing module's events package is allowed explicitly.
+Modules MUST NOT use each other's code, tables or screens. A feature module may use `foundation` only, enforced by a test. Contracts live in `foundation`, not in the module that implements them: catalog reacts to sales and sales needs catalog's prices, so direct access would make the two depend on each other.
+
+| Contract | Implemented by | Used by |
+|---|---|---|
+| Product and article lookup: find an item, price it with its options | A | B |
+| Discount lookup: is this code valid, what does it give | A | B |
+| Break lookup | D | B |
+| Report tables: a module's entities as a table | A, B, D, staff accounts | C |
+| `SaleCompleted`, `SaleCorrected` (sale snapshots) | published by B | A, C, D |
+| Live updates: send to a topic | D | any |
 
 ```
-B (Sales) publishes SaleCompleted (sale snapshot)
-  → A deducts stock (portions + options)
-  → B records subscription use
-  → D creates orders and pushes them to screens
-  → C reads snapshots for statistics and reports
+B (Sales) saves the sale, records subscription use, publishes SaleCompleted (snapshot)
+  → A deducts stock (portions listed in the snapshot)
+  → D creates orders, pushes them to screens, shows the number at the till
+  → C keeps its own copy for statistics and reports
 ```
 
-Frontend: each member owns `features/<module>/`. The Sell screen shell is owned by B and assembles components from A (product picker, article customiser), B (customer, subscription) and D (live order panel).
+- **The sale is saved first.** Receivers react afterwards, each in its own transaction, so an error in one never blocks the till or the others. The order number therefore appears a moment after the payment.
+- Events are stored and sent again until handled. They can arrive twice or out of order, so every receiver MUST count each sale revision once.
+- Events contain ids, never names of customers or staff.
+- Prices are always looked up in the backend, never taken from the browser.
+- **Stand-ins:** until a module exists, its contract answers with sample data in dev and tests and with nothing in production. Dev can also send a test sale. The real module replaces the stand-in without changes elsewhere.
+- Tables of different modules have no foreign keys between them, only ids and snapshots.
 
-### Statistics dashboard (ECharts)
+Frontend: each member owns `features/<module>/` with its own route and menu file. B owns the whole sell screen; D's order panel sits in the app frame, visible on every page.
+
+### Statistics (ECharts)
+
+C builds the sales dashboard. Figures about stock, orders and customers are on the pages of the module that owns the data.
 
 Filters: date range, category, payment method. "Today" figures update live.
 
-| Area | Statistics |
-|---|---|
-| Sales | Revenue vs previous period; transactions; average basket; revenue over time; revenue per break; busiest times heatmap (weekday × break); payment methods |
-| Products | Top 10 and slowest sellers; revenue by category; estimated margin per article |
-| Stock | Count of yellow/red items; estimated days until out of stock |
-| Orders | Orders per break; pre-orders vs "now"; average preparation time (New → Done); open orders (live) |
-| Customers | Active subscriptions; quota usage; new customers; revenue from services |
-| Discounts | Code uses; total discount given |
+| Area | Owner | Statistics |
+|---|---|---|
+| Sales | C | Revenue vs previous period; transactions; average basket; revenue over time; revenue per break; busiest times heatmap (weekday × break); payment methods |
+| Products | C | Top 10 and slowest sellers; revenue by category; estimated margin per article |
+| Stock | A | Count of orange/red items; estimated days until out of stock |
+| Orders | D | Orders per break; pre-orders vs "now"; average preparation time (New → Done); open orders (live) |
+| Customers | B | Active subscriptions; quota usage; new customers |
+| Services and discounts | C | Revenue from services; code uses; total discount given |
 
 ### Reports
 
-- Entity reports: users, products, articles, services, customers, discounts.
+- Entity reports: users, products, articles, services, customers, discounts. Each module offers its data as a table, C turns it into a PDF.
 - Monthly sales report: totals grouped by tax rate + summary, PDF from HTML templates. Tax rates configured per product/article/service; exact tax rules to be confirmed with the shop's accountant.
 - Regeneration creates a new version with author and time; older versions stay downloadable. Sale snapshots guarantee only corrected data changes.
 
@@ -214,7 +231,7 @@ Exact versions are in `backend/pom.xml` and `frontend/package.json`. Libraries m
 
 | Layer | Choice |
 |---|---|
-| Backend | Java 25 (LTS), Spring Boot 4, Maven, Spring Modulith, MapStruct* |
+| Backend | Java 25 (LTS), Spring Boot 4, Maven, Spring Modulith with stored events*, MapStruct* |
 | Database | MariaDB 12.3 (LTS), Spring Data JPA (Hibernate), Flyway, daily backups (keep last 14)* |
 | Security | Spring Security, JWT (access token in memory, refresh token in httpOnly cookie), roles, per-action permissions |
 | Real-time* | WebSocket + STOMP, one topic per screen (`/topic/orders`, `/topic/stock`…), JWT checked on connect |
@@ -306,8 +323,8 @@ Changing any setting in §08 requires a change request (Foundation interface).
 | Module | Tests cover |
 |---|---|
 | L Foundation | Permissions per role, JWT expiry, list filters, module boundaries |
-| A Catalog & Stock | Cost of nested recipes, option limits, stock deduction, thresholds |
-| B Sales & Customers | Totals and change, payment methods, cart undo, discounts, quotas |
+| A Catalog & Stock | Cost of nested recipes, option limits, stock deduction counted once, thresholds, discount validity |
+| B Sales & Customers | Totals and change, payment methods, cart undo, discount amounts, quotas, corrections |
 | C Analytics | Aggregations, tax grouping, regeneration keeps v1, snapshot prices |
 | D Orders & Displays | Status transitions, daily numbering, two people changing one order |
 
@@ -320,8 +337,8 @@ No diagram exists yet; each is drawn with the first task that builds its subject
 | Owner | Structure | Behaviour |
 |---|---|---|
 | L | Component diagram of modules and Foundation | Sequence: login → JWT → WebSocket connection |
-| A | Class: Composite + Builder | Activity: stock deduction |
-| B | Class: Strategies, Commands, Chain | Sequence: checkout |
+| A | Class: Composite, Builder, Chain | Activity: stock deduction |
+| B | Class: Strategies, Commands | Sequence: checkout |
 | C | Class: Template Method, Builder, Adapters | Activity: regenerating a report |
 | D | Class: State + Mediator | State machine + live-update sequence |
 
@@ -335,8 +352,8 @@ Agents read a small map first and open deeper files only when needed, to keep th
 docs/
   MAP.md              always read first · ≤ 60 lines
   areas/<area>.md     one doc per module: behaviour, interfaces, flow · ≤ 150 lines
-  uml/<mod>.puml      diagrams per member (none yet)
-  TEAM-TASKS.md       what is left, one group per person
+  uml/                diagrams per member, table diagram (none yet)
+  TEAM-TASKS.md       what is left: foundation, then one group per person
   api-v1.md           API contract backend ↔ frontend
   CHANGELOG.md        one entry per task, newest first
   tasks/TASK-NNN.md   one file per task: plan, status, backlog
@@ -464,7 +481,7 @@ Agents define who does what; skills define how recurring jobs are done. A skill 
 
 | Skill | Used by | Purpose |
 |---|---|---|
-| `feature-scaffold` | Implementer | Feature from migration to screen, like the Foundation example (not built yet) |
+| `feature-scaffold` | Implementer | Feature from migration to screen, like the Foundation example (products, not built yet) |
 | `spec-tests` | Implementer | Tests written alongside the code, from the spec |
 | `finding-report` | Reviewer | Finding format, severity scale, re-check format |
 | `pipeline-control` | Main session | The four steps, sorting findings, task file |
@@ -484,7 +501,7 @@ Agents define who does what; skills define how recurring jobs are done. A skill 
 | Size | Functions ≤ 40 lines, files ≤ 400 lines, ≤ 5 parameters, nesting ≤ 3 levels |
 | Comments | Self-documenting names; comments only explain workarounds |
 | Errors | Domain exceptions per module, fail fast, caught at system boundaries |
-| Scope | A task may touch any module, but only what it needs; modules still talk to each other only through events (§06) |
+| Scope | A task may touch any module, but only what it needs; modules still talk to each other only through the contracts in `foundation` (§06) |
 | Dependencies | Every new or upgraded dependency needs user approval in the task's plan |
 | Git | One branch per task, e.g. `task/014-orders-status` |
 | Consistency | Follow existing code conventions; new code looks like the code around it |
@@ -494,33 +511,22 @@ Agents define who does what; skills define how recurring jobs are done. A skill 
 
 | Phase | Work |
 |---|---|
-| 1 First path (**now**) | The smallest version that works end to end (below) |
-| 2 MVP | A–D extend their modules in parallel to the MVP column |
-| 3 Stretch | Only when the MVP works |
+| 1 Foundation (**now**) | Contracts with stand-ins, shared screens, products as the example |
+| 2 MVP | A–D build their modules in parallel, independent of each other |
+| 3 Connect | Every stand-in switched off, the scenario in §04 played from start to end |
+| 4 Stretch | Only when the connected MVP works |
 | Final stage | Unification: code, UI/UX and entities aligned; then presentation |
 
-### First path
-
-Log in → add a product → sell it → see the order on the kitchen board.
-
-| Member | Builds | Not yet |
-|---|---|---|
-| L | Project setup, login, roles, layout, theme (**done**); `Money` (group 1), live-update channel (group 4), staff accounts (group 3) | Offline app, printing, full list framework |
-| A | Products: list, add, edit; stock goes down after a sale | Articles, portions, options, thresholds |
-| B | Sell screen: pick products, total, cash payment, change; `SaleCompleted` event | Scanner, customers, subscriptions, discounts |
-| D | Order with a daily number from each sale; board with New → In progress → Done, live | Breaks, TV, grouping |
-| C | Today's revenue and number of sales, from the same event | Reports, PDF, dashboard |
-
-Tasks, order and dependencies per person: `docs/TEAM-TASKS.md`. The product and `SaleCompleted` shapes are agreed first. In this phase the board shows every sale; from the MVP on, only sales with articles create orders (§03).
+Tasks and order per person: `docs/TEAM-TASKS.md`.
 
 ### MVP and stretch
 
 | Member | MVP | Stretch |
 |---|---|---|
-| A | Products, articles, options, stock colours | Days until out of stock |
-| B | Sell flow, payment, customers, subscriptions | Discount codes, printed cards |
-| C | Monthly tax PDF, core statistics | Report versions, entity reports, full dashboard |
-| D | Orders, breaks, live orders board | TV display, sell-screen notifications |
+| A | Articles, options, stock, stock colours | Days until out of stock, discount codes |
+| B | Sell flow, payment, customers, subscriptions, sale correction | Discount codes in the cart, printed cards |
+| C | Staff accounts, deployment, monthly tax PDF, core statistics | Report versions, entity reports, full dashboard |
+| D | Orders, breaks, live orders board, order printing, installable app | TV display, live order panel |
 
 ---
 
@@ -543,6 +549,7 @@ Out of scope:
 |---|---|
 | Scope too large | MVP/stretch per member; the main session defers extras to the backlog |
 | Agents editing the same files | One task per branch, tasks claimed by pushing the branch, plans list the files, module boundary tests |
+| Modules do not fit together at the end | Contracts agreed before the modules start, tested stand-ins, a separate "Connect" phase |
 | Two people changing one order | Optimistic locking + race-condition tests |
 | Students' personal data (often minors) | Only name, surname, code stored; records deletable; GDPR details confirmed with the school |
 | Report numbers changing silently | Price snapshots on every sale; versioned regeneration |
