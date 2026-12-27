@@ -57,7 +57,9 @@ class EndpointMarkTest extends AuthIntegrationTest {
   void shouldNeedALoginExactlyWhenNotMarkedPublic() throws Exception {
     for (var endpoint : endpoints().toList()) {
       boolean open = isMarked(endpoint.getValue().getMethod(), PublicEndpoint.class);
-      String path = endpoint.getKey().getPatternValues().iterator().next();
+      // A path variable such as {id} needs some value.
+      String path =
+          endpoint.getKey().getPatternValues().iterator().next().replaceAll("\\{[^}]+}", "1");
       String method = endpoint.getKey().getMethodsCondition().getMethods().iterator().next().name();
 
       var response =

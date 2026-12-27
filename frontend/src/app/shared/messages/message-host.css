@@ -1,0 +1,43 @@
+.message {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border: 1px solid var(--bp-success);
+  border-radius: 6px;
+  color: var(--bp-success);
+  background: var(--bp-panel);
+  font-weight: 600;
+}
+
+.message.failed {
+  border-color: var(--bp-danger);
+  color: var(--bp-danger);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  color: var(--bp-text);
+}
+
+button {
+  flex: none;
+  min-width: 3rem;
+  min-height: 48px;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  color: var(--bp-accent);
+  background: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--bp-selected);
+}
+
+.close {
+  color: var(--bp-muted);
+}

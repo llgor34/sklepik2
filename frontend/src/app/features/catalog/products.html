@@ -1,0 +1,53 @@
+<div class="page">
+  <h1>Produkty</h1>
+
+  <div class="panel">
+    <div class="toolbar">
+      <button
+        pButton
+        type="button"
+        severity="success"
+        [outlined]="true"
+        (click)="editing.set('new')"
+      >
+        <span class="pi pi-plus" aria-hidden="true"></span> Dodaj produkt
+      </button>
+    </div>
+
+    <app-data-list
+      label="Produkty"
+      emptyText="Nie ma jeszcze produktów."
+      [list]="list"
+      [columns]="columns"
+      [filters]="filters()"
+    >
+      <ng-template let-product>
+        <button
+          pButton
+          type="button"
+          [text]="true"
+          [attr.aria-label]="'Edytuj ' + product.name"
+          (click)="editing.set(product)"
+        >
+          Edytuj
+        </button>
+        <!-- One button for both, so that it keeps the focus when the status changes. -->
+        <button
+          pButton
+          type="button"
+          [text]="true"
+          [severity]="product.active ? 'danger' : 'success'"
+          [disabled]="busy().has(product.id)"
+          [attr.aria-label]="(product.active ? 'Dezaktywuj ' : 'Aktywuj ') + product.name"
+          (click)="toggle(product)"
+        >
+          {{ product.active ? 'Dezaktywuj' : 'Aktywuj' }}
+        </button>
+      </ng-template>
+    </app-data-list>
+  </div>
+</div>
+
+@if (editing()) {
+  <app-product-dialog [product]="edited()" (saved)="saved($event)" (closed)="editing.set(null)" />
+}

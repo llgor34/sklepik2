@@ -244,3 +244,55 @@ describe('Shell menu permissions (REV-006)', () => {
     expect(texts('.sidebar .group')).toEqual(['Sklep']);
   });
 });
+
+const entries = (count: number) =>
+  ['Start', 'Dwa', 'Trzy', 'Cztery', 'Pięć', 'Sześć']
+    .slice(0, count)
+    .map((label, i) => entry(i === 0 ? '/' : i === 4 ? '/raporty/dzien' : `/${i}`, label, 'Sklep'));
+const moreButton = () => page.querySelector<HTMLButtonElement>('.tabs button');
+
+describe('Shell bottom menu with many entries', () => {
+  it('shouldShowFourEntries_whenThereAreFour', async () => {
+    useMenu(...entries(4));
+
+    await render();
+
+    expect(texts('.tabs a')).toEqual(['Start', 'Dwa', 'Trzy', 'Cztery']);
+    expect(moreButton()).toBeNull();
+  });
+
+  it('shouldPutTheFifthAndLaterUnderWiecej', async () => {
+    useMenu(...entries(6));
+
+    await render();
+
+    expect(texts('.tabs a')).toEqual(['Start', 'Dwa', 'Trzy', 'Cztery']);
+    expect(moreButton()?.textContent?.trim()).toBe('Więcej');
+    expect(moreButton()?.getAttribute('aria-expanded')).toBe('false');
+    expect(texts('.sidebar nav a')).toHaveLength(6);
+    await click('.tabs button');
+    expect(moreButton()?.getAttribute('aria-expanded')).toBe('true');
+    expect(texts('.more a')).toEqual(['Pięć', 'Sześć']);
+  });
+
+  it('shouldMarkWiecejAndCloseIt_whenOneOfItsPagesIsOpened', async () => {
+    useMenu(...entries(5));
+    await render();
+    await click('.tabs button');
+
+    await click('.more a');
+
+    expect(TestBed.inject(Router).url).toBe('/raporty/dzien');
+    expect(moreButton()?.classList).toContain('selected');
+    expect(moreButton()?.getAttribute('aria-expanded')).toBe('false');
+  });
+});
+
+describe('Shell places for the whole application', () => {
+  it('shouldHoldAnEmptyOrderPanelAndTheMessages', async () => {
+    await render();
+
+    expect(find('app-order-panel').childNodes).toHaveLength(0);
+    expect(page.querySelector('app-message-host')).not.toBeNull();
+  });
+});

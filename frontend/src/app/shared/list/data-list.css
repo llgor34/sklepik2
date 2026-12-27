@@ -1,0 +1,150 @@
+:host {
+  display: block;
+}
+
+.state p {
+  margin: 1.5rem 0 0.5rem;
+}
+
+.failed {
+  color: var(--bp-danger);
+  font-weight: 600;
+}
+
+.scroll {
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--bp-line);
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+th {
+  color: var(--bp-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* `body` lets any word break anywhere; in a table that would cut headings and numbers. */
+th,
+td {
+  overflow-wrap: normal;
+}
+
+.number {
+  text-align: right;
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font-weight: inherit;
+  cursor: pointer;
+}
+
+td.actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cards {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--bp-line);
+}
+
+dl {
+  margin: 0;
+}
+
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+dt {
+  color: var(--bp-muted);
+}
+
+dd {
+  margin: 0;
+  text-align: right;
+}
+
+.title dd {
+  font-weight: 700;
+  text-align: left;
+}
+
+.cards .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.mark.success {
+  color: var(--bp-success);
+}
+
+.mark.muted {
+  color: var(--bp-muted);
+}
+
+/* Narrow computer screens, next to the sidebar: tighter, the status and the buttons stacked. */
+@media (max-width: 79.99rem) {
+  th,
+  td {
+    padding-inline: 0.125rem;
+    font-size: 0.875rem;
+  }
+
+  .sort {
+    gap: 0.25rem;
+  }
+
+  td .mark {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  td .row-actions {
+    --p-button-padding-x: 0.5rem;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
