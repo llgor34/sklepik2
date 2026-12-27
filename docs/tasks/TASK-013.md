@@ -1,7 +1,7 @@
 # TASK-013 | foundation: products and shared screens
 
-Branch: claude/practical-cray-tigl7x (after TASK-012) | Owner: llgor34 | Module: L, then A
-Step: 4 merge | Reviewed: 8573a40 | Re-check: not needed (no must-fix) | Paused: no
+Branch: task/013-foundation | Owner: llgor34 | Module: L, then A
+Step: 4 merge | Reviewed: 34343b7 | Re-check: not needed (no must-fix) | Paused: no
 Must fix: none | Waiting for user: none (plan approved 2026-12-27)
 
 ## Plan
@@ -33,7 +33,7 @@ implementer = Sonnet, reviewer = Opus.
 ### Not in this task
 Stock changes after a sale, stock colours, articles (group 1).
 
-## Review findings (one Opus review of 8573a40)
+## Review findings (one Opus review of 34343b7)
 No critical or high finding. REV-201 to REV-215 (eight medium, seven low) all fixed, because four people copy these parts; also fixed: a filter on an empty association dropped the row.
 
 ## Backlog
