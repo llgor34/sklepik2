@@ -1,0 +1,180 @@
+<app-form-dialog
+  [heading]="product() ? 'Edytuj produkt' : 'Nowy produkt'"
+  [form]="form"
+  [saving]="saving()"
+  [error]="error()"
+  (save)="submit()"
+  (closed)="closed.emit()"
+>
+  <app-field #name label="Nazwa" fieldId="product-name" [control]="form.controls.name">
+    <input
+      pInputText
+      id="product-name"
+      autocomplete="off"
+      maxlength="100"
+      [formControl]="form.controls.name"
+      [invalid]="!!name.error()"
+      [attr.aria-invalid]="!!name.error()"
+      [attr.aria-describedby]="name.errorId()"
+    />
+  </app-field>
+  <app-field
+    #code
+    label="Kod (kreskowy lub własny)"
+    fieldId="product-code"
+    [control]="form.controls.code"
+  >
+    <input
+      pInputText
+      id="product-code"
+      autocomplete="off"
+      maxlength="64"
+      spellcheck="false"
+      [formControl]="form.controls.code"
+      [invalid]="!!code.error()"
+      [attr.aria-invalid]="!!code.error()"
+      [attr.aria-describedby]="code.errorId()"
+    />
+  </app-field>
+  <app-field
+    #category
+    label="Kategoria"
+    fieldId="product-categoryId"
+    [control]="form.controls.categoryId"
+  >
+    <p-select
+      appendTo="body"
+      inputId="product-categoryId"
+      placeholder="Wybierz"
+      optionLabel="name"
+      optionValue="id"
+      [options]="$any(categories.all())"
+      [formControl]="form.controls.categoryId"
+      [invalid]="!!category.error()"
+      [ariaLabelledBy]="'product-categoryId-label ' + (category.errorId() ?? '')"
+    />
+  </app-field>
+  <button
+    pButton
+    type="button"
+    class="new-category"
+    [text]="true"
+    (click)="addingCategory.set(true)"
+  >
+    <span class="pi pi-plus" aria-hidden="true"></span> Nowa kategoria
+  </button>
+  @if (categories.error(); as message) {
+    <p class="failed" role="alert">
+      <span class="pi pi-times-circle" aria-hidden="true"></span> Nie udało się pobrać kategorii.
+      {{ message }}
+      <button pButton type="button" [text]="true" (click)="categories.load()">
+        Spróbuj ponownie
+      </button>
+    </p>
+  }
+  <app-field #unitField label="Jednostka" fieldId="product-unit" [control]="form.controls.unit">
+    <p-select
+      appendTo="body"
+      inputId="product-unit"
+      placeholder="Wybierz"
+      optionLabel="label"
+      optionValue="value"
+      [options]="units"
+      [formControl]="form.controls.unit"
+      [invalid]="!!unitField.error()"
+      [ariaLabelledBy]="'product-unit-label ' + (unitField.errorId() ?? '')"
+    />
+  </app-field>
+  @if (unit() === 'PCS') {
+    <app-field
+      #price
+      label="Cena sprzedaży (zł)"
+      fieldId="product-price"
+      [control]="form.controls.price"
+    >
+      <input
+        pInputText
+        id="product-price"
+        autocomplete="off"
+        inputmode="decimal"
+        [formControl]="form.controls.price"
+        [invalid]="!!price.error()"
+        [attr.aria-invalid]="!!price.error()"
+        [attr.aria-describedby]="price.errorId()"
+      />
+    </app-field>
+  } @else {
+    <p class="note">Składnik artykułów: nie ma ceny i nie sprzedaje się go osobno.</p>
+  }
+  <app-field #cost [label]="costLabel()" fieldId="product-cost" [control]="form.controls.cost">
+    <input
+      pInputText
+      id="product-cost"
+      autocomplete="off"
+      inputmode="decimal"
+      [formControl]="form.controls.cost"
+      [invalid]="!!cost.error()"
+      [attr.aria-invalid]="!!cost.error()"
+      [attr.aria-describedby]="cost.errorId()"
+    />
+  </app-field>
+  <app-field #tax label="Stawka VAT" fieldId="product-taxRate" [control]="form.controls.taxRate">
+    <p-select
+      appendTo="body"
+      inputId="product-taxRate"
+      placeholder="Wybierz"
+      optionLabel="label"
+      optionValue="value"
+      [options]="taxes"
+      [formControl]="form.controls.taxRate"
+      [invalid]="!!tax.error()"
+      [ariaLabelledBy]="'product-taxRate-label ' + (tax.errorId() ?? '')"
+    />
+  </app-field>
+  <app-field
+    #stock
+    [label]="'Stan (' + unitName() + ')'"
+    fieldId="product-stock"
+    [control]="form.controls.stock"
+  >
+    <input
+      pInputText
+      id="product-stock"
+      autocomplete="off"
+      inputmode="text"
+      [formControl]="form.controls.stock"
+      [invalid]="!!stock.error()"
+      [attr.aria-invalid]="!!stock.error()"
+      [attr.aria-describedby]="stock.errorId()"
+    />
+  </app-field>
+  <app-field
+    #lowStockLimit
+    [label]="'Próg niskiego stanu (' + unitName() + '), opcjonalny'"
+    fieldId="product-lowStockLimit"
+    [control]="form.controls.lowStockLimit"
+  >
+    <input
+      pInputText
+      id="product-lowStockLimit"
+      autocomplete="off"
+      inputmode="decimal"
+      [formControl]="form.controls.lowStockLimit"
+      [invalid]="!!lowStockLimit.error()"
+      [attr.aria-invalid]="!!lowStockLimit.error()"
+      [attr.aria-describedby]="lowStockLimit.errorId()"
+    />
+  </app-field>
+  @if (conflict()) {
+    <div errorActions>
+      <button pButton type="button" [outlined]="true" [disabled]="saving()" (click)="loadCurrent()">
+        <span class="pi pi-refresh" aria-hidden="true"></span> Wczytaj aktualną wersję
+      </button>
+      <p class="note">Zastąpi to Twoje niezapisane zmiany.</p>
+    </div>
+  }
+</app-form-dialog>
+
+@if (addingCategory()) {
+  <app-category-form (saved)="choose($event)" (closed)="addingCategory.set(false)" />
+}

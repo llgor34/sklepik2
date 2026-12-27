@@ -35,6 +35,11 @@ public abstract class BaseEntity {
     return id;
   }
 
+  /** Grows with every saved change; a client sends back the one it read. */
+  public long version() {
+    return version;
+  }
+
   public Instant createdAt() {
     return createdAt;
   }

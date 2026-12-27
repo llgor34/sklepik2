@@ -23,6 +23,8 @@ None is active by default. Choose `dev`, `test` or `prod` with `SPRING_PROFILES_
 Without one, the shared settings apply, which are as strict as `prod`.
 Only `dev` allows CORS from `http://localhost:4200`.
 
+With `dev`, an empty product table is filled with the sample products (`SampleProductSeeder`).
+
 ## Variables
 
 | Name | `dev` | otherwise |

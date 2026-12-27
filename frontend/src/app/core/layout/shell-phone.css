@@ -11,6 +11,12 @@
     padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
   }
 
+  .more {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
   .tabs {
     position: sticky;
     bottom: 0;
@@ -34,11 +40,19 @@
     text-decoration: none;
   }
 
+  button.tab {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
   .tab .pi {
     font-size: 1.25rem;
   }
 
-  .tab.selected {
+  .tab.selected,
+  button.tab.selected {
     color: var(--bp-text);
     background: var(--bp-selected);
     font-weight: 600;

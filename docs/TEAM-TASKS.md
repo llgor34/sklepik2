@@ -1,4 +1,4 @@
-# Team tasks   (updated: TASK-012)
+# Team tasks   (updated: TASK-013)
 
 What is left to build: a short **foundation stage**, then four groups, **one per person**, that do not wait for each other. Scope and rules are in the [spec](../BreakPoint-Proposal.md) (§03 rules, §05 patterns, §06 contracts); this file only says who builds what and in which order. The main session ticks a line when its pull request is merged.
 
@@ -18,10 +18,10 @@ What is left to build: a short **foundation stage**, then four groups, **one per
 - A contract change affects everyone: the owner approves it first.
 
 ## Group 0 · Foundation
-- [ ] 0.1 **Contracts** ([TASK-012](tasks/TASK-012.md)): `Money`, quantities, lookups, sale events with storage, samples, settings, permissions, table diagram
-- [ ] 0.2 **Products and shared screens** ([TASK-013](tasks/TASK-013.md)): list, form dialog, messages, one route and menu file per module; products from database to screen, the example everyone copies. Afterwards group 1 owns products.
+- [x] 0.1 **Contracts** ([TASK-012](tasks/TASK-012.md)): `Money`, quantities, lookups, sale events with storage, samples, settings, permissions, table diagram
+- [x] 0.2 **Products and shared screens** ([TASK-013](tasks/TASK-013.md)): list, form dialog, messages, one route and menu file per module; products from database to screen, the example everyone copies. Afterwards group 1 owns products.
 
-Group 3 can start 3.1 now. Group 4 can start 4.1 after 0.1. Everyone else starts after 0.2; until then they write their area doc and plan.
+Everybody can start now. How to copy the example: [areas/catalog.md](areas/catalog.md).
 
 ## Group 1 · Catalog and stock
 Patterns: Composite, Builder, Chain of Responsibility. UML: class diagram of articles, activity diagram of stock deduction.
@@ -84,7 +84,7 @@ Later
 - [ ] 4.8 Live order panel and notifications in the app frame
 
 ## Order
-1. 0.1, then 0.2. Meanwhile 3.1; after 0.1 also 4.1.
+1. 0.1, then 0.2 (done).
 2. MVP parts of all four groups in parallel, in the order of each list.
 3. **Connect** (whole team, as soon as each MVP is merged): every stand-in switched off, the scenario in spec §04 played from start to end, without the parts still under "Later".
 4. "Later", the common clean-up (spec §05 Unification) and the presentation.

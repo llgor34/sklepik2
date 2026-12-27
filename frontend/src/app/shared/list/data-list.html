@@ -1,0 +1,155 @@
+<app-list-filters [list]="list()" [controls]="filters()" [sortChoices]="sortChoices()" />
+
+@let result = list().result();
+
+<!-- The live region stays in the page so that screen readers announce every change. -->
+<div role="status" class="state">
+  @if (list().error()) {
+  } @else if (!result) {
+    <p><span class="pi pi-spin pi-spinner" aria-hidden="true"></span> Ładowanie…</p>
+  } @else if (result.items.length === 0) {
+    <p>
+      <span class="pi pi-inbox" aria-hidden="true"></span>
+      {{ filtered() ? 'Nic nie pasuje do wyszukiwania i filtrów.' : emptyText() }}
+    </p>
+    @if (filtered()) {
+      <button pButton type="button" [text]="true" (click)="list().clearFilters()">
+        Wyczyść filtry
+      </button>
+    }
+  } @else {
+    <span class="visually-hidden">Wyniki: {{ result.total }}</span>
+  }
+</div>
+
+<div role="alert" class="state">
+  @if (list().error(); as message) {
+    <p class="failed">
+      <span class="pi pi-times-circle" aria-hidden="true"></span> Nie udało się pobrać listy.
+      {{ message }}
+    </p>
+    <button pButton type="button" [outlined]="true" (click)="list().reload()">
+      Spróbuj ponownie
+    </button>
+  }
+</div>
+
+@if (!list().error() && result && result.items.length) {
+  <div [attr.aria-busy]="list().loading()">
+    @if (compact()) {
+      <ul class="cards" [attr.aria-label]="label()">
+        @for (row of result.items; track row.id) {
+          <li>
+            <dl>
+              @for (column of columns(); track column.header; let first = $first) {
+                <div [class.title]="first">
+                  <dt [class.visually-hidden]="first">{{ column.header }}</dt>
+                  <dd>
+                    <ng-container
+                      [ngTemplateOutlet]="cell"
+                      [ngTemplateOutletContext]="{ column, row }"
+                    />
+                  </dd>
+                </div>
+              }
+            </dl>
+            <div class="actions">
+              <ng-container
+                [ngTemplateOutlet]="actions()"
+                [ngTemplateOutletContext]="{ $implicit: row }"
+              />
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="scroll">
+        <table [attr.aria-label]="label()">
+          <thead>
+            <tr>
+              @for (column of columns(); track column.header) {
+                <th scope="col" [class.number]="column.number" [attr.aria-sort]="ariaSort(column)">
+                  @if (column.sort) {
+                    <button type="button" class="sort" (click)="sortBy(column.sort)">
+                      {{ column.header }}
+                      <span
+                        aria-hidden="true"
+                        [class]="
+                          ariaSort(column) === 'ascending'
+                            ? 'pi pi-sort-amount-up-alt'
+                            : ariaSort(column) === 'descending'
+                              ? 'pi pi-sort-amount-down'
+                              : 'pi pi-sort-alt'
+                        "
+                      ></span>
+                    </button>
+                  } @else {
+                    {{ column.header }}
+                  }
+                </th>
+              }
+              <th scope="col"><span class="visually-hidden">Działania</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of result.items; track row.id) {
+              <tr>
+                @for (column of columns(); track column.header) {
+                  <td [class.number]="column.number">
+                    <ng-container
+                      [ngTemplateOutlet]="cell"
+                      [ngTemplateOutletContext]="{ column, row }"
+                    />
+                  </td>
+                }
+                <td class="actions">
+                  <div class="row-actions">
+                    <ng-container
+                      [ngTemplateOutlet]="actions()"
+                      [ngTemplateOutletContext]="{ $implicit: row }"
+                    />
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <nav class="pages" aria-label="Strony">
+    <button
+      pButton
+      type="button"
+      severity="secondary"
+      [text]="true"
+      [disabled]="list().query().page === 0"
+      (click)="list().setPage(list().query().page - 1)"
+    >
+      <span class="pi pi-angle-left" aria-hidden="true"></span> Poprzednia
+    </button>
+    <span>Strona {{ list().query().page + 1 }} z {{ pages() }} ({{ result.total }})</span>
+    <button
+      pButton
+      type="button"
+      severity="secondary"
+      [text]="true"
+      [disabled]="list().query().page + 1 >= pages()"
+      (click)="list().setPage(list().query().page + 1)"
+    >
+      Następna <span class="pi pi-angle-right" aria-hidden="true"></span>
+    </button>
+  </nav>
+}
+
+<ng-template #cell let-column="column" let-row="row">
+  @if (column.mark; as mark) {
+    @let status = mark(row);
+    <span class="mark" [class]="status.tone">
+      <span [class]="status.icon" aria-hidden="true"></span> {{ column.text(row) }}
+    </span>
+  } @else {
+    {{ column.text(row) }}
+  }
+</ng-template>
