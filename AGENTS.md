@@ -19,6 +19,7 @@ Small tasks (typo, one-place fix, docs) are done by the main session directly. W
 
 ## Rules
 - **Stay in the task.** Change only what it needs; anything else goes to the backlog or the user.
+- **Modules stay independent** (spec §06): a module uses `foundation` only, never another module's code, tables or screens. Changing a contract in `foundation` needs user approval, because it affects everyone.
 - **Subagents never run git commands that change history** (commit, push, checkout…). The main session commits.
 - **Push and merge:** push `task/NNN-short-name` branches any time. Never push to `main` or force-push; merge through a pull request when the four steps are done and no must-fix finding is open.
 - **Tests:** written alongside the code, expected results from the spec; never skipped, focused or weakened to pass.

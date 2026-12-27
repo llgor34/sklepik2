@@ -1,6 +1,6 @@
 # TASK-012 | foundation: independent modules and their contracts
 
-Branch: claude/practical-cray-tigl7x (cloud session) | Owner: llgor34 | Module: L
+Branch: claude/practical-cray-tigl7x (spec and plans only; the build gets its own branch after the merge) | Owner: llgor34 | Module: L
 Step: 1 plan | Reviewed: – | Re-check: no | Paused: no
 Must fix: none | Waiting for user: approval of the plan below
 
@@ -25,7 +25,7 @@ Goal: after this task every module can be built against `foundation` alone (spec
 5. **Test sale:** `POST /api/v1/dev/test-sales` publishes a sample sale or correction. Exists in dev only; tested as 404 in test and prod.
 6. **Settings:** typed values in the database; first one: default low-stock limit.
 7. **Permissions:** new `SALE_CORRECT`, `SERVICE_MANAGE`, `DISCOUNT_MANAGE`, `BREAK_MANAGE`, `SETTINGS_MANAGE`, all for Admin and Manager only.
-8. **Migrations:** names `V<yyyyMMddHHmm>__<module>_<what>.sql` and Flyway `out-of-order`, so four people never take the same number and may merge in any order. No foreign keys between modules.
+8. **Migrations:** the new names (`db/migration/README.md`) and Flyway `out-of-order`, so four people never take the same number and may merge in any order. No foreign keys between modules.
 9. **Table diagram** of the whole system with the owner of each table: `docs/uml/tables.puml` (main session).
 
 ### Files
