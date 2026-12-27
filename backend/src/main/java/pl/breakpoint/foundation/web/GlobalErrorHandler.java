@@ -1,10 +1,13 @@
 package pl.breakpoint.foundation.web;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.sql.SQLException;
 import java.util.Objects;
 import org.apache.tomcat.util.http.InvalidParameterException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.ConcurrencyFailureException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -22,10 +25,12 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import pl.breakpoint.foundation.ApiException;
+import pl.breakpoint.foundation.InvalidField;
 
 @RestControllerAdvice
 class GlobalErrorHandler extends ResponseEntityExceptionHandler {
 
+  private static final int RECORD_CHANGED = 1020;
   private static final Logger LOG = LoggerFactory.getLogger(GlobalErrorHandler.class);
 
   @Override
@@ -87,6 +92,36 @@ class GlobalErrorHandler extends ResponseEntityExceptionHandler {
         .body(Problems.of(ex, request.getRequestURI()));
   }
 
+  // Two saves at the same moment: the version check of the database refuses the later one.
+  // A refused version is expected. A lock that was not given, or a deadlock, is worth a look.
+  @ExceptionHandler(ConcurrencyFailureException.class)
+  ResponseEntity<ProblemDetail> handleConcurrencyFailure(
+      ConcurrencyFailureException ex, HttpServletRequest request) {
+    if (!(ex instanceof OptimisticLockingFailureException)) {
+      LOG.warn(
+          "Lock failure on {} {}{}", request.getMethod(), route(request), SafeStackTrace.of(ex));
+    }
+    return conflict(request);
+  }
+
+  private static ResponseEntity<ProblemDetail> conflict(HttpServletRequest request) {
+    HttpStatus status = HttpStatus.CONFLICT;
+    return ResponseEntity.status(status)
+        .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+        .body(Problems.of(status, request.getRequestURI()));
+  }
+
+  // MariaDB refuses to write a row that another transaction changed after this one read it, and
+  // Spring knows no better name for that than a general database error.
+  private static boolean isLostRace(Throwable error) {
+    for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+      if (cause instanceof SQLException sql && sql.getErrorCode() == RECORD_CHANGED) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   // Tomcat refusing form parameters: too large (the same limit as BodyLimitFilter) or malformed.
   @ExceptionHandler(InvalidParameterException.class)
   ResponseEntity<ProblemDetail> handleParameters(
@@ -116,6 +151,9 @@ class GlobalErrorHandler extends ResponseEntityExceptionHandler {
 
   @ExceptionHandler(Exception.class)
   ResponseEntity<ProblemDetail> handleUnexpected(Exception ex, HttpServletRequest request) {
+    if (isLostRace(ex)) {
+      return conflict(request);
+    }
     log(ex, request);
     HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
     return ResponseEntity.status(status)
@@ -123,17 +161,15 @@ class GlobalErrorHandler extends ResponseEntityExceptionHandler {
         .body(Problems.of(status, request.getRequestURI()));
   }
 
-  private record InvalidField(String field, String message) {}
-
   // The route template and a message-free trace keep personal data out of the logs.
   private static void log(Exception ex, HttpServletRequest request) {
     LOG.error(
-        "Unexpected error on {} {}{}",
-        request.getMethod(),
-        // Errors of filters come before a route is chosen. Never the path: it may hold data.
-        Objects.toString(
-            request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE),
-            "(before routing)"),
-        SafeStackTrace.of(ex));
+        "Unexpected error on {} {}{}", request.getMethod(), route(request), SafeStackTrace.of(ex));
+  }
+
+  // Errors of filters come before a route is chosen. Never the path: it may hold data.
+  private static String route(HttpServletRequest request) {
+    return Objects.toString(
+        request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE), "(before routing)");
   }
 }

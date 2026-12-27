@@ -16,6 +16,8 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -120,6 +122,26 @@ class ProblemDetailsTest {
     assertThat(output).doesNotContain(PERSONAL_DATA);
   }
 
+  @Test
+  void shouldLogTheTypeOnly_whenALockFailureBecomesAConflict(CapturedOutput output)
+      throws Exception {
+    ResultActions result = mvc.perform(get("/test/deadlock"));
+
+    result.andExpect(status().isConflict());
+    assertThat(output)
+        .contains("Lock failure on GET /test/deadlock")
+        .contains(CannotAcquireLockException.class.getName())
+        .doesNotContain(PERSONAL_DATA);
+  }
+
+  @Test
+  void shouldNotLog_whenTheVersionCheckRefusesASave(CapturedOutput output) throws Exception {
+    ResultActions result = mvc.perform(get("/test/stale"));
+
+    result.andExpect(status().isConflict());
+    assertThat(output).doesNotContain("/test/stale");
+  }
+
   private static void assertProblem(ResultActions result, String expected) throws Exception {
     result
         .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
@@ -132,6 +154,16 @@ class ProblemDetailsTest {
     @GetMapping("/test/unexpected")
     String unexpected() {
       throw new IllegalStateException(PERSONAL_DATA, new IllegalArgumentException(PERSONAL_DATA));
+    }
+
+    @GetMapping("/test/deadlock")
+    String deadlock() {
+      throw new CannotAcquireLockException(PERSONAL_DATA);
+    }
+
+    @GetMapping("/test/stale")
+    String stale() {
+      throw new OptimisticLockingFailureException(PERSONAL_DATA);
     }
 
     @GetMapping("/test/unavailable")

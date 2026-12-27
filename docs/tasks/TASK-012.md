@@ -1,11 +1,8 @@
 # TASK-012 | foundation: independent modules and their contracts
 
-Branch: claude/practical-cray-tigl7x (spec and plans only; the build gets its own branch after the merge) | Owner: llgor34 | Module: L
-Step: 1 plan | Reviewed: – | Re-check: no | Paused: no
-Must fix: none | Waiting for user: approval of the plan below
-
-## Done
-Spec and team tasks changed to four independent groups (split approved by the user).
+Branch: claude/practical-cray-tigl7x (plans merged in PR #11, build on the same branch) | Owner: llgor34 | Module: L
+Step: 4 merge | Reviewed: bbb0dc8 | Re-check: done (9f9bb7c) | Paused: no
+Must fix: none | Waiting for user: none (plan approved 2026-12-27)
 
 ## Plan
 Goal: after this task every module can be built against `foundation` alone (spec §06). Backend only, no screens.
@@ -21,7 +18,7 @@ Goal: after this task every module can be built against `foundation` alone (spec
 3. **Stand-ins:** samples in dev and test (two articles with options, three breaks, one valid and one expired code); in production empty results. A real implementation replaces the stand-in without other changes; tested for both cases.
 4. **Events:** `SaleCompleted` with one sale snapshot; `SaleCorrected` with the snapshot before and after. Snapshot: sale id, revision, time, seller id, customer id (**no names**, the event is stored), payment method, total, discount code and amount, break of the sale and of the pickup, lines (kind, item id, name, category, quantity, options, list price, amount paid, tax rate, estimated cost, portions used).
    - Each module reacts after the sale is saved, in its own transaction. One failing module blocks neither the sale nor the others.
-   - Events are stored; an unfinished one is sent again after a restart and every minute. So it can arrive twice or out of order: receivers MUST count each sale id and revision once. Tested with a failing receiver, a restart and a repeated event.
+   - Events are stored; an unfinished one is sent again after a restart and every minute. So it can arrive twice or out of order: receivers follow the rule in spec §06. Tested with a failing receiver, a restart and a repeated event.
 5. **Test sale:** `POST /api/v1/dev/test-sales` publishes a sample sale or correction. Exists in dev only; tested as 404 in test and prod.
 6. **Settings:** typed values in the database; first one: default low-stock limit.
 7. **Permissions:** new `SALE_CORRECT`, `SERVICE_MANAGE`, `DISCOUNT_MANAGE`, `BREAK_MANAGE`, `SETTINGS_MANAGE`, all for Admin and Manager only.
@@ -43,5 +40,12 @@ implementer = Sonnet, reviewer = Opus, security review = Opus (permissions chang
 ### Not in this task
 Any table of a module, screens, products (TASK-013), WebSocket (4.1).
 
+## Review findings (two Opus reviews of bbb0dc8)
+Must fix: SEC-101 one unreadable event stopped the start, REV-101 two different rules for repeated events.
+Fixed as well: SEC-102, SEC-104, SEC-105, REV-102, REV-103, REV-105 to REV-111, and REV-120 (found by the re-check: looking for lost events could lock a sale being saved).
+REV-104, decided by the user on 2026-12-27: products in g or ml are ingredients only, cost per 100 g or 100 ml. Also decided: no cancelling of a whole sale.
+
 ## Backlog
-–
+- SEC-103 (low): an event that always fails is tried and logged every minute without end. Proposal: longer and longer pauses, never dropped.
+- A receiver that never returns keeps one thread per sale; about 8 block all receivers until a restart.
+- Rows in `event_publication_unreadable` are only logged, not shown anywhere in the app.

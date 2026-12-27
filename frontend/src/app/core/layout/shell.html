@@ -57,7 +57,8 @@
     </aside>
   }
 
-  <main>
+  <!-- Takes the focus when whatever had it is gone. -->
+  <main tabindex="-1">
     @if (user()) {
       <app-breadcrumbs class="crumbs" />
     }
@@ -65,11 +66,17 @@
       <router-outlet #page="outlet" />
     </div>
   </main>
+
+  @if (user()) {
+    <app-order-panel />
+  }
 </div>
+
+<app-message-host />
 
 @if (user()) {
   <nav class="tabs" aria-label="Menu dolne">
-    @for (item of menu(); track item.path) {
+    @for (item of tabs(); track item.path) {
       <a
         class="tab"
         [routerLink]="item.path"
@@ -81,5 +88,44 @@
         {{ item.label }}
       </a>
     }
+    @if (more().length) {
+      <button
+        type="button"
+        class="tab"
+        aria-haspopup="dialog"
+        [class.selected]="inMore()"
+        [attr.aria-expanded]="moreOpen()"
+        (click)="moreOpen.set(true)"
+      >
+        <span class="pi pi-ellipsis-h" aria-hidden="true"></span>
+        Więcej
+      </button>
+    }
   </nav>
+
+  @if (more().length) {
+    <p-drawer
+      position="bottom"
+      styleClass="bottom-sheet"
+      header="Więcej"
+      ariaCloseLabel="Zamknij"
+      [visible]="moreOpen()"
+      (visibleChange)="moreOpen.set($event)"
+    >
+      <nav class="more" aria-label="Więcej">
+        @for (item of more(); track item.path) {
+          <a
+            class="item"
+            [routerLink]="item.path"
+            routerLinkActive="selected"
+            ariaCurrentWhenActive="page"
+            (click)="moreOpen.set(false)"
+          >
+            <span class="icon" [class]="item.icon" aria-hidden="true"></span>
+            {{ item.label }}
+          </a>
+        }
+      </nav>
+    </p-drawer>
+  }
 }

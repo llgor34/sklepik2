@@ -1,0 +1,92 @@
+<p-dialog
+  styleClass="form-dialog"
+  [header]="heading()"
+  [visible]="true"
+  [modal]="true"
+  [closable]="false"
+  [closeOnEscape]="false"
+  [draggable]="false"
+  [resizable]="false"
+  [focusOnShow]="false"
+  (onShow)="placeFocus()"
+>
+  <form novalidate tabindex="-1" (submit)="submit($event)" (keydown.escape)="escape($event)">
+    <div role="status">
+      @if (loading()) {
+        <p><span class="pi pi-spin pi-spinner" aria-hidden="true"></span> Wczytywanie…</p>
+      }
+    </div>
+    <div role="alert">
+      @if (loadError(); as message) {
+        <p class="failed">
+          <span class="pi pi-times-circle" aria-hidden="true"></span> Nie udało się pobrać danych.
+          {{ message }}
+        </p>
+        <button pButton type="button" [outlined]="true" (click)="retryLoad()">
+          Spróbuj ponownie
+        </button>
+      }
+    </div>
+
+    <div class="fields" [hidden]="loading() || !!loadError()" [attr.inert]="saving() ? '' : null">
+      <ng-content />
+    </div>
+
+    <!-- Stays in sight below a long form, together with what went wrong. -->
+    <div class="bottom">
+      <div role="status">
+        @if (saving() && waiting()) {
+          <p class="wait">Poczekaj na odpowiedź serwera.</p>
+        }
+      </div>
+      <div role="alert">
+        @if (error()) {
+          <p-message severity="error" variant="simple" icon="pi pi-times-circle">
+            {{ error() }}
+          </p-message>
+          <ng-content select="[errorActions]" />
+        }
+      </div>
+
+      <div class="actions">
+        @if (asking()) {
+          <div class="leave" role="alertdialog" aria-labelledby="leave-question">
+            <p id="leave-question">
+              <span class="pi pi-exclamation-triangle" aria-hidden="true"></span>
+              Masz niezapisane zmiany. Porzucić je?
+            </p>
+            <button pButton type="button" class="keep" [outlined]="true" (click)="reply(false)">
+              Wróć do formularza
+            </button>
+            <button pButton type="button" severity="danger" [text]="true" (click)="reply(true)">
+              Porzuć zmiany
+            </button>
+          </div>
+        } @else {
+          <!-- aria-disabled, not disabled: a disabled button loses the focus. -->
+          <button
+            pButton
+            type="button"
+            class="cancel"
+            severity="secondary"
+            [text]="true"
+            [attr.aria-disabled]="saving()"
+            (click)="close()"
+          >
+            Anuluj
+          </button>
+          <button
+            pButton
+            type="submit"
+            class="save"
+            severity="success"
+            [outlined]="true"
+            [attr.aria-disabled]="saving() || loading() || !!loadError()"
+          >
+            {{ saving() ? 'Zapisywanie…' : 'Zapisz' }}
+          </button>
+        }
+      </div>
+    </div>
+  </form>
+</p-dialog>

@@ -1,0 +1,83 @@
+<div class="filters">
+  @for (control of searches(); track control.name) {
+    <div class="filter search">
+      <label [for]="'filter-' + control.name">{{ control.label }}</label>
+      <input
+        pInputText
+        type="search"
+        maxlength="100"
+        autocomplete="off"
+        [id]="'filter-' + control.name"
+        [value]="values()[control.name] ?? ''"
+        (input)="type(control.name, $event)"
+      />
+    </div>
+  }
+
+  @if (compact()) {
+    <button
+      pButton
+      type="button"
+      class="more"
+      severity="secondary"
+      [outlined]="true"
+      aria-haspopup="dialog"
+      (click)="open.set(true)"
+    >
+      <span class="pi pi-filter" aria-hidden="true"></span>
+      Filtry{{ chosen() ? ' (' + chosen() + ')' : '' }}
+    </button>
+  } @else {
+    <ng-container [ngTemplateOutlet]="others" />
+  }
+</div>
+
+@if (compact()) {
+  <p-drawer
+    position="bottom"
+    styleClass="bottom-sheet"
+    header="Filtry i sortowanie"
+    ariaCloseLabel="Zamknij"
+    [visible]="open()"
+    (visibleChange)="open.set($event)"
+  >
+    <div class="sheet">
+      <ng-container [ngTemplateOutlet]="others" />
+      @if (sortChoices().length) {
+        <div class="filter">
+          <span class="label" id="filter-sort">Sortowanie</span>
+          <p-select
+            ariaLabelledBy="filter-sort"
+            appendTo="body"
+            optionLabel="label"
+            optionValue="value"
+            [options]="$any(sortChoices())"
+            [ngModel]="sort()"
+            (ngModelChange)="setSort($event)"
+          />
+        </div>
+      }
+      <button pButton type="button" [outlined]="true" (click)="open.set(false)">
+        Pokaż wyniki
+      </button>
+    </div>
+  </p-drawer>
+}
+
+<ng-template #others>
+  @for (control of selects(); track control.name) {
+    <div class="filter">
+      <span class="label" [id]="'filter-' + control.name">{{ control.label }}</span>
+      <p-select
+        appendTo="body"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Wszystkie"
+        [ariaLabelledBy]="'filter-' + control.name"
+        [options]="$any(control.options)"
+        [ngModel]="values()[control.name] ?? ''"
+        (ngModelChange)="list().setFilter(control.name, $event)"
+      />
+    </div>
+  }
+</ng-template>

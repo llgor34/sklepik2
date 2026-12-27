@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import pl.breakpoint.foundation.ApiException;
+import pl.breakpoint.foundation.StaleVersionException;
 
 /** Problem Details in the shape of the API contract. */
 final class Problems {
@@ -26,6 +27,9 @@ final class Problems {
     ProblemDetail problem = of(error.status(), path);
     problem.setDetail(error.getMessage());
     problem.setProperty("code", error.code());
+    if (!error.fields().isEmpty()) {
+      problem.setProperty("errors", error.fields());
+    }
     return problem;
   }
 
@@ -38,6 +42,7 @@ final class Problems {
       case 404 -> "NOT_FOUND";
       case 405 -> "METHOD_NOT_ALLOWED";
       case 406 -> "NOT_ACCEPTABLE";
+      case 409 -> "CONFLICT";
       case 413 -> "PAYLOAD_TOO_LARGE";
       case 415 -> "UNSUPPORTED_MEDIA_TYPE";
       case 429 -> "TOO_MANY_ATTEMPTS";
@@ -57,6 +62,7 @@ final class Problems {
       case 403 -> "Brak uprawnień do tej operacji.";
       case 404 -> "Nie znaleziono zasobu.";
       case 405 -> "Niedozwolona metoda żądania.";
+      case 409 -> StaleVersionException.DETAIL;
       case 413 -> "Żądanie jest zbyt duże.";
       case 415 -> "Nieobsługiwany format danych.";
       default -> "Nie udało się przetworzyć żądania.";
