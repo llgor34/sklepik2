@@ -1,5 +1,10 @@
 # Changelog
 
+## TASK-013 · products and shared screens
+- Behaviour: products and categories from database to screen: list with search, filters, sorting and pages, form in a dialog, deactivating with "Cofnij", a clear message when two people edit one product. Products in g or ml are ingredients without a price. In dev an empty catalog gets the sample products. "Więcej" in the phone menu from the fifth entry on.
+- Interfaces: api-v1 1.3 (products, categories, lists, 409 `CONFLICT`); `foundation.lists`; frontend `shared/{list,form,messages,money,quantity}`; one routes and one menu file per module.
+- Docs: areas/catalog.md (with "how to copy this"), areas/foundation.md, api-v1.md, spec §05, TEAM-TASKS.md, MAP.md, both READMEs, skill `feature-scaffold`.
+
 ## TASK-012 · independent modules: contracts, stored events, settings
 - Behaviour: modules can be built against `foundation` alone. Until a module exists, sample data answers in dev and test, nothing in production. Sale events are stored and sent again until every receiver has handled them. Dev has a "send a test sale" endpoint. Default low-stock limit (10) as the first setting. Five new permissions for Admin and Manager.
 - Interfaces: packages `foundation.values` and `foundation.contracts`; `spring-modulith-starter-jpa`; Flyway accepts migrations out of order; api-v1 1.2 (permission names).

@@ -15,6 +15,7 @@ class ProblemsTest {
     "403, FORBIDDEN",
     "429, TOO_MANY_ATTEMPTS",
     "404, NOT_FOUND",
+    "409, CONFLICT",
     "405, METHOD_NOT_ALLOWED",
     "406, NOT_ACCEPTABLE",
     "413, PAYLOAD_TOO_LARGE",

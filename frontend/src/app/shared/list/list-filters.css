@@ -1,0 +1,31 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 11rem;
+}
+
+.search {
+  flex: 1;
+}
+
+label,
+.label {
+  color: var(--bp-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-bottom: env(safe-area-inset-bottom);
+}

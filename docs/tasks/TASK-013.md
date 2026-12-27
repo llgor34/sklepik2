@@ -1,8 +1,8 @@
 # TASK-013 | foundation: products and shared screens
 
-Branch: not started (after TASK-012) | Owner: llgor34 | Module: L, then A
-Step: 1 plan | Reviewed: – | Re-check: no | Paused: no
-Must fix: none | Waiting for user: approval of the plan below
+Branch: claude/practical-cray-tigl7x (after TASK-012) | Owner: llgor34 | Module: L, then A
+Step: 3 review | Reviewed: – | Re-check: no | Paused: no
+Must fix: none | Waiting for user: none (plan approved 2026-12-27)
 
 ## Plan
 Goal: one feature from database to screen that everybody copies, made of parts everybody uses.
@@ -34,4 +34,5 @@ implementer = Sonnet, reviewer = Opus.
 Stock changes after a sale, stock colours, articles (group 1).
 
 ## Backlog
-–
+- The first bundle is 664 kB, 14 kB over the warning limit (hard limit 1 MB; 151 kB transferred). Look at it before ECharts comes in (3.5).
+- `Duplicates` is private to catalog; move it to foundation when a second module needs it.

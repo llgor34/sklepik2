@@ -39,9 +39,11 @@ npm run test:ci  # one test run
 - The access token is kept in memory only; after a reload the session comes back through the refresh
   cookie. Tabs share refreshes (Web Locks, BroadcastChannel) and log out together.
 - A logout the server has not confirmed is marked in `localStorage` and sent again before anything else.
-- A new page goes into `PAGES` in `app.routes.ts` and then needs a login. Its route data (`PageData`)
-  gives the breadcrumb and, optionally, the permission. A menu entry goes into `core/layout/menu.ts`,
-  with its group, `Sklep` or `Zarządzanie`; a group without entries for the user is not shown.
+- A module adds a page in `features/<module>/<module>.routes.ts` and its menu entry in
+  `<module>.menu.ts`; `app.routes.ts` and `core/layout/menu.ts` already collect them. The route data
+  gives the breadcrumb and says who may open the page (`permission`, or `null` for every logged-in
+  user). A menu entry names its group, `Sklep` or `Zarządzanie`; a group without entries for the
+  user is not shown. From the fifth visible entry on, the phone menu has them under "Więcej".
 - A page is `<div class="page">`, its `h1`, then the content in `<div class="panel">`.
 - The top bar has the user's name and logout on every size. From 1024 px wide there is a sidebar,
   which the menu button hides, and breadcrumbs; below that, a menu at the bottom.
@@ -59,6 +61,15 @@ npm run test:ci  # one test run
   | `secondary` (grey)               | handed over                                | cancel                        |
 
   Buttons are outlined or text ones.
+
+## Shared parts (the product page is the example)
+
+- `shared/list/`: `injectList` (page, sorting and filters, kept in the address) and `app-data-list`
+  (filters, table or cards, pages, loading, empty and error states).
+- `shared/form/`: `app-form-dialog`, `app-field`, validators, `applyServerErrors`, and
+  `unsavedChangesGuard` for every route with a form dialog.
+- `shared/messages/`: `Messages.success(text, undo?)` and `.error(text)`.
+- `shared/money/` and `shared/quantity/`: show and read amounts; money stays whole grosze.
 
 Show dates with `appDateTime` (Europe/Warsaw), not Angular's `DatePipe`.
 

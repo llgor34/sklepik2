@@ -1,0 +1,19 @@
+.new-category {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+}
+
+.note {
+  margin: 1rem 0 0;
+  color: var(--bp-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+[errorActions] .note {
+  margin: 0.25rem 0 0;
+}
+
+.failed {
+  color: var(--bp-danger);
+}

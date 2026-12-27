@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  margin-top: 1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--bp-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.error {
+  margin: 0.25rem 0 0;
+  color: var(--bp-danger);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}

@@ -1,5 +1,6 @@
 package pl.breakpoint.foundation;
 
+import java.util.List;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 
@@ -31,5 +32,10 @@ public abstract class ApiException extends RuntimeException {
 
   public HttpHeaders headers() {
     return headers;
+  }
+
+  /** The wrong fields, if the error is about some; else empty. */
+  public List<InvalidField> fields() {
+    return List.of();
   }
 }

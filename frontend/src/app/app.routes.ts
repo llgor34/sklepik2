@@ -1,10 +1,23 @@
 import { Routes } from '@angular/router';
 import { anonymousOnlyGuard, authGuard, FORBIDDEN_PATH } from '@core/auth/auth-guard';
 import { PageData } from '@core/auth/page-data';
+import { ANALYTICS_ROUTES } from '@features/analytics/analytics.routes';
+import { CATALOG_ROUTES } from '@features/catalog/catalog.routes';
 import { Login } from '@features/login/login';
+import { ORDERS_ROUTES } from '@features/orders/orders.routes';
+import { SALES_ROUTES } from '@features/sales/sales.routes';
 
-/** Every page listed here needs a login; add new pages here. */
+/** The modules' own pages. A module adds pages in its `<module>.routes.ts`, not here. */
+export const MODULE_ROUTES = [
+  ...CATALOG_ROUTES,
+  ...SALES_ROUTES,
+  ...ANALYTICS_ROUTES,
+  ...ORDERS_ROUTES,
+];
+
+/** Every page listed here needs a login. */
 const PAGES: Routes = [
+  ...MODULE_ROUTES,
   {
     path: '',
     pathMatch: 'full',
