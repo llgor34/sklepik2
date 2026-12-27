@@ -39,7 +39,9 @@ class StartupConfigurationTest {
 
   @BeforeEach
   void emptyDatabase() throws SQLException {
-    execute("DROP TABLE IF EXISTS refresh_token, login_session, account, flyway_schema_history");
+    execute(
+        "DROP TABLE IF EXISTS refresh_token, login_session, account, setting, event_publication,"
+            + " flyway_schema_history");
   }
 
   @Test

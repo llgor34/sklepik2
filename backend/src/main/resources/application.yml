@@ -21,12 +21,29 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+    # Migrations are named by time of writing; branches merge in any order.
+    out-of-order: true
+  # Stored events between modules (spec §06).
+  modulith:
+    events:
+      # Nothing is kept once every receiver has finished.
+      completion-mode: delete
+      republish-outstanding-events-on-restart: true
+      # Left unfinished this long (a crash, a hung receiver): failed, and sent again.
+      staleness:
+        published: 2m
+        resubmitted: 2m
+        processing: 10m
 
 # Hibernate logs the database message itself, which quotes values such as a duplicate email
 # (spec §08). GlobalErrorHandler still logs the exception types of the failed request.
 logging:
   level:
     org.hibernate.orm.jdbc.error: "off"
+    # Modulith logs exception messages and whole events at info level (spec §08). A failing
+    # receiver is logged by AsyncFailures, without them.
+    org.springframework.modulith.events.core: warn
+    org.springframework.modulith.events.support: warn
 
 breakpoint:
   auth:

@@ -1,10 +1,12 @@
 # Changelog
 
-## TASK-012 · independent modules (plan and spec; no code yet)
+## TASK-012 · independent modules: contracts, stored events, settings
+- Behaviour: modules can be built against `foundation` alone. Until a module exists, sample data answers in dev and test, nothing in production. Sale events are stored and sent again until every receiver has handled them. Dev has a "send a test sale" endpoint. Default low-stock limit (10) as the first setting. Five new permissions for Admin and Manager.
+- Interfaces: packages `foundation.values` and `foundation.contracts`; `spring-modulith-starter-jpa`; Flyway accepts migrations out of order; api-v1 1.2 (permission names).
 - Plan: a foundation stage comes first (TASK-012 contracts, TASK-013 products and shared screens), then four groups that do not wait for each other, then a "Connect" phase. Moved: article customisation to B, discount codes to A, order printing and order panel to D, statistics to the module that owns the data. New: correcting a sale (B).
 - Interfaces: contracts between modules live in `foundation`; the sale is saved first and the other modules react afterwards through stored events.
 - Conventions: migrations are named by time instead of a number; skill `feature-scaffold` follows the contracts and no longer asks for MapStruct and the OpenAPI client.
-- Docs: spec §02–§10, §15–§17, AGENTS.md, migration README, backlogs of TASK-005 and TASK-006, TEAM-TASKS.md, tasks/TASK-012.md, tasks/TASK-013.md, areas/foundation.md, MAP.md.
+- Docs: uml/tables.puml, api-v1.md, spec §02–§10, §15–§17, AGENTS.md, migration README, backlogs of TASK-005 and TASK-006, TEAM-TASKS.md, tasks/TASK-012.md, tasks/TASK-013.md, areas/foundation.md, MAP.md.
 
 ## TASK-011 · remaining work in four groups
 - Plan: `docs/TEAM-TASKS.md` splits everything left into one group per person, with the order and what blocks what. The remaining Foundation work is divided among the groups.

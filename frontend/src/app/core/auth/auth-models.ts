@@ -19,6 +19,11 @@ export const PERMISSIONS = [
   'CUSTOMER_MANAGE',
   'ORDER_VIEW',
   'ORDER_STATUS_CHANGE',
+  'SALE_CORRECT',
+  'SERVICE_MANAGE',
+  'DISCOUNT_MANAGE',
+  'BREAK_MANAGE',
+  'SETTINGS_MANAGE',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
