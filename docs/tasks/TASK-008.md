@@ -1,7 +1,7 @@
 # TASK-008 | foundation: login with roles
 
 Branch: task/008-login | Owner: llgor34 | Module: L
-Step: done (merged, PR #8) | Reviewed: cc356b0 (login), f0032a1 (Sakai look) | Re-check: done for the login (8e97a7c), not needed for the look | Paused: no
+Step: done (merged, PR #8) | Reviewed: f32c97d (login), b4ef94a (Sakai look) | Re-check: done for the login (bfb92a7), not needed for the look | Paused: no
 Must fix: none | Waiting for user: none
 
 ## Plan
@@ -96,11 +96,11 @@ Only the frontend frame, colours and login page change; login behaviour, session
 Files: `frontend/src/styles.css`, `core/theme/`, `core/layout/`, `features/login/` (template and styles), `features/home|forbidden|not-found` (panels), tests, `frontend/README.md`.
 Models: implementer = Sonnet, reviewer = Opus (one review of this addition only; no security review, as no login logic changes).
 
-## Review findings (two Opus reviews of cc356b0)
+## Review findings (two Opus reviews of f32c97d)
 Must fix: SEC-001 login body without size limit, SEC-002 `@Value` interprets and logs secrets, REV-001 frontend tests did not compile.
 Fixed as well: SEC-003/REV-004 failed logout, SEC-004 marks on private or final methods, SEC-008/REV-005 database error in the filter, REV-002 reload during refresh, REV-003 login page not loadable, REV-006 missing tests, REV-007, REV-008, REV-009.
 
-Sakai look (one Opus review of f0032a1): no critical or high finding; REV-011 to REV-016 (one medium, five low) all fixed.
+Sakai look (one Opus review of b4ef94a): no critical or high finding; REV-011 to REV-016 (one medium, five low) all fixed.
 
 ## Backlog
 - **nginx/Docker task, blocking** (SEC-005, REV-010): the attempt limit sees the proxy's address for everybody, so anyone could block a cashier on every till. Accept forwarded headers only from the proxy's exact address; the proxy overwrites them.

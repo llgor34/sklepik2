@@ -1,7 +1,7 @@
 # TASK-012 | foundation: independent modules and their contracts
 
 Branch: claude/practical-cray-tigl7x (plans merged in PR #11, build on the same branch) | Owner: llgor34 | Module: L
-Step: 4 merge | Reviewed: bbb0dc8 | Re-check: done (9f9bb7c) | Paused: no
+Step: 4 merge | Reviewed: 624db62 | Re-check: done (81ed30b) | Paused: no
 Must fix: none | Waiting for user: none (plan approved 2026-12-27)
 
 ## Plan
@@ -40,7 +40,7 @@ implementer = Sonnet, reviewer = Opus, security review = Opus (permissions chang
 ### Not in this task
 Any table of a module, screens, products (TASK-013), WebSocket (4.1).
 
-## Review findings (two Opus reviews of bbb0dc8)
+## Review findings (two Opus reviews of 624db62)
 Must fix: SEC-101 one unreadable event stopped the start, REV-101 two different rules for repeated events.
 Fixed as well: SEC-102, SEC-104, SEC-105, REV-102, REV-103, REV-105 to REV-111, and REV-120 (found by the re-check: looking for lost events could lock a sale being saved).
 REV-104, decided by the user on 2026-12-27: products in g or ml are ingredients only, cost per 100 g or 100 ml. Also decided: no cancelling of a whole sale.
