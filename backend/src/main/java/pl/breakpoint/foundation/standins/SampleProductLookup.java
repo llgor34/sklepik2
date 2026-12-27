@@ -15,6 +15,7 @@ import pl.breakpoint.foundation.contracts.PricedItem;
 import pl.breakpoint.foundation.contracts.Pricing;
 import pl.breakpoint.foundation.contracts.ProductInfo;
 import pl.breakpoint.foundation.contracts.ProductLookup;
+import pl.breakpoint.foundation.contracts.ProductNotSellableException;
 import pl.breakpoint.foundation.contracts.ProductPortion;
 import pl.breakpoint.foundation.contracts.StockUse;
 import pl.breakpoint.foundation.values.Money;
@@ -25,6 +26,11 @@ import pl.breakpoint.foundation.values.TaxRate;
 @Fallback
 @Profile(Profiles.SAMPLE_DATA)
 class SampleProductLookup implements ProductLookup {
+
+  @Override
+  public Optional<ProductInfo> findById(long id) {
+    return Optional.ofNullable(PRODUCTS.get(id)).map(ProductData::info);
+  }
 
   @Override
   public Optional<ProductInfo> findByCode(String code) {
@@ -48,11 +54,11 @@ class SampleProductLookup implements ProductLookup {
     if (!chosen.options().isEmpty()) {
       throw new InvalidOptionsException(InvalidOptionsException.Problem.UNKNOWN_OPTION);
     }
-    Money price = product.info().price();
+    Money price = product.info().price().orElseThrow(ProductNotSellableException::new);
     int quantity = chosen.quantity();
     Pricing pricing =
         new Pricing(
-            price, price.times(quantity), TaxRate.VAT_23, product.costPerUnit().times(quantity));
+            price, price.times(quantity), TaxRate.VAT_23, product.costOf(Quantity.of(quantity)));
     ProductPortion used = new ProductPortion(chosen.itemId(), Quantity.of(quantity));
     return new PricedItem(
         product.info().item(),

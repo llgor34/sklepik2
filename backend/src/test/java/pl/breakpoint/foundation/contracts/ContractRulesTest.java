@@ -3,16 +3,22 @@ package pl.breakpoint.foundation.contracts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
 import pl.breakpoint.foundation.values.Money;
 import pl.breakpoint.foundation.values.PaymentMethod;
 import pl.breakpoint.foundation.values.Quantity;
+import pl.breakpoint.foundation.values.TaxRate;
+import pl.breakpoint.foundation.values.Unit;
+import tools.jackson.databind.json.JsonMapper;
 
 class ContractRulesTest {
 
@@ -65,7 +71,7 @@ class ContractRulesTest {
   void shouldRefuseIt_whenACountOrQuantityIsZero() {
     assertThatThrownBy(() -> new ChosenOption(1, 0)).isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> new ChosenItem(1, 0, List.of()))
-        .isInstanceOf(IllegalArgumentException.class);
+        .isInstanceOf(InvalidQuantityException.class);
     assertThatThrownBy(() -> new ProductPortion(1, Quantity.ZERO))
         .isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> new OptionRule(2, 1, false))
@@ -99,17 +105,90 @@ class ContractRulesTest {
   }
 
   @Test
+  void shouldRefuseIt_whenACorrectionSkipsARevisionOrChangesTheTime() {
+    SaleSnapshot first = snapshot(1, 1);
+    SaleSnapshot later =
+        snapshot(new SaleRef(1, 2, Instant.EPOCH.plusSeconds(1)), Money.ZERO, List.of(line(0)));
+
+    assertThatThrownBy(() -> new SaleCorrected(first, snapshot(1, 3)))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> new SaleCorrected(first, later))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void shouldAcceptTheSale_whenTheTotalIsWhatWasPaidForTheLines() {
+    SaleRef ref = new SaleRef(1, 1, Instant.EPOCH);
+
+    assertThat(snapshot(ref, Money.of(500), List.of(line(200), line(300), line(0))).lines())
+        .hasSize(3);
+    assertThatThrownBy(() -> snapshot(ref, Money.of(499), List.of(line(200), line(300))))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> line(-1)).isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void shouldRefuseIt_whenASaleHasNoLine() {
+    SaleRef ref = new SaleRef(1, 1, Instant.EPOCH);
+
+    assertThatThrownBy(() -> snapshot(ref, Money.ZERO, List.of()))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @ParameterizedTest
+  @CsvSource({"PCS, false", "G, true", "ML, true"})
+  void shouldRefuseIt_whenThePriceDoesNotMatchTheUnit(Unit unit, boolean priced) {
+    Optional<Money> price = priced ? Optional.of(Money.of(100)) : Optional.empty();
+
+    assertThatThrownBy(() -> new ProductInfo(ARTICLE.item(), "1", price, unit))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"1.5", "0.999", "0", "-1", "1e100"})
+  void shouldNameTheProblem_whenAQuantityIsNotWholePieces(String quantity) {
+    assertThatThrownBy(() -> ChosenItem.of(1, new BigDecimal(quantity), List.of()))
+        .isInstanceOfSatisfying(
+            InvalidQuantityException.class,
+            error -> assertThat(error.code()).isEqualTo("INVALID_QUANTITY"));
+  }
+
+  @Test
+  void shouldNotCutOffTheFraction_whenAChosenItemIsReadFromJson() {
+    JsonMapper json = JsonMapper.shared();
+
+    assertThat(json.readValue("{\"itemId\":1,\"quantity\":2.0,\"options\":[]}", ChosenItem.class))
+        .isEqualTo(new ChosenItem(1, 2, List.of()));
+    assertThatThrownBy(() ->
+            json.readValue("{\"itemId\":1,\"quantity\":1.5,\"options\":[]}", ChosenItem.class))
+        .isInstanceOf(Exception.class);
+  }
+
+  @Test
   void shouldShowOnlyIdAndRevision_whenAnEventIsPrinted() {
     assertThat(new SaleCompleted(snapshot(7, 1)).toString())
         .isEqualTo("SaleCompleted[sale=SaleSnapshot[saleId=7, revision=1]]");
   }
 
   private static SaleSnapshot snapshot(long id, int revision) {
+    return snapshot(new SaleRef(id, revision, Instant.EPOCH), Money.ZERO, List.of(line(0)));
+  }
+
+  private static SaleSnapshot snapshot(SaleRef ref, Money total, List<SaleLine> lines) {
     return new SaleSnapshot(
-        new SaleRef(id, revision, Instant.EPOCH),
+        ref,
         new SaleParties(1, null),
-        new SalePayment(PaymentMethod.CARD, Money.of(1), null),
+        new SalePayment(PaymentMethod.CARD, total, null),
         new SaleBreaks(null, null),
+        lines);
+  }
+
+  private static SaleLine line(long paid) {
+    return new SaleLine(
+        ARTICLE.item(),
+        1,
+        List.of(),
+        new LineMoney(Money.of(700), Money.of(paid), TaxRate.VAT_8, Money.ZERO),
         List.of());
   }
 

@@ -36,7 +36,7 @@ final class SampleEvents {
         new SaleParties(2, 5L),
         new SalePayment(
             PaymentMethod.BLIK,
-            Money.of(9_000_000_000_000_000L),
+            Money.of(1980).times(lines),
             new AppliedDiscount("RABAT10", Money.of(70))),
         new SaleBreaks(third, null),
         IntStream.rangeClosed(1, lines).mapToObj(SampleEvents::line).toList());

@@ -1,6 +1,5 @@
 package pl.breakpoint.foundation.events;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
@@ -78,19 +77,6 @@ final class Receivers {
         throw new IllegalStateException("never released");
       }
       handled.add(event);
-    }
-
-    /** What a receiver must do: count each sale id and revision once. */
-    List<String> counted() {
-      List<String> keys = new ArrayList<>();
-      for (Object event : handled) {
-        var sale = ((SaleCompleted) event).sale().sale();
-        String key = sale.saleId() + "/" + sale.revision();
-        if (!keys.contains(key)) {
-          keys.add(key);
-        }
-      }
-      return keys;
     }
   }
 }

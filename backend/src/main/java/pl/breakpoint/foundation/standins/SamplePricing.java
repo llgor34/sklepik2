@@ -1,7 +1,5 @@
 package pl.breakpoint.foundation.standins;
 
-import static pl.breakpoint.foundation.standins.SampleCatalog.PRODUCTS;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -20,7 +18,7 @@ import pl.breakpoint.foundation.values.Money;
 import pl.breakpoint.foundation.values.Quantity;
 
 /** How the sample items are priced. */
-public final class SamplePricing {
+final class SamplePricing {
 
   private static final Locale POLISH = Locale.of("pl", "PL");
 
@@ -30,7 +28,7 @@ public final class SamplePricing {
     return name.toLowerCase(POLISH).contains(text.toLowerCase(POLISH));
   }
 
-  public static PricedItem article(ArticleData article, ChosenItem chosen) {
+  static PricedItem article(ArticleData article, ChosenItem chosen) {
     List<ArticleOption> options = article.info().choose(chosen.options());
     Money unitPrice = article.info().price();
     List<ProductPortion> portions = new ArrayList<>(article.recipe());
@@ -43,8 +41,9 @@ public final class SamplePricing {
         article.info().item(),
         chosen.quantity(),
         selected(options),
-        new Pricing(unitPrice, unitPrice.times(chosen.quantity()), article.taxRate(), cost(used)),
-        new StockUse(piecesLeft(article.recipe()), used));
+        new Pricing(
+            unitPrice, unitPrice.times(chosen.quantity()), article.taxRate(), cost(used, article)),
+        new StockUse(piecesLeft(article), used));
   }
 
   private static List<SelectedOption> selected(List<ArticleOption> options) {
@@ -65,15 +64,15 @@ public final class SamplePricing {
     return sums.entrySet().stream().map(e -> new ProductPortion(e.getKey(), e.getValue())).toList();
   }
 
-  private static Money cost(List<ProductPortion> portions) {
+  private static Money cost(List<ProductPortion> portions, ArticleData article) {
     return portions.stream()
-        .map(p -> PRODUCTS.get(p.productId()).costPerUnit().times(p.quantity()))
+        .map(p -> article.ingredients().get(p.productId()).costOf(p.quantity()))
         .reduce(Money.ZERO, Money::plus);
   }
 
-  private static Quantity piecesLeft(List<ProductPortion> recipe) {
-    return recipe.stream()
-        .map(p -> pieces(PRODUCTS.get(p.productId()).stock(), p.quantity()))
+  private static Quantity piecesLeft(ArticleData article) {
+    return article.recipe().stream()
+        .map(p -> pieces(article.ingredients().get(p.productId()).stock(), p.quantity()))
         .min(Quantity::compareTo)
         .orElse(Quantity.ZERO);
   }
