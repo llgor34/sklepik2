@@ -41,3 +41,23 @@ describe('messages', () => {
     expect(page.querySelector('.close')?.getAttribute('aria-label')).toBe('Zamknij');
   });
 });
+
+describe('the focus after a message', () => {
+  it.each(['.undo', '.close'])('shouldGoBackToWhereItWas_after %s', async (selector) => {
+    const { page, settled, messages } = await render();
+    const opener = document.body.appendChild(document.createElement('button'));
+    document.body.appendChild(page);
+    opener.focus();
+
+    messages.success('Dezaktywowano „Ser”.', () => undefined);
+    await settled();
+    const pressed = page.querySelector<HTMLButtonElement>(selector)!;
+    pressed.focus();
+    pressed.click();
+    await settled();
+
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+    page.remove();
+  });
+});

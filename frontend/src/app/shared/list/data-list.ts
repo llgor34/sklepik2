@@ -1,5 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, contentChild, input, TemplateRef } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  contentChild,
+  ElementRef,
+  inject,
+  input,
+  TemplateRef,
+} from '@angular/core';
 import { ButtonDirective } from 'primeng/button';
 import { Column, FilterControl } from './columns';
 import { injectCompact } from './compact';
@@ -13,6 +22,12 @@ import { ListState } from './list-state';
 @Component({
   imports: [ButtonDirective, ListFilters, NgTemplateOutlet],
   selector: 'app-data-list',
+  // It takes the focus after a change of page, and when the focused row or button is gone.
+  host: {
+    tabindex: '-1',
+    '(focusin)': 'focused = true',
+    '(focusout)': 'leaving($event)',
+  },
   styleUrl: './data-list.css',
   templateUrl: './data-list.html',
 })
@@ -43,6 +58,39 @@ export class DataList<T extends { readonly id: number }> {
         : [],
     ),
   );
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected focused = false;
+  private turned = false;
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.list().result();
+      if (this.list().loading()) {
+        return;
+      }
+      if (this.turned) {
+        this.turned = false;
+        this.host.scrollIntoView?.();
+        this.host.focus({ preventScroll: true });
+      } else if (this.focused && document.activeElement === document.body) {
+        this.host.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  protected turn(page: number): void {
+    this.turned = true;
+    this.list().setPage(page);
+  }
+
+  // A removed element names no other one, so the list still counts as focused then.
+  protected leaving(event: FocusEvent): void {
+    const to = event.relatedTarget as Node | null;
+    if (to && !this.host.contains(to)) {
+      this.focused = false;
+    }
+  }
 
   protected ariaSort(column: Column<T>): 'ascending' | 'descending' | null {
     const { field, direction } = this.list().query().sort;

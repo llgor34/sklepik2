@@ -37,7 +37,7 @@
           type="button"
           [text]="true"
           [severity]="product.active ? 'danger' : 'success'"
-          [disabled]="busy().has(product.id)"
+          [attr.aria-disabled]="busy().has(product.id)"
           [attr.aria-label]="(product.active ? 'Dezaktywuj ' : 'Aktywuj ') + product.name"
           (click)="toggle(product)"
         >
@@ -49,5 +49,5 @@
 </div>
 
 @if (editing()) {
-  <app-product-dialog [product]="edited()" (saved)="saved($event)" (closed)="editing.set(null)" />
+  <app-product-dialog [product]="edited()" (saved)="saved($event)" (closed)="closed($event)" />
 }

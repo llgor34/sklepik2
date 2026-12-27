@@ -19,11 +19,20 @@ import { MessageData, Messages } from './messages';
           ></span>
           <span class="text">{{ message.summary }}</span>
           @if (message.data?.undo) {
-            <button type="button" class="undo" (click)="undo(message); close($event)">
+            <button
+              type="button"
+              class="undo"
+              (click)="undo(message); leave(message); close($event)"
+            >
               Cofnij
             </button>
           }
-          <button type="button" class="close" aria-label="Zamknij" (click)="close($event)">
+          <button
+            type="button"
+            class="close"
+            aria-label="Zamknij"
+            (click)="leave(message); close($event)"
+          >
             <span class="pi pi-times" aria-hidden="true"></span>
           </button>
         </div>
@@ -34,5 +43,12 @@ import { MessageData, Messages } from './messages';
 export class MessageHost {
   protected undo(message: ToastMessageOptions): void {
     (message.data as MessageData).undo?.();
+  }
+
+  // The pressed button is about to disappear with its message.
+  protected leave(message: ToastMessageOptions): void {
+    const from = (message.data as MessageData).returnTo as HTMLElement | null;
+    const kept = from?.isConnected && from !== document.body;
+    (kept ? from : document.querySelector<HTMLElement>('main'))?.focus();
   }
 }

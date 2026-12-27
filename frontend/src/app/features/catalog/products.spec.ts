@@ -223,7 +223,9 @@ describe('deactivating', () => {
 
     expect(text()).not.toContain('Nieaktywny');
   });
+});
 
+describe('a failed deactivation', () => {
   it('shouldSayWhy_whenItFails', async () => {
     await openWith([product()]);
 
@@ -234,5 +236,9 @@ describe('deactivating', () => {
     expect(shown).toEqual([
       expect.objectContaining({ severity: 'error', summary: 'INTERNAL_SERVER_ERROR.' }),
     ]);
+    // What the list shows may be wrong by now.
+    listRequest().flush(pageOf([product({ active: false })]));
+    await settled();
+    expect(text()).toContain('Nieaktywny');
   });
 });

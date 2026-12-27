@@ -29,16 +29,35 @@ describe('parseMoney', () => {
     ['1,13', 113],
     ['4,35', 435],
     ['9999999,99', 999999999],
+    // Spaces, also non-breaking ones, separate thousands.
+    ['1\u00a0234\u202f567,50', 123456750],
+    ['12 000', 1200000],
   ])('shouldRead "%s" as %i grosze', (text, grosze) => {
     expect(parseMoney(text)).toBe(grosze);
   });
+});
 
-  it.each(['', '-1', '1,234', ',5', '5,', 'abc', '1,2,3', '10000000', '1e3'])(
-    'shouldRefuse "%s"',
-    (text) => {
-      expect(parseMoney(text)).toBeNull();
-    },
-  );
+describe('what parseMoney refuses', () => {
+  it.each([
+    '',
+    '-1',
+    '1,234',
+    '1.000',
+    ',5',
+    '5,',
+    'abc',
+    '1,2,3',
+    '10000000',
+    '1e3',
+    '12 50',
+    '1 00',
+    '1  000',
+    '1234 567',
+    '1 000 00',
+    '12, 5',
+  ])('shouldRefuse "%s"', (text) => {
+    expect(parseMoney(text)).toBeNull();
+  });
 
   it.each([0, 1, 99, 100, 113, 999999999])('shouldReadBack %i from its field text', (grosze) => {
     expect(parseMoney(moneyText(grosze))).toBe(grosze);

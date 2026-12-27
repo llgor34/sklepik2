@@ -4,6 +4,33 @@ form {
   flex-direction: column;
 }
 
+/* It takes the focus only while there is nothing else to take it. */
+form:focus {
+  outline: none;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+}
+
+.fields[hidden] {
+  display: none;
+}
+
+.fields[inert] {
+  opacity: 0.6;
+}
+
+.failed {
+  color: var(--bp-danger);
+}
+
+.wait {
+  margin: 0 0 0.5rem;
+  color: var(--bp-muted);
+}
+
 .bottom {
   position: sticky;
   bottom: 0;

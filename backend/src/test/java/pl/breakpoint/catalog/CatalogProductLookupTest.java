@@ -7,6 +7,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.support.TransactionTemplate;
 import pl.breakpoint.foundation.contracts.ChosenItem;
 import pl.breakpoint.foundation.contracts.ChosenOption;
 import pl.breakpoint.foundation.contracts.InvalidOptionsException;
@@ -25,6 +26,7 @@ import pl.breakpoint.foundation.values.Unit;
 class CatalogProductLookupTest extends CatalogIntegrationTest {
 
   @Autowired ProductLookup lookup;
+  @Autowired TransactionTemplate transaction;
 
   private long cola;
   private long ketchup;
@@ -93,6 +95,21 @@ class CatalogProductLookupTest extends CatalogIntegrationTest {
         .isInstanceOf(ItemNotFoundException.class);
     assertThatThrownBy(() -> lookup.price(new ChosenItem(cola, 1, List.of(new ChosenOption(1, 1)))))
         .isInstanceOf(InvalidOptionsException.class);
+  }
+
+  @Test
+  void shouldLetTheCallerCommit_whenItHandlesARefusedPrice() {
+    transaction.executeWithoutResult(status -> {
+      jdbc.update("UPDATE catalog_product SET stock = 7 WHERE id = ?", cola);
+      assertThatThrownBy(() -> lookup.price(new ChosenItem(ketchup, 1, List.of())))
+          .isInstanceOf(ProductNotSellableException.class);
+    });
+
+    assertThat(lookup.findById(cola)).isPresent();
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT stock FROM catalog_product WHERE id = ?", Integer.class, cola))
+        .isEqualTo(7);
   }
 
   @Test

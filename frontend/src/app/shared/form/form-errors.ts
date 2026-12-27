@@ -5,6 +5,7 @@ const TEXTS: Record<string, string> = {
   required: 'Pole jest wymagane.',
   money: 'Wpisz kwotę, np. 12,50.',
   quantity: 'Wpisz liczbę, najwyżej 3 miejsca po przecinku.',
+  ambiguous: 'Zamiast kropki wpisz przecinek, np. 1,5.',
   negative: 'Liczba nie może być ujemna.',
 };
 

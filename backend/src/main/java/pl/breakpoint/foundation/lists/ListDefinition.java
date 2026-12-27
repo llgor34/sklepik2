@@ -12,7 +12,8 @@ import pl.breakpoint.foundation.InvalidFieldsException;
 /**
  * What one list allows. A module declares its sort fields and filters, everything else is refused.
  * The parameters are {@code page} (from 0), {@code size} (1 to 100, else 20), {@code sort} as
- * {@code field,asc} or {@code field,desc}, and the filters by their names.
+ * {@code field,asc} or {@code field,desc}, and the filters by their names. A blank value is the
+ * same as none.
  */
 public final class ListDefinition<T> {
 
@@ -47,6 +48,9 @@ public final class ListDefinition<T> {
     for (var parameter : parameters.entrySet()) {
       String name = parameter.getKey();
       String value = single(name, parameter.getValue());
+      if (value.isBlank() && isKnown(name)) {
+        continue;
+      }
       switch (name) {
         case "page" -> page = number(name, value, 0, MAX_PAGE);
         case "size" -> size = number(name, value, 1, MAX_SIZE);
@@ -62,14 +66,18 @@ public final class ListDefinition<T> {
     if (filter == null) {
       throw new InvalidFieldsException(name, "Nieznany parametr.");
     }
-    if (value.isBlank()) {
-      return;
-    }
     try {
       conditions.add(filter.matching(value.strip()));
     } catch (IllegalArgumentException wrong) {
       throw invalid(name);
     }
+  }
+
+  private boolean isKnown(String name) {
+    return name.equals("page")
+        || name.equals("size")
+        || name.equals("sort")
+        || filters.containsKey(name);
   }
 
   private Sort sortOf(String value) {

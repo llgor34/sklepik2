@@ -35,12 +35,16 @@ export class ProductDialog implements OnInit {
   private readonly dialog = viewChild.required(FormDialog);
   protected readonly categories = inject(Categories);
 
+  /** The row chosen in the list; the form is filled with what is stored now. */
   readonly product = input<Product | null>(null);
   readonly saved = output<Product>();
-  readonly closed = output<void>();
+  /** `true` if the list shows something that is no longer stored. */
+  readonly closed = output<boolean>();
 
   protected readonly form = productForm(inject(FormBuilder));
   protected readonly unit = signal<Unit>('PCS');
+  protected readonly loading = signal(false);
+  protected readonly loadError = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly conflict = signal(false);
@@ -52,6 +56,7 @@ export class ProductDialog implements OnInit {
 
   /** What the form was filled from; its version goes back with the change. */
   private current: Product | null = null;
+  private outdated = false;
 
   constructor() {
     this.form.controls.unit.valueChanges
@@ -60,10 +65,28 @@ export class ProductDialog implements OnInit {
   }
 
   ngOnInit(): void {
-    const product = this.product();
-    if (product) {
-      this.fill(product);
+    if (this.product()) {
+      this.load();
     }
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.loadError.set(null);
+    this.api.get(this.product()!.id).subscribe({
+      next: (product) => {
+        this.fill(product);
+        this.loading.set(false);
+      },
+      error: (failure: unknown) => {
+        this.loading.set(false);
+        this.loadError.set(toAppError(failure).message);
+      },
+    });
+  }
+
+  protected close(): void {
+    this.closed.emit(this.outdated);
   }
 
   protected submit(): void {
@@ -85,6 +108,9 @@ export class ProductDialog implements OnInit {
 
   /** After a conflict: the changes typed are replaced by what is stored now. */
   protected loadCurrent(): void {
+    if (this.saving()) {
+      return;
+    }
     this.saving.set(true);
     this.api.get(this.current!.id).subscribe({
       next: (product) => {
@@ -92,6 +118,8 @@ export class ProductDialog implements OnInit {
         this.error.set(null);
         this.conflict.set(false);
         this.saving.set(false);
+        // The button that was pressed goes away with the next rendering.
+        setTimeout(() => this.dialog().placeFocus());
       },
       error: (failure: unknown) => this.showFailure(failure),
     });
@@ -124,6 +152,7 @@ export class ProductDialog implements OnInit {
     const error = toAppError(failure);
     this.saving.set(false);
     this.conflict.set(error.code === 'CONFLICT' && this.current !== null);
+    this.outdated ||= this.conflict();
     this.error.set(applyServerErrors(this.form, error));
     this.dialog().focusFirstError();
   }

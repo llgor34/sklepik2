@@ -74,9 +74,8 @@
         optionValue="value"
         placeholder="Wszystkie"
         [ariaLabelledBy]="'filter-' + control.name"
-        [showClear]="true"
         [options]="$any(control.options)"
-        [ngModel]="values()[control.name] ?? null"
+        [ngModel]="values()[control.name] ?? ''"
         (ngModelChange)="list().setFilter(control.name, $event)"
       />
     </div>

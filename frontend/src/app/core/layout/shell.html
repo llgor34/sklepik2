@@ -57,7 +57,8 @@
     </aside>
   }
 
-  <main>
+  <!-- Takes the focus when whatever had it is gone. -->
+  <main tabindex="-1">
     @if (user()) {
       <app-breadcrumbs class="crumbs" />
     }

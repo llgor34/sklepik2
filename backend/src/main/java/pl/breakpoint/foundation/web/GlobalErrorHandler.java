@@ -7,6 +7,7 @@ import org.apache.tomcat.util.http.InvalidParameterException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.ConcurrencyFailureException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -92,8 +93,18 @@ class GlobalErrorHandler extends ResponseEntityExceptionHandler {
   }
 
   // Two saves at the same moment: the version check of the database refuses the later one.
+  // A refused version is expected. A lock that was not given, or a deadlock, is worth a look.
   @ExceptionHandler(ConcurrencyFailureException.class)
-  ResponseEntity<ProblemDetail> handleConcurrentChange(HttpServletRequest request) {
+  ResponseEntity<ProblemDetail> handleConcurrencyFailure(
+      ConcurrencyFailureException ex, HttpServletRequest request) {
+    if (!(ex instanceof OptimisticLockingFailureException)) {
+      LOG.warn(
+          "Lock failure on {} {}{}", request.getMethod(), route(request), SafeStackTrace.of(ex));
+    }
+    return conflict(request);
+  }
+
+  private static ResponseEntity<ProblemDetail> conflict(HttpServletRequest request) {
     HttpStatus status = HttpStatus.CONFLICT;
     return ResponseEntity.status(status)
         .contentType(MediaType.APPLICATION_PROBLEM_JSON)
@@ -141,7 +152,7 @@ class GlobalErrorHandler extends ResponseEntityExceptionHandler {
   @ExceptionHandler(Exception.class)
   ResponseEntity<ProblemDetail> handleUnexpected(Exception ex, HttpServletRequest request) {
     if (isLostRace(ex)) {
-      return handleConcurrentChange(request);
+      return conflict(request);
     }
     log(ex, request);
     HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -153,12 +164,12 @@ class GlobalErrorHandler extends ResponseEntityExceptionHandler {
   // The route template and a message-free trace keep personal data out of the logs.
   private static void log(Exception ex, HttpServletRequest request) {
     LOG.error(
-        "Unexpected error on {} {}{}",
-        request.getMethod(),
-        // Errors of filters come before a route is chosen. Never the path: it may hold data.
-        Objects.toString(
-            request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE),
-            "(before routing)"),
-        SafeStackTrace.of(ex));
+        "Unexpected error on {} {}{}", request.getMethod(), route(request), SafeStackTrace.of(ex));
+  }
+
+  // Errors of filters come before a route is chosen. Never the path: it may hold data.
+  private static String route(HttpServletRequest request) {
+    return Objects.toString(
+        request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE), "(before routing)");
   }
 }

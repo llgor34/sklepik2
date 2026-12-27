@@ -1,6 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { parseMoney } from '@shared/money/money';
-import { parseQuantity } from '@shared/quantity/quantity';
+import { ambiguousQuantity, parseQuantity } from '@shared/quantity/quantity';
 
 // The fields hold text; an empty one is left to `requiredText`.
 
@@ -17,6 +17,9 @@ export function quantityAmount(options: { negative: boolean }): ValidatorFn {
     const text = String(control.value ?? '').trim();
     if (!text) {
       return null;
+    }
+    if (ambiguousQuantity(text)) {
+      return { ambiguous: true };
     }
     const value = parseQuantity(text);
     if (value === null) {

@@ -11,6 +11,10 @@
   font-weight: 600;
 }
 
+[aria-busy='true'] {
+  opacity: 0.6;
+}
+
 .scroll {
   margin-top: 1rem;
   overflow-x: auto;
