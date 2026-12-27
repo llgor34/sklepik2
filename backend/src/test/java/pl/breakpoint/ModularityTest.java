@@ -2,6 +2,7 @@ package pl.breakpoint;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.tngtech.archunit.core.importer.ImportOption;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
@@ -18,5 +19,24 @@ class ModularityTest {
   void shouldDetectOneModulePerArea_whenApplicationIsScanned() {
     assertThat(modules.stream().map(module -> module.getIdentifier().toString()))
         .containsExactlyInAnyOrder("foundation", "catalog", "sales", "analytics", "orders");
+  }
+
+  @Test
+  void shouldAllowTheSharedPackages_whenAModuleUsesContractsAndValues() {
+    assertThat(violationsWith("ContractUsingFixture")).isEmpty();
+  }
+
+  @Test
+  void shouldReportIt_whenAModuleUsesTheInsideOfFoundation() {
+    assertThat(violationsWith("InternalUsingFixture")).contains("InternalUsingFixture");
+  }
+
+  // The application's own classes and one fixture from the test sources.
+  private static String violationsWith(String fixture) {
+    ImportOption mainAndFixture =
+        location -> !location.contains("/test-classes/") || location.contains(fixture);
+    var violations =
+        ApplicationModules.of(BreakPointApplication.class, mainAndFixture).detectViolations();
+    return violations.hasViolations() ? violations.getMessage() : "";
   }
 }

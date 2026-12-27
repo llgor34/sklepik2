@@ -37,6 +37,11 @@ class PermissionTest extends AuthIntegrationTest {
     table.put(Permission.CUSTOMER_MANAGE, AT_THE_TILL);
     table.put(Permission.ORDER_VIEW, EVERYBODY);
     table.put(Permission.ORDER_STATUS_CHANGE, EVERYBODY);
+    table.put(Permission.SALE_CORRECT, STAFF_OF_THE_OFFICE);
+    table.put(Permission.SERVICE_MANAGE, STAFF_OF_THE_OFFICE);
+    table.put(Permission.DISCOUNT_MANAGE, STAFF_OF_THE_OFFICE);
+    table.put(Permission.BREAK_MANAGE, STAFF_OF_THE_OFFICE);
+    table.put(Permission.SETTINGS_MANAGE, STAFF_OF_THE_OFFICE);
     return table;
   }
 
@@ -106,5 +111,25 @@ class PermissionTest extends AuthIntegrationTest {
     @RequiresPermission(Permission.ORDER_STATUS_CHANGE)
     @GetMapping("/test/permission/ORDER_STATUS_CHANGE")
     void orderStatus() {}
+
+    @RequiresPermission(Permission.SALE_CORRECT)
+    @GetMapping("/test/permission/SALE_CORRECT")
+    void saleCorrect() {}
+
+    @RequiresPermission(Permission.SERVICE_MANAGE)
+    @GetMapping("/test/permission/SERVICE_MANAGE")
+    void services() {}
+
+    @RequiresPermission(Permission.DISCOUNT_MANAGE)
+    @GetMapping("/test/permission/DISCOUNT_MANAGE")
+    void discounts() {}
+
+    @RequiresPermission(Permission.BREAK_MANAGE)
+    @GetMapping("/test/permission/BREAK_MANAGE")
+    void breaks() {}
+
+    @RequiresPermission(Permission.SETTINGS_MANAGE)
+    @GetMapping("/test/permission/SETTINGS_MANAGE")
+    void settings() {}
   }
 }

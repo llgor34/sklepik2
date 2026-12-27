@@ -18,6 +18,8 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.modulith.events.jpa.updating.DefaultJpaEventPublication;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -35,6 +37,8 @@ import testfixtures.duplicate.UniqueRow;
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
+// Closed with its database still up; a cached context would wait for it when the JVM ends.
+@DirtiesContext
 @ExtendWith(OutputCaptureExtension.class)
 @Import(DatabaseErrorLoggingTest.DuplicateController.class)
 class DatabaseErrorLoggingTest {
@@ -65,7 +69,13 @@ class DatabaseErrorLoggingTest {
   }
 
   @TestConfiguration(proxyBeanMethods = false)
-  @EntityScan(basePackageClasses = {UniqueRow.class, BreakPointApplication.class})
+  // Replaces the automatic scan, so Modulith's stored events are named too.
+  @EntityScan(
+      basePackageClasses = {
+        UniqueRow.class,
+        BreakPointApplication.class,
+        DefaultJpaEventPublication.class
+      })
   @RestController
   static class DuplicateController {
 

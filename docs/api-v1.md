@@ -1,6 +1,6 @@
 # API contract v1 — backend ↔ frontend   (kept by the Lead)
 
-Version: **1.1** (2026-12-26). Changes: change request to the Lead → checked against the spec → new version here → the other side is told. On conflict the backend's shape wins (user decision 2026-12-23).
+Version: **1.2** (2026-12-27). Changes: change request to the Lead → checked against the spec → new version here → the other side is told. On conflict the backend's shape wins (user decision 2026-12-23).
 
 ## Transport
 - Backend `http://localhost:8080`, every endpoint under `/api`, JSON in UTF-8.
@@ -65,5 +65,6 @@ RFC 9457 Problem Details, `Content-Type: application/problem+json`:
 - A request body may be at most 64 KB (65 536 bytes); a larger one gets 413 `PAYLOAD_TOO_LARGE`.
 
 ## Change log
+- 1.2 (2026-12-27): permission names `SALE_CORRECT`, `SERVICE_MANAGE`, `DISCOUNT_MANAGE`, `BREAK_MANAGE`, `SETTINGS_MANAGE`.
 - 1.1 (2026-12-26): login, refresh, logout, me, error codes 401, 403, 413 and 429; `hello` needs a login.
 - 1.0 (2026-12-23): hello endpoint, error format, transport.
